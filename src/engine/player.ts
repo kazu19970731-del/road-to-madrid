@@ -34,18 +34,31 @@ export function createPlayer(profile: Profile, rng: Random): Player {
   return player
 }
 
-export function grow(player: Player, context: {
+interface GrowthContext {
   age: number; development: number; opportunity: number; injury: 'none' | 'minor' | 'major'
-}, rng: Random): void {
+}
+
+function growthFactors(player: Player, context: GrowthContext) {
   const G = B.growth
   const shift = B.growthTypes.find(type => type.id === player.traits.growth)?.shift ?? 0
   const adjustedAge = clamp(context.age - shift, G.earlyAge, G.lateAge)
   const [min, max] = (B.growthByAge.find(row => adjustedAge <= row.to) ?? B.growthByAge.at(-1)!).range
   const talent = B.rarities.find(row => row.id === player.rarity)?.growth ?? 0
   const loss = context.injury === 'major' ? G.majorLoss : context.injury === 'minor' ? G.minorLoss : 0
-  const delta = between(rng, min, max) + talent +
+  const adjustment = talent +
     (context.development - G.neutralDevelopment) * G.developmentWeight +
     (context.opportunity - G.neutralOpportunity) * G.opportunityWeight +
     (player.traits.professionalism - G.neutralTrait) * G.professionalismWeight - loss
-  moveOverall(player, delta)
+  return { min, max, adjustment }
+}
+
+export function growthOutlook(player: Player, context: Omit<GrowthContext, 'injury'>): number {
+  const { min, max, adjustment } = growthFactors(player, { ...context, injury: 'none' })
+  const baseline = overall(player.skills, player.position)
+  return clamp((min + max) / 2 + adjustment, 1 - baseline, player.pot - baseline)
+}
+
+export function grow(player: Player, context: GrowthContext, rng: Random): void {
+  const { min, max, adjustment } = growthFactors(player, context)
+  moveOverall(player, between(rng, min, max) + adjustment)
 }

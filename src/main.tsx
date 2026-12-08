@@ -76,7 +76,8 @@ function App() {
           <Home active={active} start={() => setScreen('create')} resume={() => setScreen('career')} />}
         {screen === 'create' && <CreatePlayer onCreate={create} />}
         {screen === 'career' && active && (result
-          ? <CareerResultScreen result={result} replay={() => setScreen('create')} />
+          ? <CareerResultScreen result={result} unlocked={data.unlocked} replay={() => setScreen('create')}
+            openCollection={() => setScreen('collection')} />
           : <CareerScreen career={active} next={() => commit(active, continueCareer(active))}
             play={choice => commit(active, playStage(active, choice))} />)}
         {screen === 'collection' && <Collection unlocked={data.unlocked} />}

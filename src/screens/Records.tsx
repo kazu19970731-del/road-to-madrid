@@ -4,32 +4,54 @@ import { EuroAmount } from '../components/Layout.tsx'
 import type { SaveData } from '../storage/save.ts'
 import type { CareerResult } from '../types/game.ts'
 
-export function CareerResultScreen({ result, replay }: { result: CareerResult; replay: () => void }) {
+const visibleAchievements = ACHIEVEMENTS.filter(row => !('secret' in row))
+const achievementName = (row: typeof ACHIEVEMENTS[number]) => 'secret' in row ? 'シークレット実績' : row.name
+
+export function CareerResultScreen({ result, unlocked, replay, openCollection }: {
+  result: CareerResult; unlocked: string[]; replay: () => void; openCollection: () => void
+}) {
   const { profile, stats, newAchievements } = result
   const newBadges = ACHIEVEMENTS.filter(row => newAchievements.includes(row.id))
   const honors = Object.entries(result.honors).filter(([, count]) => count > 0)
+  const reached = visibleAchievements.filter(row => unlocked.includes(row.id)).length
+  const suggestedIds = result.madrid ? ['legend', 'world-player', 'europe'] : ['madrid', 'europe', 'international']
+  const suggested = [...suggestedIds.flatMap(id => visibleAchievements.filter(row => row.id === id)),
+    ...visibleAchievements.filter(row => !suggestedIds.includes(row.id))]
+    .filter(row => !unlocked.includes(row.id)).slice(0, 3)
+  const goalkeeper = profile.position === 'GK'
   return (
     <section className="flow">
       <div className="panel result-banner">
         <p className="eyebrow">現役引退 <span aria-hidden="true">·</span> {result.age}歳</p>
         <h1 tabIndex={-1}>キャリア結果</h1>
         <div className="result-rank" aria-label={`ランク ${result.rank}`}>{result.rank}</div>
-        <h2>{result.title}</h2>
+        <h2 className="result-headline">{result.story?.headline ?? result.title}</h2>
+        {result.story && <p className="career-title">{result.title}</p>}
         <p>{profile.name} · {profile.nationality} · {profile.position}</p>
         <p className="muted">{result.reason}</p>
       </div>
+      {result.story && <div className="panel retirement-feature">
+        <h2>引退特集</h2>
+        <p>{result.story.feature}</p>
+        <ol className="turning-points" aria-label="キャリアの転機">
+          {result.story.turningPoints.map(point => <li key={`${point.age}-${point.headline}`}>
+            <span className="eyebrow">{point.age}歳</span><strong>{point.headline}</strong><p className="muted">{point.detail}</p>
+          </li>)}
+        </ol>
+      </div>}
       <div className="panel">
         <h2>通算成績</h2>
         <dl className="summary-stats">
           <div><dt>最高OVR</dt><dd>{result.bestOvr}</dd></div>
           <div><dt>プロ在籍年数</dt><dd>{stats.seasons}</dd></div>
           <div><dt>出場</dt><dd>{stats.appearances}</dd></div>
-          <div><dt>得点</dt><dd>{stats.goals}</dd></div>
-          <div><dt>アシスト</dt><dd>{stats.assists}</dd></div>
-          {profile.position === 'GK' && <div><dt>セーブ</dt><dd>{stats.saves}</dd></div>}
-          {stats.cleanSheets > 0 && <div><dt>無失点試合</dt><dd>{stats.cleanSheets}</dd></div>}
+          {!goalkeeper && <div><dt>得点</dt><dd>{stats.goals}</dd></div>}
+          {!goalkeeper && <div><dt>アシスト</dt><dd>{stats.assists}</dd></div>}
+          {goalkeeper && <div><dt>セーブ</dt><dd>{stats.saves}</dd></div>}
+          {(goalkeeper || profile.position === 'CB' || profile.position === 'SB') &&
+            <div><dt>無失点試合</dt><dd>{stats.cleanSheets}</dd></div>}
           <div><dt>代表選出年数</dt><dd>{stats.internationals}</dd></div>
-          <div><dt>年俸の合計</dt><dd><EuroAmount millions={result.earnings} /></dd></div>
+          <div><dt>生涯年俸</dt><dd><EuroAmount millions={result.earnings} /></dd></div>
         </dl>
       </div>
       <div className="panel">
@@ -50,29 +72,42 @@ export function CareerResultScreen({ result, replay }: { result: CareerResult; r
           <li key={name}>{HONOR_NAMES[name as keyof typeof HONOR_NAMES]} · {count}回</li>)}</ul>
           : <p className="muted">獲得なし</p>}
       </div>
-      {newBadges.length > 0 && <div className="panel">
-        <h2>新規実績</h2>
-        <ul className="entry-list">{newBadges.map(badge => <li key={badge.id}>{badge.name}</li>)}</ul>
-      </div>}
-      <button type="button" className="primary" onClick={replay}>新しいキャリア</button>
+      <section className="panel replay-panel" aria-labelledby="next-career">
+        <h2 id="next-career">次のキャリアへ</h2>
+        <p>通常実績 {reached} / {visibleAchievements.length}</p>
+        <progress aria-label="コレクション進捗" value={reached} max={visibleAchievements.length} />
+        <h3>今回の新規実績</h3>
+        {newBadges.length ? <ul className="entry-list">{newBadges.map(row =>
+          <li key={row.id}>{achievementName(row)}</li>)}</ul> : <p className="muted">今回は新規解放なし</p>}
+        {suggested.length > 0 && (
+          <>
+            <h3>次に目指せる実績</h3>
+            <ul className="entry-list">{suggested.map(row =>
+              <li key={row.id}><strong>{achievementName(row)}</strong><p className="muted">{row.condition}</p></li>)}</ul>
+          </>
+        )}
+        <div className="actions">
+          <button type="button" className="primary" onClick={replay}>新しいキャリア</button>
+          <button type="button" className="secondary" onClick={openCollection}>コレクションを見る</button>
+        </div>
+      </section>
     </section>
   )
 }
 
 export function Collection({ unlocked }: { unlocked: string[] }) {
-  const visible = ACHIEVEMENTS.filter(row => !('secret' in row))
-  const count = visible.filter(row => unlocked.includes(row.id)).length
+  const count = visibleAchievements.filter(row => unlocked.includes(row.id)).length
   return (
     <section className="panel">
       <h1 tabIndex={-1}>コレクション</h1>
-      <p>通常実績 {count} / {visible.length}</p>
+      <p>通常実績 {count} / {visibleAchievements.length}</p>
       <ul className="entry-list">{ACHIEVEMENTS.map(row => {
         const earned = unlocked.includes(row.id)
-        const hidden = 'secret' in row && !earned
+        const hidden = 'secret' in row
         return (
           <li key={row.id}>
             <p className="eyebrow">{row.category} · {earned ? '獲得済み' : '未獲得'}</p>
-            <strong>{hidden ? 'シークレット実績' : row.name}</strong>
+            <strong>{achievementName(row)}</strong>
             {!hidden && <p className="muted">{row.condition}</p>}
           </li>
         )

@@ -5,7 +5,7 @@ import { EVENTS } from '../data/events.ts'
 import { isDecisionStage } from '../engine/career.ts'
 import { overall } from '../engine/player.ts'
 import { makeResult } from '../engine/result.ts'
-import { POSITIONS, SKILLS, type Career, type CareerResult, type Choice, type Stage } from '../types/game.ts'
+import { CAREER_RANKS, POSITIONS, SKILLS, type Career, type CareerResult, type CareerStory, type Choice, type Stage } from '../types/game.ts'
 
 export const SAVE_KEY = 'road-to-madrid.save'
 const VERSION = 1
@@ -115,7 +115,7 @@ function activeCareer(value: unknown): value is Career {
 
 function completedResult(value: unknown): value is CareerResult {
   if (!object(value) || !text(value.id) || !age(value.age) || !text(value.reason) || !text(value.title) ||
-    !profile(value.profile) || !oneOf(['S', 'A', 'B', 'C', 'D'], value.rank) ||
+    !profile(value.profile) || !oneOf(CAREER_RANKS, value.rank) ||
     !whole(value.score, 0, 100) || !whole(value.bestOvr, 1, 99) || !number(value.earnings, 0, 10000) ||
     !firstContract(value.firstContract) || !strings(value.newAchievements)) return false
   if (!numericKeys(value.stats, ['seasons', 'appearances', 'goals', 'assists', 'cleanSheets', 'saves', 'internationals'], 0, 100000) ||
@@ -124,7 +124,13 @@ function completedResult(value: unknown): value is CareerResult {
     clubId(row.clubId) && age(row.from) && age(row.to) && row.from <= row.to)) return false
   const madrid = value.madrid
   return madrid === null || (object(madrid) && text(madrid.role) && typeof madrid.legend === 'boolean' &&
-    numericKeys(madrid, ['seasons', 'appearances', 'rating', 'europe', 'awards'], 0, 2000))
+    number(madrid.rating, 0, 99) && numericKeys(madrid, ['seasons', 'appearances', 'europe', 'awards'], 0, 2000))
+}
+
+function validStory(value: unknown): value is CareerStory {
+  return object(value) && text(value.id) && text(value.headline) && text(value.feature) &&
+    Array.isArray(value.turningPoints) && value.turningPoints.length <= 3 &&
+    value.turningPoints.every(point => object(point) && age(point.age) && text(point.headline) && text(point.detail))
 }
 
 function bestWith(best: SaveData['best'], result: CareerResult): SaveData['best'] {
@@ -149,6 +155,13 @@ export function loadSave(raw: string | null): { data: SaveData; recovered: boole
     const value: unknown = JSON.parse(raw)
     if (!object(value)) return { data: empty, recovered: true }
     const records = Array.isArray(value.completed) ? value.completed.filter(completedResult) : []
+    let recoveredStory = false
+    for (const record of records) {
+      if (record.story !== undefined && !validStory(record.story)) {
+        delete record.story
+        recoveredStory = true
+      }
+    }
     const completed = [...new Map(records.map(record => [record.id, record])).values()]
     const knownVersion = value.version === VERSION
     const active = knownVersion && activeCareer(value.active) ? value.active : null
@@ -157,7 +170,7 @@ export function loadSave(raw: string | null): { data: SaveData; recovered: boole
       ...completed.flatMap(record => record.newAchievements),
     ].filter(id => achievementIds.has(id)))]
     const data: SaveData = { ...empty, active, completed, unlocked, best: completed.reduce(bestWith, empty.best) }
-    const recovered = !knownVersion || (value.active !== null && active === null) ||
+    const recovered = !knownVersion || recoveredStory || (value.active !== null && active === null) ||
       !Array.isArray(value.completed) || completed.length !== value.completed.length || !strings(value.unlocked)
     return { data: active?.phase === 'finished' ? updateCareer(data, active) : data, recovered }
   } catch {

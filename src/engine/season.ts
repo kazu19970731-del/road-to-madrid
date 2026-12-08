@@ -3,7 +3,7 @@ import { ACADEMIES, getClub } from '../data/clubs.ts'
 import type { Career, Honor, Season } from '../types/game.ts'
 import { grow, overall } from './player.ts'
 import { ability, between, clamp, integer, roll, type Random } from './random.ts'
-import { modifierPoints, opportunity } from './transfers.ts'
+import { careerOpportunity, modifierPoints } from './transfers.ts'
 
 function injuryFor(career: Career, rng: Random): Season['injury'] {
   const I = B.injury
@@ -25,7 +25,10 @@ export function playSeason(career: Career, rng: Random): Season {
   const injuryLoss = injury === 'major' ? I.majorConLoss : injury === 'minor' ? I.minorConLoss : 0
   player.con = ability(player.con + integer(rng, ...I.recovery) - I.seasonLoad - injuryLoss)
 
-  const chanceToPlay = club ? opportunity(player, club) : academy?.opportunity ?? 0
+  const decision = career.decisions.at(-1)
+  const agreedOpportunity = decision?.age === age && decision.choice.clubId === club?.id
+    ? decision.choice.opportunity : undefined
+  const chanceToPlay = club ? agreedOpportunity ?? careerOpportunity(career, club) : academy?.opportunity ?? 0
   const injuryFactor = injury === 'major' ? I.majorAppearanceFactor : injury === 'minor' ? I.minorAppearanceFactor : 1
   const ovrStart = overall(player.skills, player.position)
   const appearances = club ? clamp(Math.round(P.maxMatches * chanceToPlay / 100 * injuryFactor +
@@ -71,10 +74,12 @@ export function playSeason(career: Career, rng: Random): Season {
       if (roll(rng, chance)) won.push(competition)
     }
   }
+  const scouting = club.tier <= B.market.scoutingTier && appearances >= B.market.scoutingApps &&
+    rating >= B.market.scoutingForm ? P.lowTierScoutingRep : 0
   player.rep = ability(player.rep + (rating - P.formBaseline) * P.repRatingWeight +
     appearances * P.repAppearanceWeight + club.tier * P.repTierWeight +
     (player.traits.starPower - B.growth.neutralTrait) * P.repStarWeight - P.repBaseline +
-    won.length * P.repHonor - (injury === 'major' ? P.repInjuryLoss : 0))
+    scouting + won.length * P.repHonor - (injury === 'major' ? P.repInjuryLoss : 0))
   season.international = ovr >= P.internationalMinOvr && rating >= P.internationalMinRating &&
     roll(rng, P.internationalChance + (player.rep - P.formBaseline) * P.internationalRepWeight)
 
@@ -82,7 +87,8 @@ export function playSeason(career: Career, rng: Random): Season {
     rating * H.awardWeights.rating + won.length * H.titleBonus +
     (won.includes('europe') ? H.majorTitleBonus : 0)
   const pastWinner = career.seasons.some(entry => entry.honors.includes('worldPlayer'))
-  if (club.tier >= H.awardTier && ovr >= H.awardOvr && player.rep >= H.awardRep &&
+  if (club.tier >= H.awardTier && (club.tier >= H.awardContinentalMinTier || won.includes('europe')) &&
+    ovr >= H.awardOvr && player.rep >= H.awardRep &&
     rating >= H.awardRating && awardScore >= H.awardScore && appearances >= P.minAwardAppearances &&
     roll(rng, (H.awardChance + (awardScore - H.awardScore) * H.awardScoreWeight) *
       (pastWinner ? H.afterAwardMultiplier : 1))) {

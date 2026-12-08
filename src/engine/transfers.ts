@@ -18,6 +18,18 @@ export function opportunity(player: Player, club: Club): number {
   M.opportunityMin, M.opportunityMax))
 }
 
+export function careerOpportunity(career: Career, club: Club): number {
+  const M = B.market
+  const previous = career.seasons.at(-1)?.clubId
+  const starter = B.madrid.starterOffer
+  if (club.id === MADRID_ID && previous && previous !== MADRID_ID &&
+      overall(career.player.skills, career.player.position) >= starter.minOvr &&
+      career.player.rep >= starter.minRep && recentForm(career) >= starter.minForm) return starter.opportunity
+  const change = !previous ? 0 : previous === club.id ? M.retentionOpportunity
+    : -(100 - career.player.traits.adaptation) * M.adaptationPenaltyWeight
+  return Math.round(clamp(opportunity(career.player, club) + change, M.opportunityMin, M.opportunityMax))
+}
+
 export function salaryFor(player: Player, club: Club): number {
   const M = B.market
   const premium = club.id === 'dune-royals' ? M.farMarketPremium : 1
@@ -82,16 +94,19 @@ export function signFirstContract(career: Career, rng: Random): void {
 
 function clubChoice(career: Career, club: Club): Choice {
   const stay = career.clubId === club.id
+  const projectedOpportunity = careerOpportunity(career, club)
   const description = stay
     ? club.id === MADRID_ID ? 'マドリードで積み上げた立場を守り、クラブ史に名を刻む。' : 'これまでのチームでポジションを守り、次の結果を残す。'
-    : club.id === MADRID_ID ? 'マドリード・コロナからの正式オファー。高い期待に応えられるか。'
+    : club.id === MADRID_ID ? (projectedOpportunity === B.madrid.starterOffer.opportunity
+      ? '今季の主力候補として正式オファー。次の年もポジションを守れるか。'
+      : 'マドリード・コロナからの正式オファー。高い期待に応えられるか。')
       : club.id === 'dune-royals' ? '高額契約を受け、リーグと生活の環境を変える。' : `Tier ${club.tier}の${club.region}のクラブからの正式オファー。`
   const salary = stay
     ? Math.max(career.salary, Math.round(salaryFor(career.player, club) * B.market.salaryRetentionRaise * 100) / 100)
     : salaryFor(career.player, club)
   return {
     id: club.id, name: stay ? `${club.name}に残留` : club.name, description, clubId: club.id,
-    development: club.development, opportunity: opportunity(career.player, club), prestige: club.prestige, salary,
+    development: club.development, opportunity: projectedOpportunity, prestige: club.prestige, salary,
   }
 }
 
@@ -101,13 +116,23 @@ export function marketChoices(career: Career, rng: Random): Choice[] {
   const ovr = overall(career.player.skills, career.player.position)
   const score = marketScore(career)
   const modifier = modifierPoints(career, 'transfer')
+  const form = recentForm(career)
+  const last = career.seasons.at(-1)
+  const watched = current && current.tier <= M.scoutingTier && last &&
+    last.appearances >= M.scoutingApps && form >= M.scoutingForm
+  const madridRules = career.stage === 4 ? B.madrid.young : B.madrid.established
   const offers = CLUBS.filter(club => {
-    if (club.id === current?.id || score < club.marketFloor) return false
+    if (club.id === current?.id) return false
+    if (club.id === MADRID_ID) {
+      if (ovr < madridRules.minOvr || career.player.rep < madridRules.minRep ||
+          form < madridRules.minForm || score < madridRules.minMarket) return false
+      return roll(rng, Math.min(B.madrid.maximumChance, madridRules.baseChance +
+        (score - madridRules.minMarket) * B.madrid.excessWeight + modifier))
+    }
+    const floor = club.marketFloor - (watched && club.tier > current.tier ? M.scoutFloorDiscount : 0)
+    if (score < floor) return false
     if (club.id === 'dune-royals' && (career.stage !== M.finalMoveStage || ovr < M.farMarketMinOvr)) return false
-    if (club.id === MADRID_ID && (ovr < M.madridMinOvr || career.player.rep < M.madridMinRep ||
-      recentForm(career) < M.madridMinForm || (current?.tier ?? 0) < club.tier - M.madridMaxTierGap)) return false
-    return roll(rng, (club.id === MADRID_ID ? M.madridChance : M.baseChance) +
-      (score - club.marketFloor) * M.excessWeight + modifier -
+    return roll(rng, M.baseChance + (score - floor) * M.excessWeight + modifier -
       Math.max(0, career.age - M.olderAge) * M.marketAgeWeight)
   })
   const madrid = offers.find(club => club.id === MADRID_ID)

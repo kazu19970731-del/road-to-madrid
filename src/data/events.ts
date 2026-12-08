@@ -146,7 +146,7 @@ export const EVENTS: readonly GameEvent[] = [
   },
   {
     id: 'DEV-M03', category: 'madrid', classification: '反撃', rarity: 'SR', format: 'article',
-    headline: 'レモンターダの主役', body: '敗戦続きから立て直したシーズンで、新しいクラブ内の信頼を得た。',
+    headline: 'レモンターダの主役', body: '補強への疑問が報じられてから、出場機会を重ねて評価を覆した。',
     conditions: { flag: 'madrid-disappointment', minAppearances: 25, minOvr: 84 }, probability: 26, repeatable: false,
     outcomes: [{ chance: 100, effects: { rep: 6, con: 6, flags: ['madrid-rebound'] } }],
   },

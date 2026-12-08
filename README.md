@@ -22,7 +22,7 @@
 | `npm run dev -- --host 0.0.0.0 --port 3000 --strictPort` | 開発用サーバーを開き、編集をブラウザに反映します。 |
 | `npm run typecheck` | TypeScript の型エラーを確認します。 |
 | `npm test` | 進行、移籍、引退、賞、イベント、保存を自動で確認します。 |
-| `npm run simulate` | 3つの選択方針で各1万キャリアを試し、結果を集計します。件数の指定例は `npm run simulate -- 100` です。 |
+| `npm run simulate` | 6つの選択方針で各1万キャリアを試し、結果を集計します。件数の指定例は `npm run simulate -- 100` です。 |
 | `npm run build` | 型を検査し、配信用の静的ファイルを `dist/` に出力します。 |
 | `npm run preview -- --host 0.0.0.0 --port 3000 --strictPort` | ビルド後の `dist/` をクラウド上で配信して確認します。 |
 
@@ -69,7 +69,8 @@ Cloudflare Pages と GitHub を連携すると、作業ブランチへの変更�
 ## 開発資料
 
 - [プロダクト仕様書](docs/PRODUCT_SPEC.md)
-- [ゲームシステム設計書・シミュレーション結果](docs/GAME_DESIGN.md)
+- [ゲームシステム設計書](docs/GAME_DESIGN.md)
+- [改善前後の評価記録・シミュレーション・再現手順](docs/PROTOTYPE_EVALUATION.md)
 - [イベントデータ仕様](docs/EVENT_SCHEMA.md)
 - [デザイン・UI仕様](docs/DESIGN_SYSTEM.md)
 - [ロードマップ](docs/ROADMAP.md)

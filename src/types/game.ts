@@ -1,5 +1,6 @@
 export const POSITIONS = ['GK', 'CB', 'SB', 'DM', 'CM', 'WG', 'CF'] as const
 export const SKILLS = ['TEC', 'SPD', 'PHY', 'IQ', 'MEN'] as const
+export const CAREER_RANKS = ['SSS', 'SS', 'S', 'A', 'B', 'C', 'D'] as const
 
 export type Position = typeof POSITIONS[number]
 export type Skill = typeof SKILLS[number]
@@ -139,7 +140,7 @@ export interface CareerResult {
   profile: Profile
   age: number
   reason: string
-  rank: 'S' | 'A' | 'B' | 'C' | 'D'
+  rank: typeof CAREER_RANKS[number]
   score: number
   title: string
   stats: Stats
@@ -158,4 +159,12 @@ export interface CareerResult {
   } | null
   firstContract: Career['firstContract']
   newAchievements: string[]
+  story?: CareerStory
+}
+
+export interface CareerStory {
+  id: string
+  headline: string
+  feature: string
+  turningPoints: { age: number; headline: string; detail: string }[]
 }
