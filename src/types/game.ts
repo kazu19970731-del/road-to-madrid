@@ -1,0 +1,161 @@
+export const POSITIONS = ['GK', 'CB', 'SB', 'DM', 'CM', 'WG', 'CF'] as const
+export const SKILLS = ['TEC', 'SPD', 'PHY', 'IQ', 'MEN'] as const
+
+export type Position = typeof POSITIONS[number]
+export type Skill = typeof SKILLS[number]
+export type Skills = Record<Skill, number>
+export type Stage = 1 | 2 | 3 | 4 | 5 | 6 | 7
+export type Rarity = 'N' | 'R' | 'SR' | 'SSR' | 'UR'
+export type GrowthType = 'early' | 'standard' | 'late' | 'veryLate'
+export type Tier = 1 | 2 | 3 | 4 | 5 | 6
+export type Competition = 'league' | 'cup' | 'europe'
+export type Honor = Competition | 'worldPlayer'
+export type ModifierTarget = 'event' | 'transfer' | 'injury'
+
+export interface Profile {
+  name: string
+  nationality: string
+  position: Position
+}
+export interface Traits {
+  growth: GrowthType
+  injuryResistance: number
+  adaptation: number
+  starPower: number
+  professionalism: number
+  clutch: number
+}
+export interface Player extends Profile {
+  rarity: Rarity
+  skills: Skills
+  pot: number
+  rep: number
+  con: number
+  traits: Traits
+}
+export interface Club {
+  id: string
+  name: string
+  region: string
+  tier: Tier
+  development: number
+  competition: number
+  prestige: number
+  finances: number
+  trophyPower: number
+  eligible: readonly Competition[]
+  marketFloor: number
+}
+export interface Choice {
+  id: string
+  name: string
+  description: string
+  clubId: string | null
+  development: number
+  opportunity: number
+  prestige: number
+  salary: number
+}
+export interface Decision {
+  stage: 2 | 4 | 6
+  age: number
+  choice: Choice
+}
+export interface Modifier {
+  target: ModifierTarget
+  points: number
+  startsAt: number
+  expiresAt: number
+}
+export interface Season {
+  age: number
+  stage: Stage
+  clubId: string | null
+  ovrStart: number
+  ovr: number
+  pot: number
+  appearances: number
+  goals: number
+  assists: number
+  cleanSheets: number
+  saves: number
+  rating: number
+  condition: number
+  injury: 'none' | 'minor' | 'major'
+  international: boolean
+  eligible: Competition[]
+  honors: Honor[]
+  clubRating: number
+  salary: number
+}
+export interface Spell {
+  clubId: string
+  from: number
+  to: number
+}
+export interface EventRecord {
+  id: string
+  headline: string
+  body: string
+  format: 'article' | 'flash'
+  rarity: Rarity
+  stage: Stage
+  age: number
+  clubId: string | null
+  branch: number
+}
+export interface Career {
+  id: string
+  seed: number
+  rngState: number
+  player: Player
+  stage: Stage
+  phase: 'talent' | 'ready' | 'news' | 'finished'
+  age: number
+  clubId: string | null
+  salary: number
+  academyId: string | null
+  firstContract: 'pending' | 'direct' | 'comeback' | 'none'
+  choices: Choice[]
+  decisions: Decision[]
+  seasons: Season[]
+  events: EventRecord[]
+  flags: string[]
+  modifiers: Modifier[]
+  retirement: { age: number; reason: string } | null
+  achievements: string[]
+}
+export interface Stats {
+  seasons: number
+  appearances: number
+  goals: number
+  assists: number
+  cleanSheets: number
+  saves: number
+  internationals: number
+}
+export interface CareerResult {
+  id: string
+  profile: Profile
+  age: number
+  reason: string
+  rank: 'S' | 'A' | 'B' | 'C' | 'D'
+  score: number
+  title: string
+  stats: Stats
+  bestOvr: number
+  earnings: number
+  clubs: Spell[]
+  honors: Record<Honor, number>
+  madrid: {
+    role: string
+    seasons: number
+    appearances: number
+    rating: number
+    europe: number
+    awards: number
+    legend: boolean
+  } | null
+  firstContract: Career['firstContract']
+  newAchievements: string[]
+}

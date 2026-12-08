@@ -1,176 +1,45 @@
+@import "./styles/layout.css";
+
 :root {
   font-family: system-ui, -apple-system, "Hiragino Sans", "Yu Gothic", Meiryo, sans-serif;
-  color: #f6f8ff;
-  background: #080f22;
+  color: #f5f2e9;
+  background: #0b1220;
   color-scheme: dark;
   font-synthesis: none;
+  --navy: #0b1220;
+  --slate: #1c293b;
+  --gold: #c8a96b;
+  --white: #f5f2e9;
+  --green: #75b99a;
+  --red: #d77c80;
+  --muted: #b7c2d0;
+  --line: #3b485b;
+  --panel: #131e2e;
 }
 
-*, *::before, *::after {
-  box-sizing: border-box;
+* { box-sizing: border-box; }
+body { margin: 0; }
+button, input, select { font: inherit; }
+button { cursor: pointer; }
+button:disabled { opacity: .52; cursor: default; }
+button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible {
+  outline: 2px solid var(--white);
+  outline-offset: 3px;
 }
-
-body {
-  margin: 0;
-}
-
-.title-screen {
-  position: relative;
-  isolation: isolate;
-  display: grid;
-  place-items: center;
-  min-height: 100svh;
-  padding: clamp(2.5rem, 9vh, 6rem) 1.25rem;
-}
-
-.stadium {
+h1:focus { outline: none; }
+h1, h2, h3, p, dl, ul { margin: 0; }
+h1 { font-size: clamp(1.65rem, 5vw, 2.45rem); line-height: 1.26; }
+h2 { font-size: 1.15rem; line-height: 1.44; }
+h3 { font-size: 1.06rem; line-height: 1.5; }
+p { line-height: 1.75; overflow-wrap: anywhere; }
+dt, dd { margin: 0; }
+small { color: var(--muted); }
+.screen-reader {
   position: absolute;
-  z-index: -1;
-  inset: 0;
+  width: 1px;
+  height: 1px;
+  padding: 0;
   overflow: hidden;
-  background:
-    radial-gradient(ellipse at 50% 58%, #283f5a 0%, transparent 62%),
-    linear-gradient(180deg, #080f22, #111e35 67%, #142c29);
-}
-
-.stands {
-  position: absolute;
-  inset: 48% -13% 21%;
-  border-radius: 48% 48% 0 0 / 28% 28% 0 0;
-  border-top: 1px solid #597083;
-  background:
-    radial-gradient(circle, #8092ad66 1px, transparent 1.6px) 0 0 / 8px 6px,
-    repeating-linear-gradient(0deg, #111c2d 0 7px, #26354b 8px 9px);
-  mask-image: linear-gradient(#000, transparent 96%);
-  opacity: .65;
-}
-
-.floodlight {
-  position: absolute;
-  top: 26%;
-  width: clamp(3.2rem, 9vw, 8rem);
-  height: clamp(.7rem, 2vw, 1.5rem);
-  border-radius: 3px;
-  background: repeating-linear-gradient(90deg, #dcecff 0 7px, #7594bf 8px 10px);
-  box-shadow: 0 0 1.5rem .4rem #a8d0ff99, 0 0 5rem 1.9rem #7aa7ff4d;
-}
-
-.floodlight-left {
-  left: clamp(.8rem, 10vw, 10rem);
-  transform: rotate(-10deg);
-}
-
-.floodlight-right {
-  right: clamp(.8rem, 10vw, 10rem);
-  transform: rotate(10deg);
-}
-
-.turf {
-  position: absolute;
-  inset: 67% -45% -42%;
-  transform: perspective(24rem) rotateX(48deg);
-  transform-origin: center top;
-  background:
-    linear-gradient(#080f22a0, transparent 40%),
-    repeating-linear-gradient(90deg, #1c4035 0 9%, #244d3d 9% 18%);
-}
-
-.pitch {
-  position: absolute;
-  inset: 4% 22% 0;
-  overflow: hidden;
-  border: 2px solid #b3ecc063;
-}
-
-.pitch::after {
-  position: absolute;
-  inset: 41% 0 auto;
-  border-top: 2px solid #b3ecc063;
-  content: "";
-}
-
-.penalty-area, .center-circle {
-  position: absolute;
-  left: 50%;
-  border: 2px solid #b3ecc063;
-  transform: translateX(-50%);
-}
-
-.penalty-area {
-  top: -2px;
-  width: 38%;
-  height: 23%;
-}
-
-.center-circle {
-  top: 41%;
-  width: 23%;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  transform: translate(-50%, -50%);
-}
-
-.intro {
-  width: min(100%, 54rem);
-  padding: clamp(1.25rem, 5vw, 3.5rem) clamp(.4rem, 3vw, 2rem);
-  text-align: center;
-  background: radial-gradient(ellipse, #080f22f2, #080f22b3 58%, transparent 76%);
-}
-
-.credit {
-  margin: 0 0 1.4rem;
-  color: #b2e7bf;
-  font-size: clamp(.8rem, 3vw, .95rem);
-  font-weight: 700;
-  letter-spacing: .12em;
-}
-
-h1 {
-  margin: 0;
-  font-size: clamp(2.1rem, 9vw, 7.25rem);
-  font-weight: 900;
-  line-height: .94;
-  letter-spacing: -.065em;
-}
-
-h1 span {
-  display: block;
-  color: #b2e7bf;
-}
-
-.description {
-  margin: 1.5rem 0;
-  color: #e0e8f4;
-  font-size: clamp(.9rem, 3.75vw, 1.05rem);
-  line-height: 1.85;
-}
-
-button {
-  min-height: 3.25rem;
-  min-width: min(100%, 12rem);
-  padding: .7rem 1.3rem;
-  border: 1px solid transparent;
-  border-radius: .3rem;
-  background: #b2e7bf;
-  color: #0a251b;
-  font: inherit;
-  font-weight: 800;
-  cursor: pointer;
-}
-
-button:hover {
-  background: #d4f5dc;
-}
-
-button:focus-visible {
-  outline: 2px solid #fff;
-  outline-offset: 4px;
-}
-
-.status {
-  min-height: 1.6em;
-  margin: .9rem 0 0;
-  color: #f6f8ff;
-  font-size: .9rem;
-  line-height: 1.6;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
