@@ -4,6 +4,7 @@ import { HONOR_NAMES, honorName } from '../data/competitions.ts'
 import { ACHIEVEMENTS } from '../data/achievements.ts'
 import { clubName } from '../data/clubs.ts'
 import { SpinCard } from '../components/SpinCard.tsx'
+import { SpinRatings } from '../components/SpinRatings.tsx'
 import { EuroAmount } from '../components/Layout.tsx'
 import type { SaveData } from '../storage/save.ts'
 import type { CareerResult, Season } from '../types/game.ts'
@@ -11,9 +12,9 @@ import type { CareerResult, Season } from '../types/game.ts'
 const visibleAchievements = ACHIEVEMENTS.filter(row => !('secret' in row))
 const achievementName = (row: typeof ACHIEVEMENTS[number]) => 'secret' in row ? 'シークレット実績' : row.name
 
-export function CareerResultScreen({ result, unlocked, replay, openCollection, openHistory, lastSeason }: {
+export function CareerResultScreen({ result, unlocked, replay, openCollection, openHistory, lastSeason, animate, onSkip }: {
   result: CareerResult; unlocked: string[]; replay: () => void; openCollection: () => void
-  openHistory: () => void; lastSeason?: Season
+  openHistory: () => void; lastSeason?: Season; animate: boolean; onSkip: () => void
 }) {
   const { profile, stats, newAchievements } = result
   const newBadges = ACHIEVEMENTS.filter(row => newAchievements.includes(row.id))
@@ -49,9 +50,12 @@ export function CareerResultScreen({ result, unlocked, replay, openCollection, o
         <p className="eyebrow">マドリード加入 {result.madrid ? 'あり' : 'なし'}</p>
         <p className="muted">{result.reason}</p>
         <button type="button" className="primary" onClick={replay}>新しいキャリア</button>
+        {animate && <button type="button" className="secondary motion-skip" onClick={onSkip}>演出をスキップ</button>}
       </div>
-      {lastSeason?.spin && <SpinCard season={lastSeason} card={lastSeason.spin.card} newUnlocks={result.newAchievements}
-        animate={lastSeason.spin.card.kind === 'worldPlayer'} />}
+      {lastSeason?.spin && <section className="final-spin" aria-label="最終シーズンの結果">
+        <SpinCard season={lastSeason} card={lastSeason.spin.card} newUnlocks={result.newAchievements} animate={animate} />
+        <SpinRatings now={lastSeason.spin.after} spin={lastSeason.spin} animate={animate} />
+      </section>}
       {result.story && <details className="panel season-details retirement-feature">
         <summary><strong>引退特集を読む</strong></summary>
         <p>{displaySavedText(result.story.feature)}</p>

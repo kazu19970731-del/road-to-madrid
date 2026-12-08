@@ -1,18 +1,25 @@
+import type { CSSProperties } from 'react'
 import { clubName } from '../data/clubs.ts'
 import { displaySavedText, RATING_LABELS } from '../data/labels.ts'
 import { seasonHonors } from '../engine/competitions.ts'
 import { HONOR_NAMES, honorName } from '../data/competitions.ts'
 import { ACHIEVEMENTS } from '../data/achievements.ts'
 import { RATING_KEYS, type Season, type SpinCard as Card } from '../types/game.ts'
+import { asVisualId, type VisualId } from '../presentation/art.ts'
+import { revealStyle } from '../presentation/spin.ts'
+import { EventVisual } from './EventVisual.tsx'
+import { signed } from './SpinRatings.tsx'
 
-const icons: Record<Card['kind'], string> = {
-  normal: '↗', event: '✧', injury: '＋', contract: '✓', madrid: '♛', worldPlayer: '★', trophy: '◆',
+const defaultVisual: Record<Card['kind'], VisualId> = {
+  normal: 'growth', event: 'match', injury: 'injury', contract: 'transfer',
+  madrid: 'madrid', worldPlayer: 'award', trophy: 'trophy',
 }
-const signed = (value: number) => value > 0 ? `+${value}` : String(value)
 
 export function SpinCard({ season, card, newUnlocks, animate = false }: {
   season: Season; card: Card; newUnlocks: readonly string[]; animate?: boolean
 }) {
+  const style = revealStyle(card, season)
+  const visual = asVisualId(card.visualId) ?? defaultVisual[card.kind]
   const impact = card.kind === 'event' || card.eventId ? season.spin?.eventChanges : undefined
   const changes = RATING_KEYS.slice(0, 4).flatMap(key => impact?.[key] ? [`${RATING_LABELS[key]} ${signed(impact[key])}`] : [])
   const heading = card.kind === 'trophy' && card.honor
@@ -27,9 +34,11 @@ export function SpinCard({ season, card, newUnlocks, animate = false }: {
   const injured = Boolean(card.eventId) && season.injury !== 'none'
   return (
     <article className={`spin-card${animate ? ' spin-reveal' : ''}`} data-rarity={card.rarity} data-kind={card.kind}
-      data-event={card.eventId} data-visual={card.visualId} data-animation={card.animationId}
+      data-event={card.eventId} data-visual={visual} data-animation={style.animation}
+      data-tone={style.tone} data-treatment={style.treatment}
+      style={{ '--reveal-time': `${style.duration}ms` } as CSSProperties}
       aria-label={`${season.age}歳のイベント`}>
-      <div className="spin-card-icon" aria-hidden="true">{icons[card.kind]}</div>
+      <EventVisual visual={visual} eventId={card.eventId} />
       <div className="spin-card-text">
         <p className="spin-card-label">{season.age}歳 <span aria-hidden="true">·</span> {season.clubId ? clubName(season.clubId) : 'アカデミー'} <span aria-hidden="true">·</span> {card.rarity} EVENT</p>
         <h2>{heading}</h2>

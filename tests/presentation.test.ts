@@ -1,0 +1,69 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import { simulateResult } from '../scripts/model.ts'
+import { MADRID_ID } from '../src/data/clubs.ts'
+import { OFFICIAL_EVENTS } from '../src/data/officialEvents.ts'
+import { chooseCareer, createCareer, spinSeason, startCareer } from '../src/engine/career.ts'
+import { asVisualId, EVENT_ART, eventArtPaths } from '../src/presentation/art.ts'
+import { completedWalkout, ratingDelta, REVEAL_TIMINGS, revealStyle, WALKOUT_TIMINGS } from '../src/presentation/spin.ts'
+
+test('all 75 events have matching art, rarity timing and a fallback order', () => {
+  const identifiers = new Set(OFFICIAL_EVENTS.map(event => event.visualId))
+  assert.equal(identifiers.size, 20)
+  assert.equal(Object.keys(EVENT_ART).length, 20)
+  const played = simulateResult(33, 'balancedMadrid').career.seasons.at(-1)!
+  for (const event of OFFICIAL_EVENTS) {
+    const visual = asVisualId(event.visualId)!
+    assert.ok(visual)
+    assert.deepEqual(eventArtPaths(event.id, visual), [`/assets/events/${event.id}.webp`, EVENT_ART[visual]])
+    const card = { kind: 'event' as const, ...event, eventId: event.id }
+    const style = revealStyle(card, { ...played, spin: undefined })
+    assert.equal(style.duration, REVEAL_TIMINGS[event.rarity])
+    assert.equal(style.animation, event.animationId)
+    if (event.visualId === 'injury') assert.equal(style.tone, 'setback')
+    if (event.visualId === 'retirement') assert.equal(style.tone, 'farewell')
+  }
+  assert.deepEqual(eventArtPaths(undefined, 'growth'), [EVENT_ART.growth])
+  assert.deepEqual(eventArtPaths('DEV-017', 'growth'), [EVENT_ART.growth])
+  assert.equal(asVisualId('missing'), undefined)
+  assert.ok(Object.values(WALKOUT_TIMINGS).every(duration => duration <= 3000))
+})
+
+test('Madrid walkout requires a newly committed decision and world award requires a new honor', () => {
+  const signed = simulateResult(33, 'balancedMadrid').career
+  const chosen = signed.decisions.find(decision => decision.choice.clubId === MADRID_ID)!
+  let career = startCareer(createCareer(signed.player, signed.seed))
+  while (career.age < chosen.age) {
+    const previous = career
+    career = career.phase === 'decision'
+      ? chooseCareer(career, signed.decisions.find(decision => decision.age === career.age)!.choice.id)
+      : spinSeason(career)
+    assert.equal(completedWalkout(previous, career, 'choice'), undefined)
+  }
+  assert.equal(completedWalkout(career, career, 'choice'), undefined)
+  const joined = chooseCareer(career, chosen.choice.id)
+  assert.equal(completedWalkout(career, joined, 'choice')?.kind, 'madrid')
+  assert.equal(completedWalkout(joined, joined, 'choice'), undefined)
+  assert.equal(completedWalkout(joined, spinSeason(joined), 'spin'), undefined)
+
+  const full = simulateResult(5, 'random').career
+  const award = full.seasons.find(season => season.honors.includes('worldPlayer'))!
+  const earlier = { ...full, age: award.age, seasons: full.seasons.filter(season => season.age < award.age) }
+  const newer = { ...full, age: award.age + 1, seasons: [...earlier.seasons, award] }
+  assert.equal(completedWalkout(earlier, newer, 'spin')?.kind, 'award')
+  const noHonor = { ...newer, seasons: [...earlier.seasons, { ...award, honors: [] }] }
+  assert.equal(completedWalkout(earlier, noHonor, 'spin'), undefined)
+  assert.equal(completedWalkout(newer, newer, 'spin'), undefined)
+})
+
+test('rating deltas separate an event effect from ordinary movement without mutating the spin', () => {
+  const { career } = simulateResult(33, 'balancedMadrid')
+  const spin = career.seasons.find(season => season.spin?.eventChanges.OVR)?.spin
+  assert.ok(spin)
+  const saved = JSON.stringify(spin)
+  const { event, ordinary, total } = ratingDelta('OVR', spin.after, spin)
+  assert.equal(event, spin.eventChanges.OVR)
+  assert.equal(total, spin.after.OVR - spin.before.OVR)
+  assert.equal(ordinary + event, total)
+  assert.equal(JSON.stringify(spin), saved)
+})

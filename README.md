@@ -80,3 +80,4 @@ Cloudflare Pages と GitHub を連携すると、作業ブランチへの変更�
 - [シーズンSPIN仕様・変更前後の検証](docs/SEASON_SPIN.md)
 - [大会の整合性・STEP 3.3-Aの比較結果](docs/COMPETITION_INTEGRITY.md)
 - [正式イベント統合と比較結果](docs/FORMAL_EVENTS.md)
+- [STEP 4-Aの演出プレビュー・画像素材の配置](docs/VISUALS.md)

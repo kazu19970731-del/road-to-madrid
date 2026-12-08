@@ -1,5 +1,6 @@
 @import "./styles/layout.css";
 @import "./styles/spin.css";
+@import "./styles/presentation.css";
 
 :root {
   font-family: system-ui, -apple-system, "Hiragino Sans", "Yu Gothic", Meiryo, sans-serif;
