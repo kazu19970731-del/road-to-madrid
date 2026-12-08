@@ -58,8 +58,8 @@ export const BALANCE = {
     academyTierFloorOffset: 4, academyTierAccess: 2,
   },
   madrid: {
-    young: { minOvr: 90, minRep: 65, minForm: 76, minMarket: 82, baseChance: 34 },
-    established: { minOvr: 87, minRep: 53, minForm: 76, minMarket: 78, baseChance: 49 },
+    young: { minOvr: 90, minRep: 65, minForm: 76, minMarket: 82, baseChance: 30 },
+    established: { minOvr: 87, minRep: 53, minForm: 76, minMarket: 78, baseChance: 42 },
     excessWeight: 3.4, maximumChance: 96,
     starterOffer: { minOvr: 96, minRep: 88, minForm: 93, opportunity: 96 },
   },
@@ -84,7 +84,7 @@ export const BALANCE = {
   honors: {
     majorTitleBonus: 7, titleBonus: 3,
     awardTier: 3, awardOvr: 92, awardRep: 83, awardRating: 79, awardScore: 90,
-    awardChance: 3.5, awardScoreWeight: .70, afterAwardMultiplier: .30,
+    awardChance: 2, awardScoreWeight: .70, afterAwardMultiplier: .30,
     awardContinentalMinTier: 4,
     awardWeights: { ovr: .32, rep: .22, rating: .46 },
   },
@@ -93,10 +93,13 @@ export const BALANCE = {
     earlyAge: 23, earlyOvr: 57, earlyChance: 18, injuryChance: 13,
     professionalismWeight: .08,
   },
-  events: { editorialLimit: 3, seasonChanceScale: .72 },
+  events: {
+    editorialLimit: 3, ordinaryGate: 38, madridGate: 65, retirementGate: 40,
+    nonMadridCommonShare: 40, madridCommonShare: 20, transferCap: 8, injuryCap: 10,
+  },
   valuation: { maxMillions: 80, peakAge: 27, ageDecline: .052, ageFloor: .27 },
   result: {
-    legendSeasons: 5, legendAppearances: 150, legendEurope: 2, legendRating: 66.2,
+    legendSeasons: 5, legendAppearances: 150, legendEurope: 2, legendRating: 66.4,
     starRating: 76, firstTeamRating: 68, starterMatches: 25, backupMatches: 19,
     disappointmentRating: 54, disappointmentMatches: 24,
     ovrWeight: .50, seasonWeight: .48, appearanceWeight: .014, honorWeight: .95,

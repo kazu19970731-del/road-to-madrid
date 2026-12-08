@@ -5,8 +5,10 @@ import { overall } from './player.ts'
 import { clamp, roll, sample, type Random } from './random.ts'
 
 export function modifierPoints(career: Career, target: 'event' | 'transfer' | 'injury', age = career.age): number {
-  return career.modifiers.reduce((points, effect) =>
+  const total = career.modifiers.reduce((points, effect) =>
     points + (effect.target === target && effect.startsAt <= age && age <= effect.expiresAt ? effect.points : 0), 0)
+  const cap = target === 'transfer' ? B.events.transferCap : target === 'injury' ? B.events.injuryCap : 100
+  return clamp(total, -cap, cap)
 }
 
 export function opportunity(player: Player, club: Club): number {

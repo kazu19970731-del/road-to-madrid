@@ -1,13 +1,12 @@
 import { BALANCE as B, STAGES } from '../data/balance.ts'
-import { getClub } from '../data/clubs.ts'
 import type { Career, Profile, Stage } from '../types/game.ts'
-import { applySeasonEvent } from './events.ts'
+import { applySeasonEvents } from './events.ts'
 import { earnedMilestones } from './milestones.ts'
 import { createPlayer } from './player.ts'
 import { seededRandom, type Random, type RandomFactory } from './random.ts'
 import { assessRetirement, playSeason } from './season.ts'
 import { ratingChanges, ratingSnapshot, seasonCard } from './spinResult.ts'
-import { academyChoices, assignClub, marketChoices, salaryFor, signFirstContract } from './transfers.ts'
+import { academyChoices, assignClub, marketChoices, signFirstContract } from './transfers.ts'
 
 export const DECISION_AGES = [15, 22, 28] as const
 
@@ -80,16 +79,13 @@ export function spinSeason(previous: Career, expectedAge = previous.age, factory
   const season = playSeason(career, rng)
   career.seasons.push(season)
   const beforeEvent = ratingSnapshot(career.player)
-  const departure = applySeasonEvent(career, season, rng)
-  const after = ratingSnapshot(career.player)
-
-  const reason = stage === 2 ? null : assessRetirement(career, season, rng)
-  if (reason) career.retirement = { age, reason }
-  else {
-    if (departure) {
-      const nextClub = getClub('riviera-azure')!
-      assignClub(career, nextClub.id, salaryFor(career.player, nextClub))
-    }
+  const seasonSnapshot = { ...season }
+  const eventRetirement = applySeasonEvents(career, season, rng, 'season')
+  const reason = eventRetirement ?? (stage === 2 ? null : assessRetirement(career, season, rng))
+  if (reason) {
+    career.retirement = { age, reason }
+    applySeasonEvents(career, season, rng, 'retirement', undefined, seasonSnapshot)
+  } else {
     career.age++
     if (age === STAGES[2].to) {
       signFirstContract(career, rng)
@@ -97,6 +93,7 @@ export function spinSeason(previous: Career, expectedAge = previous.age, factory
     }
   }
 
+  const after = ratingSnapshot(career.player)
   const previousMilestones = earnedMilestones(previous)
   season.spin = {
     card: seasonCard(career, season), before, after, eventChanges: ratingChanges(beforeEvent, after),

@@ -2,8 +2,9 @@ import { BALANCE as B } from '../data/balance.ts'
 import { clubName, MADRID_ID } from '../data/clubs.ts'
 import { honorName } from '../data/competitions.ts'
 import { getEvent } from '../data/events.ts'
+import { getOfficialEvent } from '../data/officialEvents.ts'
 import { seasonHonors } from './competitions.ts'
-import { RATING_KEYS, type Career, type Player, type RatingSnapshot, type Season, type SpinCard } from '../types/game.ts'
+import { RATING_KEYS, type Career, type EventRecord, type Player, type RatingSnapshot, type Season, type SpinCard } from '../types/game.ts'
 import { overall } from './player.ts'
 import { marketScore } from './transfers.ts'
 
@@ -15,21 +16,46 @@ export function ratingChanges(before: RatingSnapshot, after: RatingSnapshot): Pa
   return Object.fromEntries(RATING_KEYS.filter(key => before[key] !== after[key]).map(key => [key, after[key] - before[key]]))
 }
 
+function officialCard(event: EventRecord, kind: SpinCard['kind'] = 'event'): SpinCard | undefined {
+  const definition = getOfficialEvent(event.id)
+  const outcome = event.outcomeId ? definition?.outcomes.find(row => row.id === event.outcomeId)
+    : definition?.outcomes[event.branch]
+  if (!definition || !outcome) return undefined
+  return { kind, eventId: event.id, headline: event.headline, body: outcome.text, rarity: event.rarity,
+    ...(kind === 'worldPlayer' ? { honor: 'worldPlayer' as const } : {}),
+    visualId: definition.visualId, animationId: definition.animationId }
+}
+
 export function seasonCard(career: Career, season: Season): SpinCard {
   const honors = seasonHonors(season)
-  if (honors.includes('worldPlayer')) return {
-    kind: 'worldPlayer', rarity: 'UR', headline: honorName('worldPlayer'), honor: 'worldPlayer', body: '世界最高の選手に選出された。',
-  }
-  if (season.clubId === MADRID_ID && !career.seasons.some(row => row.age < season.age && row.clubId === MADRID_ID)) {
-    return { kind: 'madrid', rarity: 'UR', headline: 'マドリード初陣', body: `${clubName(MADRID_ID)}で初年度、${season.appearances}試合に出場。` }
-  }
+  const events = career.events.filter(row => row.age === season.age && row.clubId === season.clubId)
+  // An incomplete qualifying season still needs to show its contract outcome.
   if (season.age === 17 && career.firstContract !== 'pending') {
     if (career.firstContract === 'none') return { kind: 'contract', rarity: 'R', headline: '契約に届かず', body: 'トライアウトを経て、競技生活に区切りをつけた。' }
     if (career.firstContract === 'comeback') return { kind: 'contract', rarity: 'SR', headline: '下部リーグへ', body: 'トライアウトを突破。下部リーグで再出発。' }
     return { kind: 'contract', rarity: 'SR', headline: 'プロ契約を獲得', body: '育成年代を終え、プロとしての道が開けた。' }
   }
+  for (const id of ['C025', 'C022', 'C021']) {
+    const event = events.find(row => row.id === id)
+    const special = event && officialCard(event)
+    if (special) return special
+  }
+  if (honors.includes('worldPlayer')) {
+    const award = events.find(row => row.id === 'B009')
+    return (award && officialCard(award, 'worldPlayer')) ?? {
+      kind: 'worldPlayer', rarity: 'UR', headline: honorName('worldPlayer'), honor: 'worldPlayer', body: '世界最高の選手に選出された。',
+    }
+  }
+  if (season.clubId === MADRID_ID && !career.seasons.some(row => row.age < season.age && row.clubId === MADRID_ID)) {
+    const signing = events.find(row => row.id === 'B005')
+    return (signing && officialCard(signing, 'madrid')) ?? {
+      kind: 'madrid', rarity: 'UR', headline: 'マドリード初陣', body: `${clubName(MADRID_ID)}で初年度、${season.appearances}試合に出場。`,
+    }
+  }
   const trophy = honors.includes('europe') ? 'europe' : honors.find(honor => honor === 'league' || honor === 'cup')
-  const event = career.events.find(row => row.age === season.age && row.clubId === season.clubId)
+  const event = events[0]
+  const official = event && officialCard(event)
+  if (official) return official
   const definition = event && getEvent(event.id)
   const eventTitle = definition?.conditions.honor
   if (event && (!eventTitle || honors.includes(eventTitle)) &&

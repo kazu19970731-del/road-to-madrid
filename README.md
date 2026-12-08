@@ -21,6 +21,7 @@
 | `npm ci` | ロックファイルに記録されたバージョンの依存パッケージをインストールします。 |
 | `npm run dev -- --host 0.0.0.0 --port 3000 --strictPort` | 開発用サーバーを開き、編集をブラウザに反映します。 |
 | `npm run typecheck` | TypeScript の型エラーを確認します。 |
+| `node src/data/official-events/validate-events.mjs` | 正式イベントと称号のデータを検証します。 |
 | `npm test` | 進行、移籍、引退、賞、イベント、保存を自動で確認します。 |
 | `npm run simulate` | 6つの選択方針で各1万キャリアを試し、結果を集計します。件数の指定例は `npm run simulate -- 100` です。 |
 | `npm run build` | 型を検査し、配信用の静的ファイルを `dist/` に出力します。 |
@@ -78,3 +79,4 @@ Cloudflare Pages と GitHub を連携すると、作業ブランチへの変更�
 
 - [シーズンSPIN仕様・変更前後の検証](docs/SEASON_SPIN.md)
 - [大会の整合性・STEP 3.3-Aの比較結果](docs/COMPETITION_INTEGRITY.md)
+- [正式イベント統合と比較結果](docs/FORMAL_EVENTS.md)

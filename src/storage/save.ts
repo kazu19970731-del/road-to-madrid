@@ -2,7 +2,8 @@ import { canEnter, HONOR_NAMES } from '../data/competitions.ts'
 import { ACHIEVEMENTS } from '../data/achievements.ts'
 import { BALANCE as B, STAGES } from '../data/balance.ts'
 import { ACADEMIES, getClub, MADRID_ID, NATIONALITIES } from '../data/clubs.ts'
-import { EVENTS, getEvent } from '../data/events.ts'
+import { LEGACY_EVENTS, getEvent } from '../data/events.ts'
+import { OFFICIAL_EVENTS, getOfficialEvent } from '../data/officialEvents.ts'
 import { DECISION_AGES, resumeLegacy, stageAtAge } from '../engine/career.ts'
 import { seasonHonors } from '../engine/competitions.ts'
 import { ordinaryCard } from '../engine/spinResult.ts'
@@ -16,7 +17,7 @@ export const SAVE_KEY = 'road-to-madrid.save'
 const VERSION = 2
 type LegacyCareer = Parameters<typeof resumeLegacy>[0]
 const achievementIds = new Set<string>(ACHIEVEMENTS.map(row => row.id))
-const eventIds = new Set<string>(EVENTS.map(row => row.id))
+const eventIds = new Set<string>([...LEGACY_EVENTS, ...OFFICIAL_EVENTS].map(row => row.id))
 const age = (value: unknown) => whole(value, B.firstAge, B.maxAge)
 
 export interface SaveData {
@@ -73,7 +74,8 @@ function strings(value: unknown): value is string[] {
 
 function validSpin(value: unknown): value is SpinResult {
   return object(value) && object(value.card) && oneOf(SPIN_KINDS, value.card.kind) &&
-    text(value.card.headline) && text(value.card.body) && (value.card.honor === undefined || knownHonor(value.card.honor)) && B.rarities.some(row => row.id === (value.card as Record<string, unknown>).rarity) &&
+    text(value.card.headline) && text(value.card.body) && (value.card.eventId === undefined || text(value.card.eventId)) &&
+    (value.card.visualId === undefined || text(value.card.visualId)) && (value.card.animationId === undefined || text(value.card.animationId)) && (value.card.honor === undefined || knownHonor(value.card.honor)) && B.rarities.some(row => row.id === (value.card as Record<string, unknown>).rarity) &&
     numericKeys(value.before, RATING_KEYS, 1, 99) && numericKeys(value.after, RATING_KEYS, 1, 99) &&
     object(value.eventChanges) && Object.entries(value.eventChanges).every(([key, delta]) =>
       oneOf(RATING_KEYS, key) && whole(delta, -98, 98)) && strings(value.milestones)
@@ -135,7 +137,8 @@ function activeCareer(value: unknown, legacy: boolean): value is Career | Legacy
   }
   if (!Array.isArray(value.events) || !value.events.every(row => object(row) && text(row.id) &&
     eventIds.has(row.id) && text(row.headline) && text(row.body) && oneOf(['article', 'flash'], row.format) &&
-    age(row.age) && whole(row.stage, 2, 7) && clubId(row.clubId) && whole(row.branch, 0, 100))) return false
+    age(row.age) && whole(row.stage, 2, 7) && clubId(row.clubId) && whole(row.branch, 0, 100) &&
+    (row.outcomeId === undefined || getOfficialEvent(row.id)?.outcomes.some(branch => branch.id === row.outcomeId)))) return false
   if (!Array.isArray(value.modifiers) || !value.modifiers.every(row => object(row) &&
     oneOf(['event', 'transfer', 'injury'], row.target) && number(row.points, -100, 100) &&
     whole(row.startsAt, B.firstAge, 100) && whole(row.expiresAt, row.startsAt, 100))) return false
@@ -197,7 +200,7 @@ function repairSeason(season: Season): boolean {
   }
   if (season.spin) {
     const { card } = season.spin
-    const mentionsEurope = /欧州(?:クラウンリーグ|チャンピオン杯)|90分＋3分の奇跡/.test(card.headline + card.body)
+    const mentionsEurope = !card.eventId && /欧州(?:クラウンリーグ|チャンピオン杯)|90分＋3分の奇跡/.test(card.headline + card.body)
     if ((card.honor && !honors.includes(card.honor)) || (mentionsEurope && !honors.includes('europe')) ||
         (card.kind === 'trophy' && !honors.some(id => id !== 'worldPlayer'))) {
       season.spin.card = ordinaryCard(season)
@@ -231,7 +234,8 @@ function repairActive(career: Career): boolean {
   const repairs = career.seasons.map(repairSeason)
   const events = career.events.filter(event => {
     const season = career.seasons.find(row => row.age === event.age && row.clubId === event.clubId)
-    const honor = getEvent(event.id)?.conditions.honor
+    const guard = getOfficialEvent(event.id)?.conditions.guard
+    const honor = getEvent(event.id)?.conditions.honor ?? (guard?.startsWith('europeWon') ? 'europe' : undefined)
     return season && (!honor || season.honors.includes(honor))
   })
   const repaired = repairs.some(Boolean) || events.length !== career.events.length

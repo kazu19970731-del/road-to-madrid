@@ -185,10 +185,10 @@ const prototypes: readonly GameEvent[] = [
   },
 ]
 
-export const EVENTS: readonly GameEvent[] = prototypes.map(event => {
+export const LEGACY_EVENTS: readonly GameEvent[] = prototypes.map(event => {
   const copy = DEV_CARDS[event.id]
   return copy ? { ...event, presentation: { shortTitle: copy[0], shortBody: copy[1] } } : event
 })
 
-const eventsById = new Map(EVENTS.map(event => [event.id, event]))
+const eventsById = new Map(LEGACY_EVENTS.map(event => [event.id, event]))
 export const getEvent = (id: string) => eventsById.get(id)

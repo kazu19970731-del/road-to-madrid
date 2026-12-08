@@ -1,0 +1,1466 @@
+[
+  {
+    "id": "B001",
+    "category": "nonMadrid",
+    "classification": "移籍・契約・スカウト",
+    "rarity": "SR",
+    "format": "article",
+    "headline": "白い巨人のスカウト",
+    "body": "観客席にマドリードのスカウトが。",
+    "detailBody": "世界最高峰のクラブがあなたを視察。次の移籍市場での評価につながる可能性がある。",
+    "visualId": "transfer",
+    "animationId": "blue",
+    "conditions": {
+      "minAge": 18,
+      "maxAge": 28,
+      "minOvr": 72
+    },
+    "trigger": "season",
+    "weight": 20,
+    "guaranteed": false,
+    "priority": 0,
+    "repeatable": false,
+    "outcomes": [
+      {
+        "chance": 15,
+        "text": "最重要候補として注目された。",
+        "effects": {
+          "rep": 6,
+          "modifiers": [
+            {
+              "target": "transfer",
+              "points": 4,
+              "seasons": 4
+            }
+          ],
+          "achievements": [
+            "event-b001"
+          ]
+        },
+        "id": "B001-01"
+      },
+      {
+        "chance": 60,
+        "text": "継続的な視察対象となった。",
+        "effects": {
+          "rep": 3,
+          "modifiers": [
+            {
+              "target": "transfer",
+              "points": 2,
+              "seasons": 3
+            }
+          ]
+        },
+        "id": "B001-02"
+      },
+      {
+        "chance": 25,
+        "text": "今回は獲得候補に残れなかった。",
+        "effects": {},
+        "id": "B001-03"
+      }
+    ],
+    "sourceNote": {
+      "kind": "fiction",
+      "fact": "特定の実在人物・事件を再現していない架空の出来事。",
+      "urls": []
+    }
+  },
+  {
+    "id": "B002",
+    "category": "nonMadrid",
+    "classification": "移籍・契約・スカウト",
+    "rarity": "SR",
+    "format": "article",
+    "headline": "移籍市場、残り1分",
+    "body": "締切直前。書類の提出が間に合うか。",
+    "detailBody": "別クラブとの交渉で手続きが難航。現在の所属を変更するイベントではない。",
+    "visualId": "transfer",
+    "animationId": "blue",
+    "conditions": {
+      "minAge": 18,
+      "maxAge": 35,
+      "minOvr": 70
+    },
+    "trigger": "season",
+    "weight": 20,
+    "guaranteed": false,
+    "priority": 0,
+    "repeatable": false,
+    "outcomes": [
+      {
+        "chance": 35,
+        "text": "書類が間に合い、次の交渉へ。",
+        "effects": {
+          "rep": 3,
+          "modifiers": [
+            {
+              "target": "transfer",
+              "points": 3,
+              "seasons": 3
+            }
+          ]
+        },
+        "id": "B002-01"
+      },
+      {
+        "chance": 55,
+        "text": "数秒遅れで交渉が白紙に。",
+        "effects": {
+          "rep": -2,
+          "achievements": [
+            "event-b002"
+          ]
+        },
+        "id": "B002-02"
+      },
+      {
+        "chance": 10,
+        "text": "書類不備で交渉は仕切り直し。",
+        "effects": {
+          "rep": -3,
+          "modifiers": [
+            {
+              "target": "transfer",
+              "points": -3,
+              "seasons": 2
+            }
+          ],
+          "achievements": [
+            "event-b002"
+          ]
+        },
+        "id": "B002-03"
+      }
+    ],
+    "sourceNote": {
+      "kind": "fiction",
+      "fact": "特定の実在人物・事件を再現していない架空の出来事。",
+      "urls": []
+    }
+  },
+  {
+    "id": "B003",
+    "category": "nonMadrid",
+    "classification": "移籍・契約・スカウト",
+    "rarity": "SR",
+    "format": "article",
+    "headline": "砂漠から届いた小切手",
+    "body": "中東への高額契約が成立した。",
+    "detailBody": "既存の移籍選択で中東クラブへ移籍した選手の特別演出。通常の契約年俸を使用する。",
+    "visualId": "money",
+    "animationId": "blue",
+    "conditions": {
+      "minAge": 18,
+      "maxAge": 42,
+      "minOvr": 1,
+      "guard": "firstDuneSeason"
+    },
+    "trigger": "season",
+    "weight": 0,
+    "guaranteed": true,
+    "priority": 80,
+    "repeatable": false,
+    "outcomes": [
+      {
+        "chance": 35,
+        "text": "現地のスーパースターとして歓迎。",
+        "effects": {
+          "rep": 8,
+          "achievements": [
+            "event-b003"
+          ]
+        },
+        "id": "B003-01"
+      },
+      {
+        "chance": 50,
+        "text": "破格の契約で新生活が始まった。",
+        "effects": {
+          "rep": 3,
+          "achievements": [
+            "event-b003"
+          ]
+        },
+        "id": "B003-02"
+      },
+      {
+        "chance": 15,
+        "text": "環境への適応に苦戦。",
+        "effects": {
+          "ovr": -3,
+          "rep": -2
+        },
+        "id": "B003-03"
+      }
+    ],
+    "sourceNote": {
+      "kind": "fiction",
+      "fact": "特定の実在人物・事件を再現していない架空の出来事。",
+      "urls": []
+    }
+  },
+  {
+    "id": "B004",
+    "category": "nonMadrid",
+    "classification": "移籍・契約・スカウト",
+    "rarity": "R",
+    "format": "article",
+    "headline": "新天地で大覚醒",
+    "body": "出場機会を求めた挑戦が実を結んだ。",
+    "detailBody": "新しいクラブでプレーする中、以前は見せられなかった能力が開花した。レンタル契約の追加管理はしない。",
+    "visualId": "awakening",
+    "animationId": "reveal",
+    "conditions": {
+      "minAge": 18,
+      "maxAge": 25,
+      "minOvr": 55,
+      "guard": "newClub"
+    },
+    "trigger": "season",
+    "weight": 50,
+    "guaranteed": false,
+    "priority": 0,
+    "repeatable": false,
+    "outcomes": [
+      {
+        "chance": 25,
+        "text": "新天地で圧倒的な活躍。",
+        "effects": {
+          "ovr": 6,
+          "pot": 3,
+          "rep": 9,
+          "modifiers": [
+            {
+              "target": "transfer",
+              "points": 3,
+              "seasons": 3
+            }
+          ],
+          "achievements": [
+            "event-b004"
+          ]
+        },
+        "id": "B004-01"
+      },
+      {
+        "chance": 55,
+        "text": "実戦経験で着実に成長。",
+        "effects": {
+          "ovr": 3,
+          "pot": 1,
+          "rep": 2
+        },
+        "id": "B004-02"
+      },
+      {
+        "chance": 20,
+        "text": "新しい環境への適応に苦戦。",
+        "effects": {
+          "ovr": -2,
+          "rep": -2
+        },
+        "id": "B004-03"
+      }
+    ],
+    "sourceNote": {
+      "kind": "fiction",
+      "fact": "特定の実在人物・事件を再現していない架空の出来事。",
+      "urls": []
+    }
+  },
+  {
+    "id": "B005",
+    "category": "nonMadrid",
+    "classification": "移籍・契約・スカウト",
+    "rarity": "UR",
+    "format": "flash",
+    "headline": "夢のクラブからの電話",
+    "body": "夢見た白いユニフォームに袖を通す。",
+    "detailBody": "実際に既存の移籍選択でマドリードへ加入した初年度を祝う。オファーや移籍を再抽選しない。",
+    "visualId": "madrid",
+    "animationId": "gold",
+    "conditions": {
+      "minAge": 18,
+      "maxAge": 42,
+      "minOvr": 1,
+      "guard": "firstMadridSeason"
+    },
+    "trigger": "season",
+    "weight": 0,
+    "guaranteed": true,
+    "priority": 100,
+    "repeatable": false,
+    "outcomes": [
+      {
+        "chance": 100,
+        "text": "ついにマドリードの選手になった。",
+        "effects": {
+          "achievements": [
+            "event-b005"
+          ]
+        },
+        "id": "B005-01"
+      }
+    ],
+    "sourceNote": {
+      "kind": "fiction",
+      "fact": "特定の実在人物・事件を再現していない架空の出来事。",
+      "urls": []
+    }
+  },
+  {
+    "id": "B006",
+    "category": "nonMadrid",
+    "classification": "個人タイトル・歴史的記録",
+    "rarity": "R",
+    "format": "article",
+    "headline": "リーグの王者",
+    "body": "リーグの個人表彰候補として注目。",
+    "detailBody": "ポジションにふさわしい個人表彰を受ける可能性がある。得点・アシストの数値を追加しない。",
+    "visualId": "award",
+    "animationId": "reveal",
+    "conditions": {
+      "minAge": 18,
+      "maxAge": 42,
+      "minOvr": 72
+    },
+    "trigger": "season",
+    "weight": 50,
+    "guaranteed": false,
+    "priority": 0,
+    "repeatable": false,
+    "outcomes": [
+      {
+        "chance": 35,
+        "text": "ポジション別の最優秀選手に選出。",
+        "effects": {
+          "ovr": 2,
+          "rep": 9,
+          "achievements": [
+            "event-b006"
+          ]
+        },
+        "id": "B006-01"
+      },
+      {
+        "chance": 50,
+        "text": "リーグ屈指の選手と評価された。",
+        "effects": {
+          "rep": 5
+        },
+        "id": "B006-02"
+      },
+      {
+        "chance": 15,
+        "text": "惜しくも表彰を逃した。",
+        "effects": {
+          "rep": 2
+        },
+        "id": "B006-03"
+      }
+    ],
+    "sourceNote": {
+      "kind": "fiction",
+      "fact": "特定の実在人物・事件を再現していない架空の出来事。",
+      "urls": []
+    },
+    "positionNotes": {
+      "GK": "最優秀GK賞",
+      "CB": "最優秀DF賞",
+      "SB": "最優秀DF賞",
+      "DM": "最優秀MF賞",
+      "CM": "最優秀MF賞",
+      "WG": "最優秀攻撃選手賞",
+      "CF": "最優秀攻撃選手賞"
+    }
+  },
+  {
+    "id": "B007",
+    "category": "nonMadrid",
+    "classification": "個人タイトル・歴史的記録",
+    "rarity": "SR",
+    "format": "article",
+    "headline": "世界のベストイレブン",
+    "body": "世界の年間ベスト選手候補に。",
+    "detailBody": "その年のパフォーマンスが国際的に評価され、ベストイレブンの選考に名を連ねた。",
+    "visualId": "award",
+    "animationId": "blue",
+    "conditions": {
+      "minAge": 20,
+      "maxAge": 40,
+      "minOvr": 83
+    },
+    "trigger": "season",
+    "weight": 20,
+    "guaranteed": false,
+    "priority": 0,
+    "repeatable": false,
+    "outcomes": [
+      {
+        "chance": 30,
+        "text": "世界ベストイレブンに選出。",
+        "effects": {
+          "rep": 12,
+          "achievements": [
+            "event-b007"
+          ]
+        },
+        "id": "B007-01"
+      },
+      {
+        "chance": 70,
+        "text": "最終候補として名を連ねた。",
+        "effects": {
+          "rep": 5
+        },
+        "id": "B007-02"
+      }
+    ],
+    "sourceNote": {
+      "kind": "fiction",
+      "fact": "特定の実在人物・事件を再現していない架空の出来事。",
+      "urls": []
+    }
+  },
+  {
+    "id": "B008",
+    "category": "nonMadrid",
+    "classification": "個人タイトル・歴史的記録",
+    "rarity": "SSR",
+    "format": "flash",
+    "headline": "誰にも破れない記録",
+    "body": "今季の活躍がリーグ史に名を残す。",
+    "detailBody": "役割に応じた卓越したシーズンが話題になった。具体的な歴代記録の数値は設定しない。",
+    "visualId": "award",
+    "animationId": "purple",
+    "conditions": {
+      "minAge": 20,
+      "maxAge": 42,
+      "minOvr": 84
+    },
+    "trigger": "season",
+    "weight": 10,
+    "guaranteed": false,
+    "priority": 0,
+    "repeatable": false,
+    "outcomes": [
+      {
+        "chance": 15,
+        "text": "歴史的な記録として称賛。",
+        "effects": {
+          "ovr": 2,
+          "rep": 18,
+          "achievements": [
+            "event-b008"
+          ]
+        },
+        "id": "B008-01"
+      },
+      {
+        "chance": 55,
+        "text": "記録に残るシーズンを送った。",
+        "effects": {
+          "rep": 10
+        },
+        "id": "B008-02"
+      },
+      {
+        "chance": 30,
+        "text": "歴代の名選手と比較された。",
+        "effects": {
+          "rep": 5
+        },
+        "id": "B008-03"
+      }
+    ],
+    "sourceNote": {
+      "kind": "fiction",
+      "fact": "特定の実在人物・事件を再現していない架空の出来事。",
+      "urls": []
+    }
+  },
+  {
+    "id": "B009",
+    "category": "nonMadrid",
+    "classification": "個人タイトル・歴史的記録",
+    "rarity": "UR",
+    "format": "flash",
+    "headline": "白を知らない王",
+    "body": "マドリードを経ず、世界最高の選手へ。",
+    "detailBody": "マドリードに所属した経験がない選手が、実際に世界最優秀選手賞を獲得した際の特別表彰。",
+    "visualId": "award",
+    "animationId": "gold",
+    "conditions": {
+      "minAge": 18,
+      "maxAge": 42,
+      "minOvr": 1,
+      "guard": "worldPlayerNeverMadrid"
+    },
+    "trigger": "season",
+    "weight": 0,
+    "guaranteed": true,
+    "priority": 110,
+    "repeatable": false,
+    "outcomes": [
+      {
+        "chance": 100,
+        "text": "自分自身の道で世界の頂点に立った。",
+        "effects": {
+          "achievements": [
+            "event-b009"
+          ]
+        },
+        "id": "B009-01"
+      }
+    ],
+    "sourceNote": {
+      "kind": "fiction",
+      "fact": "特定の実在選手を再現していない、実際のゲーム内受賞に基づく架空表彰。",
+      "urls": []
+    }
+  },
+  {
+    "id": "B010",
+    "category": "nonMadrid",
+    "classification": "クラブでの成功・失敗",
+    "rarity": "SR",
+    "format": "article",
+    "headline": "優勝オッズ5000倍",
+    "body": "伏兵が予想を覆し、リーグを制覇。",
+    "detailBody": "中小クラブで実際に国内リーグを制したシーズンの特別演出。優勝数は追加しない。",
+    "visualId": "trophy",
+    "animationId": "blue",
+    "conditions": {
+      "minAge": 18,
+      "maxAge": 42,
+      "minOvr": 1,
+      "guard": "underdogLeagueWon"
+    },
+    "trigger": "season",
+    "weight": 50,
+    "guaranteed": false,
+    "priority": 0,
+    "repeatable": false,
+    "outcomes": [
+      {
+        "chance": 20,
+        "text": "奇跡の優勝の中心選手となった。",
+        "effects": {
+          "rep": 15,
+          "achievements": [
+            "event-b010"
+          ]
+        },
+        "id": "B010-01"
+      },
+      {
+        "chance": 80,
+        "text": "優勝メンバーとして街の英雄に。",
+        "effects": {
+          "rep": 6
+        },
+        "id": "B010-02"
+      }
+    ],
+    "sourceNote": {
+      "kind": "fiction",
+      "fact": "特定の実在人物・事件を再現していない架空の出来事。",
+      "urls": []
+    }
+  },
+  {
+    "id": "B011",
+    "category": "nonMadrid",
+    "classification": "クラブでの成功・失敗",
+    "rarity": "N",
+    "format": "article",
+    "headline": "降格の危機",
+    "body": "不振に苦しむクラブを支えることに。",
+    "detailBody": "下位に沈むという架空の物語。昇降格システムを追加せず、選手の反応だけを表現する。",
+    "visualId": "injury",
+    "animationId": "normal",
+    "conditions": {
+      "minAge": 18,
+      "maxAge": 38,
+      "minOvr": 45,
+      "maxOvr": 80
+    },
+    "trigger": "season",
+    "weight": 100,
+    "guaranteed": false,
+    "priority": 0,
+    "repeatable": false,
+    "outcomes": [
+      {
+        "chance": 45,
+        "text": "粘り強くクラブを支えた。",
+        "effects": {
+          "ovr": 1,
+          "rep": 4,
+          "achievements": [
+            "event-b011"
+          ]
+        },
+        "id": "B011-01"
+      },
+      {
+        "chance": 35,
+        "text": "移籍の噂が飛び交った。",
+        "effects": {
+          "rep": 1,
+          "modifiers": [
+            {
+              "target": "transfer",
+              "points": 2,
+              "seasons": 3
+            }
+          ]
+        },
+        "id": "B011-02"
+      },
+      {
+        "chance": 20,
+        "text": "苦しいシーズンで評価が低下。",
+        "effects": {
+          "ovr": -2,
+          "rep": -4
+        },
+        "id": "B011-03"
+      }
+    ],
+    "sourceNote": {
+      "kind": "fiction",
+      "fact": "特定の実在人物・事件を再現していない架空の出来事。",
+      "urls": []
+    }
+  },
+  {
+    "id": "B012",
+    "category": "nonMadrid",
+    "classification": "クラブでの成功・失敗",
+    "rarity": "R",
+    "format": "article",
+    "headline": "戦力外からキャプテンへ",
+    "body": "苦しい時期を経て腕章を託された。",
+    "detailBody": "監督や仲間の信頼を得て、チームを支える存在になった。腕章の個別管理はしない。",
+    "visualId": "captain",
+    "animationId": "reveal",
+    "conditions": {
+      "minAge": 23,
+      "maxAge": 42,
+      "minOvr": 68
+    },
+    "trigger": "season",
+    "weight": 50,
+    "guaranteed": false,
+    "priority": 0,
+    "repeatable": false,
+    "outcomes": [
+      {
+        "chance": 35,
+        "text": "チームをまとめる名キャプテンに。",
+        "effects": {
+          "ovr": 1,
+          "rep": 9,
+          "achievements": [
+            "event-b012"
+          ]
+        },
+        "id": "B012-01"
+      },
+      {
+        "chance": 50,
+        "text": "頼れる主力として活躍。",
+        "effects": {
+          "ovr": 2,
+          "rep": 4
+        },
+        "id": "B012-02"
+      },
+      {
+        "chance": 15,
+        "text": "重圧の中で苦戦した。",
+        "effects": {
+          "ovr": -2,
+          "rep": -2
+        },
+        "id": "B012-03"
+      }
+    ],
+    "sourceNote": {
+      "kind": "fiction",
+      "fact": "特定の実在人物・事件を再現していない架空の出来事。",
+      "urls": []
+    }
+  },
+  {
+    "id": "B013",
+    "category": "nonMadrid",
+    "classification": "クラブでの成功・失敗",
+    "rarity": "SSR",
+    "format": "flash",
+    "headline": "欧州を制した伏兵",
+    "body": "強豪を抑え、欧州の頂点へ。",
+    "detailBody": "欧州大会出場資格を持つ伏兵クラブで実際に欧州チャンピオン杯を制覇した際の演出。",
+    "visualId": "trophy",
+    "animationId": "purple",
+    "conditions": {
+      "minAge": 18,
+      "maxAge": 42,
+      "minOvr": 1,
+      "guard": "underdogEuropeWon"
+    },
+    "trigger": "season",
+    "weight": 50,
+    "guaranteed": false,
+    "priority": 0,
+    "repeatable": false,
+    "outcomes": [
+      {
+        "chance": 25,
+        "text": "欧州制覇の主役として世界に名を刻む。",
+        "effects": {
+          "ovr": 1,
+          "rep": 18,
+          "achievements": [
+            "event-b013"
+          ]
+        },
+        "id": "B013-01"
+      },
+      {
+        "chance": 75,
+        "text": "優勝チームの一員として称えられた。",
+        "effects": {
+          "rep": 7
+        },
+        "id": "B013-02"
+      }
+    ],
+    "sourceNote": {
+      "kind": "fiction",
+      "fact": "特定の実在人物・事件を再現していない架空の出来事。",
+      "urls": []
+    }
+  },
+  {
+    "id": "B014",
+    "category": "nonMadrid",
+    "classification": "代表活動・W杯",
+    "rarity": "SR",
+    "format": "article",
+    "headline": "母国を背負う英雄",
+    "body": "代表での活躍に国中が沸いた。",
+    "detailBody": "代表活動の中で母国の期待を超えるプレーを見せた。大会順位は別途管理しない。",
+    "visualId": "national",
+    "animationId": "blue",
+    "conditions": {
+      "minAge": 19,
+      "maxAge": 40,
+      "minOvr": 78,
+      "guard": "international"
+    },
+    "trigger": "season",
+    "weight": 20,
+    "guaranteed": false,
+    "priority": 0,
+    "repeatable": false,
+    "outcomes": [
+      {
+        "chance": 15,
+        "text": "国中の英雄として称えられた。",
+        "effects": {
+          "rep": 15,
+          "achievements": [
+            "event-b014"
+          ]
+        },
+        "id": "B014-01"
+      },
+      {
+        "chance": 35,
+        "text": "代表の中心選手として注目。",
+        "effects": {
+          "rep": 9
+        },
+        "id": "B014-02"
+      },
+      {
+        "chance": 50,
+        "text": "母国のファンに希望を与えた。",
+        "effects": {
+          "rep": 4
+        },
+        "id": "B014-03"
+      }
+    ],
+    "sourceNote": {
+      "kind": "fiction",
+      "fact": "特定の実在人物・事件を再現していない架空の出来事。",
+      "urls": []
+    }
+  },
+  {
+    "id": "B015",
+    "category": "nonMadrid",
+    "classification": "代表活動・W杯",
+    "rarity": "UR",
+    "format": "flash",
+    "headline": "世界で最も価値ある90分",
+    "body": "世界代表カップ決勝。運命の大一番。",
+    "detailBody": "架空の世界代表カップでの歴史的活躍をイベント実績として記録する。現行の通常大会タイトルには加算しない。",
+    "visualId": "national",
+    "animationId": "gold",
+    "conditions": {
+      "minAge": 22,
+      "maxAge": 39,
+      "minOvr": 90,
+      "guard": "international"
+    },
+    "trigger": "season",
+    "weight": 4,
+    "guaranteed": false,
+    "priority": 0,
+    "repeatable": false,
+    "outcomes": [
+      {
+        "chance": 15,
+        "text": "決勝の英雄となり世界を制した！",
+        "effects": {
+          "rep": 20,
+          "achievements": [
+            "event-b015",
+            "event-b015-final-hero"
+          ]
+        },
+        "id": "B015-01"
+      },
+      {
+        "chance": 35,
+        "text": "世界一のチームの一員となった。",
+        "effects": {
+          "rep": 12,
+          "achievements": [
+            "event-b015"
+          ]
+        },
+        "id": "B015-02"
+      },
+      {
+        "chance": 50,
+        "text": "決勝で惜しくも敗れた。",
+        "effects": {
+          "rep": 5
+        },
+        "id": "B015-03"
+      }
+    ],
+    "sourceNote": {
+      "kind": "fiction",
+      "fact": "特定の実在人物・事件を再現していない架空の出来事。",
+      "urls": []
+    }
+  },
+  {
+    "id": "B016",
+    "category": "nonMadrid",
+    "classification": "代表活動・W杯",
+    "rarity": "R",
+    "format": "article",
+    "headline": "帰国便が早すぎる",
+    "body": "代表での大会が早すぎる終幕を迎えた。",
+    "detailBody": "期待された代表チームが敗退する架空の大会エピソード。通常の代表実績は変更しない。",
+    "visualId": "injury",
+    "animationId": "reveal",
+    "conditions": {
+      "minAge": 19,
+      "maxAge": 40,
+      "minOvr": 78,
+      "guard": "international"
+    },
+    "trigger": "season",
+    "weight": 50,
+    "guaranteed": false,
+    "priority": 0,
+    "repeatable": false,
+    "outcomes": [
+      {
+        "chance": 25,
+        "text": "個人の活躍は評価された。",
+        "effects": {
+          "rep": 3
+        },
+        "id": "B016-01"
+      },
+      {
+        "chance": 55,
+        "text": "チーム全体に厳しい声。",
+        "effects": {
+          "rep": -4
+        },
+        "id": "B016-02"
+      },
+      {
+        "chance": 20,
+        "text": "批判が集中した。",
+        "effects": {
+          "ovr": -1,
+          "rep": -9,
+          "achievements": [
+            "event-b016"
+          ]
+        },
+        "id": "B016-03"
+      }
+    ],
+    "sourceNote": {
+      "kind": "fiction",
+      "fact": "特定の実在人物・事件を再現していない架空の出来事。",
+      "urls": []
+    }
+  },
+  {
+    "id": "B017",
+    "category": "nonMadrid",
+    "classification": "スポンサー・商業的成功",
+    "rarity": "R",
+    "format": "article",
+    "headline": "世界的ブランドと契約",
+    "body": "あなたの名前入りスパイクが登場？",
+    "detailBody": "用具提供や広告契約の架空の物語。スポンサー報酬を選手年俸に加算しない。",
+    "visualId": "money",
+    "animationId": "reveal",
+    "conditions": {
+      "minAge": 18,
+      "maxAge": 42,
+      "minOvr": 75
+    },
+    "trigger": "season",
+    "weight": 50,
+    "guaranteed": false,
+    "priority": 0,
+    "repeatable": false,
+    "outcomes": [
+      {
+        "chance": 10,
+        "text": "シグネチャーモデルが世界展開。",
+        "effects": {
+          "rep": 16,
+          "achievements": [
+            "event-b017"
+          ]
+        },
+        "id": "B017-01"
+      },
+      {
+        "chance": 30,
+        "text": "世界的な広告契約を獲得。",
+        "effects": {
+          "rep": 10
+        },
+        "id": "B017-02"
+      },
+      {
+        "chance": 60,
+        "text": "用具提供契約が成立。",
+        "effects": {
+          "rep": 4
+        },
+        "id": "B017-03"
+      }
+    ],
+    "sourceNote": {
+      "kind": "fiction",
+      "fact": "特定の実在人物・事件を再現していない架空の出来事。",
+      "urls": []
+    }
+  },
+  {
+    "id": "B018",
+    "category": "nonMadrid",
+    "classification": "スポンサー・商業的成功",
+    "rarity": "N",
+    "format": "article",
+    "headline": "地元では世界的スター",
+    "body": "家具店のCMの決め台詞が大ヒット。",
+    "detailBody": "地元企業のCMに出演したところ、街の人々があなたの決め台詞を真似するようになった。",
+    "visualId": "media",
+    "animationId": "normal",
+    "conditions": {
+      "minAge": 18,
+      "maxAge": 42,
+      "minOvr": 55
+    },
+    "trigger": "season",
+    "weight": 100,
+    "guaranteed": false,
+    "priority": 0,
+    "repeatable": false,
+    "outcomes": [
+      {
+        "chance": 20,
+        "text": "地元の国民的スターに。",
+        "effects": {
+          "rep": 11,
+          "achievements": [
+            "event-b018"
+          ]
+        },
+        "id": "B018-01"
+      },
+      {
+        "chance": 60,
+        "text": "地域で親しまれるCMに。",
+        "effects": {
+          "rep": 4
+        },
+        "id": "B018-02"
+      },
+      {
+        "chance": 20,
+        "text": "恥ずかしいCMが語り継がれた。",
+        "effects": {
+          "rep": 6
+        },
+        "id": "B018-03"
+      }
+    ],
+    "sourceNote": {
+      "kind": "fiction",
+      "fact": "特定の実在人物・事件を再現していない架空の出来事。",
+      "urls": []
+    }
+  },
+  {
+    "id": "B019",
+    "category": "nonMadrid",
+    "classification": "不祥事・コミカルな事件",
+    "rarity": "N",
+    "format": "article",
+    "headline": "スピードはピッチだけに",
+    "body": "公道で速度違反。クラブから注意。",
+    "detailBody": "架空の選手が速度違反で摘発された。罰金や現実の法律をシミュレーションしない。",
+    "visualId": "comedy",
+    "animationId": "normal",
+    "conditions": {
+      "minAge": 18,
+      "maxAge": 42,
+      "minOvr": 55
+    },
+    "trigger": "season",
+    "weight": 100,
+    "guaranteed": false,
+    "priority": 0,
+    "repeatable": false,
+    "outcomes": [
+      {
+        "chance": 55,
+        "text": "反省し、安全運転を徹底。",
+        "effects": {},
+        "id": "B019-01"
+      },
+      {
+        "chance": 35,
+        "text": "報道され、評価が下がった。",
+        "effects": {
+          "rep": -4
+        },
+        "id": "B019-02"
+      },
+      {
+        "chance": 10,
+        "text": "重大な違反として処分された。",
+        "effects": {
+          "rep": -10,
+          "modifiers": [
+            {
+              "target": "transfer",
+              "points": -4,
+              "seasons": 3
+            }
+          ],
+          "achievements": [
+            "event-b019"
+          ]
+        },
+        "id": "B019-03"
+      }
+    ],
+    "sourceNote": {
+      "kind": "fiction",
+      "fact": "特定の実在人物・事件を再現していない架空の出来事。",
+      "urls": []
+    }
+  },
+  {
+    "id": "B020",
+    "category": "nonMadrid",
+    "classification": "不祥事・コミカルな事件",
+    "rarity": "R",
+    "format": "article",
+    "headline": "流出した音声",
+    "body": "監督への不満がネット上に流出。",
+    "detailBody": "架空の選手が友人に送った音声が広まり、クラブとの関係が問われる。",
+    "visualId": "media",
+    "animationId": "reveal",
+    "conditions": {
+      "minAge": 18,
+      "maxAge": 42,
+      "minOvr": 60
+    },
+    "trigger": "season",
+    "weight": 50,
+    "guaranteed": false,
+    "priority": 0,
+    "repeatable": false,
+    "outcomes": [
+      {
+        "chance": 50,
+        "text": "謝罪して監督と和解。",
+        "effects": {
+          "rep": -1
+        },
+        "id": "B020-01"
+      },
+      {
+        "chance": 25,
+        "text": "関係修復に時間がかかった。",
+        "effects": {
+          "ovr": -1,
+          "rep": -4
+        },
+        "id": "B020-02"
+      },
+      {
+        "chance": 10,
+        "text": "一部のファンが主張を支持。",
+        "effects": {
+          "rep": 3
+        },
+        "id": "B020-03"
+      },
+      {
+        "chance": 15,
+        "text": "クラブとの関係が悪化。",
+        "effects": {
+          "ovr": -2,
+          "rep": -8,
+          "modifiers": [
+            {
+              "target": "transfer",
+              "points": -3,
+              "seasons": 3
+            }
+          ],
+          "achievements": [
+            "event-b020"
+          ]
+        },
+        "id": "B020-04"
+      }
+    ],
+    "sourceNote": {
+      "kind": "fiction",
+      "fact": "特定の実在人物・事件を再現していない架空の出来事。",
+      "urls": []
+    }
+  },
+  {
+    "id": "B021",
+    "category": "nonMadrid",
+    "classification": "不祥事・コミカルな事件",
+    "rarity": "R",
+    "format": "article",
+    "headline": "ロッカールームを間違えた",
+    "body": "古巣のロッカールームへ入ってしまう。",
+    "detailBody": "移籍後、古巣と再会した際に慣れた通路を歩いてしまった。架空の再会エピソード。",
+    "visualId": "comedy",
+    "animationId": "reveal",
+    "conditions": {
+      "minAge": 18,
+      "maxAge": 42,
+      "minOvr": 1,
+      "guard": "newClub"
+    },
+    "trigger": "season",
+    "weight": 50,
+    "guaranteed": false,
+    "priority": 0,
+    "repeatable": false,
+    "outcomes": [
+      {
+        "chance": 60,
+        "text": "元チームメイトと大爆笑。",
+        "effects": {
+          "rep": 3,
+          "achievements": [
+            "event-b021"
+          ]
+        },
+        "id": "B021-01"
+      },
+      {
+        "chance": 30,
+        "text": "映像がネットで拡散。",
+        "effects": {
+          "rep": 6,
+          "achievements": [
+            "event-b021"
+          ]
+        },
+        "id": "B021-02"
+      },
+      {
+        "chance": 10,
+        "text": "新しいチームの仲間に注意された。",
+        "effects": {
+          "rep": -1
+        },
+        "id": "B021-03"
+      }
+    ],
+    "sourceNote": {
+      "kind": "fiction",
+      "fact": "特定の実在人物・事件を再現していない架空の出来事。",
+      "urls": []
+    }
+  },
+  {
+    "id": "B022",
+    "category": "nonMadrid",
+    "classification": "復活・晩成・忠誠心",
+    "rarity": "SR",
+    "format": "article",
+    "headline": "もう一度、プロへ",
+    "body": "遠回りしたキャリアに再び光が差す。",
+    "detailBody": "低い評価から再出発する物語。現在の所属や契約を消さず、現クラブでの再評価として描く。",
+    "visualId": "comeback",
+    "animationId": "blue",
+    "conditions": {
+      "minAge": 19,
+      "maxAge": 35,
+      "minOvr": 45,
+      "maxOvr": 72
+    },
+    "trigger": "season",
+    "weight": 20,
+    "guaranteed": false,
+    "priority": 0,
+    "repeatable": false,
+    "outcomes": [
+      {
+        "chance": 20,
+        "text": "見違えるような活躍で評価を覆した。",
+        "effects": {
+          "ovr": 5,
+          "pot": 3,
+          "rep": 8,
+          "modifiers": [
+            {
+              "target": "transfer",
+              "points": 3,
+              "seasons": 3
+            }
+          ],
+          "achievements": [
+            "event-b022"
+          ]
+        },
+        "id": "B022-01"
+      },
+      {
+        "chance": 60,
+        "text": "地道な努力が少しずつ実った。",
+        "effects": {
+          "ovr": 2,
+          "pot": 1,
+          "rep": 3
+        },
+        "id": "B022-02"
+      },
+      {
+        "chance": 20,
+        "text": "再起にはまだ時間が必要。",
+        "effects": {
+          "ovr": -1
+        },
+        "id": "B022-03"
+      }
+    ],
+    "sourceNote": {
+      "kind": "fiction",
+      "fact": "特定の実在人物・事件を再現していない架空の出来事。",
+      "urls": []
+    }
+  },
+  {
+    "id": "B023",
+    "category": "nonMadrid",
+    "classification": "復活・晩成・忠誠心",
+    "rarity": "SR",
+    "format": "article",
+    "headline": "この街以外ではプレーしない",
+    "body": "長年の貢献がサポーターの心を掴んだ。",
+    "detailBody": "同一クラブで長くプレーした選手が街の象徴として認められる。残留を強制しない。",
+    "visualId": "captain",
+    "animationId": "blue",
+    "conditions": {
+      "minAge": 28,
+      "maxAge": 42,
+      "minOvr": 65,
+      "guard": "longClubSpell"
+    },
+    "trigger": "season",
+    "weight": 35,
+    "guaranteed": false,
+    "priority": 0,
+    "repeatable": false,
+    "outcomes": [
+      {
+        "chance": 15,
+        "text": "スタジアム前の銅像建立が決定。",
+        "effects": {
+          "rep": 15,
+          "achievements": [
+            "event-b023"
+          ]
+        },
+        "id": "B023-01"
+      },
+      {
+        "chance": 50,
+        "text": "クラブのレジェンドと称えられた。",
+        "effects": {
+          "rep": 8
+        },
+        "id": "B023-02"
+      },
+      {
+        "chance": 35,
+        "text": "頼れるベテランとして愛された。",
+        "effects": {
+          "rep": 4
+        },
+        "id": "B023-03"
+      }
+    ],
+    "sourceNote": {
+      "kind": "fiction",
+      "fact": "特定の実在人物・事件を再現していない架空の出来事。",
+      "urls": []
+    }
+  },
+  {
+    "id": "B024",
+    "category": "nonMadrid",
+    "classification": "特殊キャリア・エンディング",
+    "rarity": "UR",
+    "format": "flash",
+    "headline": "監督も選手も、俺",
+    "body": "引退を前に選手兼コーチへの打診。",
+    "detailBody": "現役最後の時期に選手兼コーチとして声がかかる架空のエピローグ。本編の監督シミュレーションは追加しない。",
+    "visualId": "retirement",
+    "animationId": "gold",
+    "conditions": {
+      "minAge": 33,
+      "maxAge": 42,
+      "minOvr": 65
+    },
+    "trigger": "retirement",
+    "weight": 15,
+    "guaranteed": false,
+    "priority": 0,
+    "repeatable": false,
+    "outcomes": [
+      {
+        "chance": 10,
+        "text": "指導者として早くも大きな期待。",
+        "effects": {
+          "rep": 12,
+          "achievements": [
+            "event-b024"
+          ]
+        },
+        "id": "B024-01"
+      },
+      {
+        "chance": 60,
+        "text": "引退後は指導者の道へ。",
+        "effects": {
+          "rep": 5,
+          "achievements": [
+            "event-b024"
+          ]
+        },
+        "id": "B024-02"
+      },
+      {
+        "chance": 30,
+        "text": "指導者として一から学ぶことに。",
+        "effects": {
+          "rep": 1
+        },
+        "id": "B024-03"
+      }
+    ],
+    "sourceNote": {
+      "kind": "fiction",
+      "fact": "特定の実在人物・事件を再現していない架空の出来事。",
+      "urls": []
+    }
+  },
+  {
+    "id": "B025",
+    "category": "nonMadrid",
+    "classification": "特殊キャリア・エンディング",
+    "rarity": "SSR",
+    "format": "flash",
+    "headline": "世界中に帰る場所がある",
+    "body": "渡り歩いたクラブから感謝の声。",
+    "detailBody": "3クラブ以上、2か国・地域以上でプレーした選手が、世界に築いたつながりとともに現役を終える。",
+    "visualId": "retirement",
+    "animationId": "purple",
+    "conditions": {
+      "minAge": 30,
+      "maxAge": 42,
+      "minOvr": 1,
+      "guard": "globetrotter"
+    },
+    "trigger": "retirement",
+    "weight": 40,
+    "guaranteed": false,
+    "priority": 0,
+    "repeatable": false,
+    "outcomes": [
+      {
+        "chance": 20,
+        "text": "各地のファンが引退を祝福。",
+        "effects": {
+          "rep": 10,
+          "achievements": [
+            "event-b025"
+          ]
+        },
+        "id": "B025-01"
+      },
+      {
+        "chance": 80,
+        "text": "複数のクラブから感謝が届いた。",
+        "effects": {
+          "rep": 4,
+          "achievements": [
+            "event-b025"
+          ]
+        },
+        "id": "B025-02"
+      }
+    ],
+    "sourceNote": {
+      "kind": "fiction",
+      "fact": "特定の実在人物・事件を再現していない架空の出来事。",
+      "urls": []
+    }
+  }
+]

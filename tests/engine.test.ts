@@ -1,15 +1,12 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { BALANCE as B } from '../src/data/balance.ts'
-import { CLUBS, MADRID_ID, LOWER_LEAGUE_ID } from '../src/data/clubs.ts'
-import { EVENTS, type GameEvent } from '../src/data/events.ts'
+import { MADRID_ID, LOWER_LEAGUE_ID } from '../src/data/clubs.ts'
 import { chooseCareer, createCareer, spinSeason, startCareer } from '../src/engine/career.ts'
-import { applySeasonEvent, canTrigger } from '../src/engine/events.ts'
 import { moveOverall, overall } from '../src/engine/player.ts'
-import { roll, type Random } from '../src/engine/random.ts'
+import { type Random } from '../src/engine/random.ts'
 import { makeResult } from '../src/engine/result.ts'
-import { modifierPoints } from '../src/engine/transfers.ts'
-import { POSITIONS, SKILLS, type Career, type Profile, type Season } from '../src/types/game.ts'
+import { POSITIONS, SKILLS, type Profile } from '../src/types/game.ts'
 import { careerIssues, POLICIES, simulateCareer, simulateResult } from '../scripts/model.ts'
 
 const profile: Profile = { name: 'テスト選手', nationality: '日本', position: 'GK' }
@@ -75,13 +72,13 @@ test('a spin advances one season, while decisions, stale ages and repeated reque
 })
 
 test('the first contract can fail or lead to a lower league comeback', () => {
-  const failed = simulateResult(7, 'balancedMadrid')
+  const failed = simulateResult(23, 'balancedMadrid')
   assert.equal(failed.result.firstContract, 'none')
   assert.equal(failed.result.age, 18)
   assert.equal(failed.career.decisions.length, 1)
   assert.equal(failed.result.stats.appearances, 0)
   assert.deepEqual(failed.career.seasons.map(season => season.age), [15, 16, 17])
-  const comeback = simulateResult(8, 'balancedMadrid')
+  const comeback = simulateResult(7, 'balancedMadrid')
   assert.equal(comeback.result.firstContract, 'comeback')
   assert.equal(comeback.career.seasons.find(season => season.age === 18)?.clubId, LOWER_LEAGUE_ID)
   assert.ok(comeback.result.newAchievements.includes('comeback'))
@@ -103,7 +100,7 @@ test('controlled early retirement skips unfinished stages and shows a result', (
 })
 
 test('Madrid entry continues into the final stage and can produce a club legend', () => {
-  const { career, result } = simulateResult(4, 'random')
+  const { career, result } = simulateResult(67, 'random')
   const signed = career.decisions.find(decision => decision.choice.clubId === MADRID_ID)!
   assert.ok(signed)
   assert.equal(career.seasons.find(season => season.age === signed.age)?.clubId, MADRID_ID)
@@ -116,90 +113,13 @@ test('Madrid entry continues into the final stage and can produce a club legend'
 })
 
 test('a goalkeeper can win the world award without forward statistics', () => {
-  const { career, result } = simulateResult(36, 'prestige')
+  const { career, result } = simulateResult(120, 'balancedMadrid')
   assert.equal(career.player.position, 'GK')
   assert.ok(result.honors.worldPlayer > 0)
   assert.equal(result.stats.goals, 0)
   assert.ok(result.stats.saves > 0)
   assert.ok(result.newAchievements.includes('world-player'))
   assert.deepEqual(careerIssues(career, result), [])
-})
-
-function eventFixture(): [Career, Season] {
-  const career = createCareer(profile, 42)
-  career.stage = 6
-  career.age = 29
-  const season: Season = {
-    age: 29, stage: 6, clubId: MADRID_ID, ovrStart: 86, ovr: 87, pot: 91, eligible: ['league', 'cup', 'europe'],
-    goals: 1, assists: 2, appearances: 28, cleanSheets: 10, saves: 73, rating: 85, clubRating: 74,
-    injury: 'none', international: true, honors: ['europe'], condition: 87, salary: 8,
-  }
-  career.seasons.push({ ...season, age: 28 }, season)
-  return [career, season]
-}
-
-test('event category distinguishes current and former membership, and checks flags and titles', () => {
-  const [career, season] = eventFixture()
-  const spectacle = EVENTS.find(row => row.id === 'DEV-M02')!
-  const comeback = EVENTS.find(row => row.id === 'DEV-M03')!
-  const former = EVENTS.find(row => row.id === 'DEV-013')!
-  const afterTransfer = { ...season, clubId: LOWER_LEAGUE_ID }
-  assert.equal(canTrigger(spectacle, career, afterTransfer), false)
-  assert.equal(canTrigger(former, career, afterTransfer), true)
-  career.clubId = MADRID_ID
-  assert.equal(canTrigger(former, career, season), false)
-  assert.equal(canTrigger(spectacle, career, season), true)
-  assert.equal(canTrigger(spectacle, career, { ...season, honors: [] }), false)
-  assert.equal(canTrigger(comeback, career, season), false)
-  career.flags.push('madrid-disappointment')
-  assert.equal(canTrigger(comeback, career, season), true)
-  applySeasonEvent(career, season, fixed(0), [spectacle])
-  assert.equal(canTrigger(spectacle, career, season), false)
-  assert.equal(career.events[0].clubId, MADRID_ID)
-})
-
-test('event probability, outcome weights and future modifiers are separate', () => {
-  const [career, season] = eventFixture()
-  career.clubId = MADRID_ID
-  const variant: GameEvent = {
-    ...EVENTS[0], conditions: {}, probability: 30,
-    outcomes: [
-      { chance: 10, effects: { flags: ['first'] } },
-      { chance: 90, effects: { flags: ['second'], pot: 3, ovr: 8, modifiers: [{ target: 'transfer', points: 12, seasons: 2 }] } },
-    ],
-  }
-  assert.equal(roll(fixed(0), -20), false)
-  assert.equal(roll(fixed(.999), 120), true)
-  applySeasonEvent(career, season, fixed(.35), [variant])
-  assert.equal(career.events.length, 0)
-  applySeasonEvent(career, season, fixed(.20), [variant])
-  assert.equal(career.events[0].branch, 1)
-  assert.ok(career.flags.includes('second'))
-  assert.ok(!career.flags.includes('first'))
-  assert.equal(season.ovr, overall(career.player.skills, career.player.position))
-  assert.equal(season.pot, career.player.pot)
-  assert.equal(modifierPoints(career, 'transfer', 29), 0)
-  assert.equal(modifierPoints(career, 'transfer', 30), 12)
-  assert.equal(modifierPoints(career, 'transfer', 31), 12)
-  assert.equal(modifierPoints(career, 'transfer', 32), 0)
-
-  applySeasonEvent(career, season, fixed(0), [{ ...variant, repeatable: true }])
-  assert.equal(career.events.length, 1)
-  const recurring = { ...variant, repeatable: true, cooldownSeasons: 1 }
-  applySeasonEvent(career, { ...season, age: 30 }, fixed(0), [recurring])
-  assert.equal(career.events.length, 1)
-  applySeasonEvent(career, { ...season, age: 31 }, fixed(0), [recurring])
-  assert.equal(career.events.length, 2)
-  for (let age = 28; age <= 32; age++) {
-    const event = { ...variant, id: `DEV-TEST-${age}` }
-    applySeasonEvent(career, { ...season, age }, fixed(0), [event])
-  }
-  assert.equal(career.events.length, 5)
-  assert.equal(new Set(CLUBS.map(club => club.id)).size, 12)
-  assert.equal(EVENTS.length, 20)
-  assert.equal(EVENTS.filter(row => row.category === 'madrid').length, 6)
-  assert.ok(EVENTS.every(row => row.id.startsWith('DEV-') &&
-    row.outcomes.reduce((total, outcome) => total + outcome.chance, 0) === 100))
 })
 
 test('simulation policies preserve age, valid stats, event, club and trophy history', () => {

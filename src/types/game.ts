@@ -109,6 +109,9 @@ export interface SpinCard {
   body: string
   rarity: Rarity
   honor?: Honor
+  eventId?: string
+  visualId?: string
+  animationId?: string
 }
 export interface SpinResult {
   card: SpinCard
@@ -132,6 +135,7 @@ export interface EventRecord {
   age: number
   clubId: string | null
   branch: number
+  outcomeId?: string
 }
 export interface Career {
   id: string

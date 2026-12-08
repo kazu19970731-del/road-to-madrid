@@ -2,7 +2,7 @@ import { canEnter } from '../src/data/competitions.ts'
 import { seasonHonors } from '../src/engine/competitions.ts'
 import { BALANCE as B, STAGES } from '../src/data/balance.ts'
 import { getClub, MADRID_ID, NATIONALITIES } from '../src/data/clubs.ts'
-import { EVENTS } from '../src/data/events.ts'
+import { getOfficialEvent } from '../src/data/officialEvents.ts'
 import { chooseCareer, createCareer, spinSeason, startCareer } from '../src/engine/career.ts'
 import { overall } from '../src/engine/player.ts'
 import { seededRandom } from '../src/engine/random.ts'
@@ -69,17 +69,25 @@ export function careerIssues(career: Career, result: CareerResult): string[] {
   if (decisions.some(decision => decision.stage !== 2 &&
       seasons.find(season => season.age === decision.age)?.clubId !== decision.choice.clubId)) issues.push('transfer')
   if (seasons.some(season => !season.competitions) ||
-      new Set(events.map(event => event.age)).size !== events.length ||
+      new Set(events.map(event => event.id)).size !== events.length ||
       seasons.some(season => !season.spin || season.spin.after.OVR !== season.ovr ||
         season.spin.after.POT !== season.pot || season.spin.after.CON !== season.condition ||
         Array.from(season.spin.card.headline).length > 15 || Array.from(season.spin.card.body).length > 40)) issues.push('spin history')
+  const randomEvents = new Set<number>()
   for (const event of events) {
     const season = seasons.find(entry => entry.age === event.age)
-    const row = EVENTS.find(candidate => candidate.id === event.id)
+    const row = getOfficialEvent(event.id)
     if (!season || !row || event.stage !== season.stage || event.clubId !== season.clubId ||
       (row.category === 'madrid' && event.clubId !== MADRID_ID) ||
-      (row.category === 'nonMadrid' && event.clubId === MADRID_ID) ||
-      (row.conditions.honor && !season.honors.includes(row.conditions.honor))) issues.push('event')
+      (row.category === 'nonMadrid' && event.clubId === MADRID_ID && row.id !== 'B005') ||
+      (row.id === 'B005' && event.clubId !== MADRID_ID) ||
+      (row.trigger === 'retirement' && event.age !== result.age) ||
+      (row.conditions.guard?.startsWith('europeWon') && !seasonHonors(season).includes('europe')) ||
+      event.outcomeId !== row.outcomes[event.branch]?.id) issues.push('event')
+    if (!row?.guaranteed) {
+      if (randomEvents.has(event.age)) issues.push('repeated random event')
+      randomEvents.add(event.age)
+    }
   }
   const played = seasons.filter(season => season.clubId !== null)
   if (played.some(season => !result.clubs.some(spell => spell.clubId === season.clubId &&

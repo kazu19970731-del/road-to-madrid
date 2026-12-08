@@ -1,3 +1,4 @@
+import officialTitles from './official-events/achievementCatalog.json' with { type: 'json' }
 import { clubName, MADRID_ID } from './clubs.ts'
 import { HONOR_NAMES } from './competitions.ts'
 import { BALANCE as B } from './balance.ts'
@@ -16,4 +17,5 @@ export const ACHIEVEMENTS = [
   { id: 'phoenix', name: '再びピッチへ', category: 'キャリア称号', condition: '長期離脱から出場を取り戻し、不死鳥の称号で引退する。' },
   { id: 'late-bloom', name: '遅れてきた春', category: '特殊イベント', condition: '遅れてやってきたブレイクか、晩年の覚醒を経験する。' },
   { id: 'number-seven', name: '継承された7番', category: '特殊イベント', condition: 'マドリードで背番号7を継承する。', secret: true },
+  ...officialTitles,
 ] as const

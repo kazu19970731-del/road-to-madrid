@@ -1,3 +1,4 @@
+import { eventMetrics } from './event-metrics.ts'
 import { competitionMetrics } from './competition-metrics.ts'
 import { POLICIES, careerIssues, simulateResult } from './model.ts'
 
@@ -6,6 +7,7 @@ if (!Number.isSafeInteger(count) || count < 1) throw new Error('Enter an integer
 
 for (const policy of POLICIES) {
   const competitions = competitionMetrics()
+  const events = eventMetrics()
   let direct = 0
   let comeback = 0
   let noContract = 0
@@ -30,6 +32,7 @@ for (const policy of POLICIES) {
     try {
       const { career, result, madridOffer, madridAccepted } = simulateResult(seed, policy)
       competitions.collect(career)
+      events.collect(career, result)
       const issues = careerIssues(career, result)
       if (issues.length > 0) {
         invalid++
@@ -71,7 +74,7 @@ for (const policy of POLICIES) {
     meanSpecialEvents: Number((specialEvents / (count - invalid - aborted)).toFixed(2)),
     meanSpins: Number((spins / (count - invalid - aborted)).toFixed(2)),
     meanAge27Ovr: primeSamples ? Number((primeTotal / primeSamples).toFixed(2)) : null,
-    competitions: competitions.report(), ranks, endings, madridRoles, invalid, aborted, examples,
+    competitions: competitions.report(), events: events.report(), ranks, endings, madridRoles, invalid, aborted, examples,
   }))
   if (invalid + aborted > 0) process.exitCode = 1
 }

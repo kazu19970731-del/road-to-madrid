@@ -1,0 +1,1581 @@
+[
+  {
+    "id": "C001",
+    "category": "madrid",
+    "classification": "歴代選手パロディ",
+    "rarity": "SR",
+    "format": "article",
+    "headline": "自分で決めない美学",
+    "body": "GKとの1対1でまさかのヒールパス。",
+    "detailBody": "誰もがシュートを予想したところで、後方の味方へ芸術的なヒールパスを送った。",
+    "visualId": "match",
+    "animationId": "blue",
+    "conditions": {
+      "minAge": 18,
+      "maxAge": 42,
+      "minOvr": 78,
+      "positions": [
+        "CB",
+        "SB",
+        "DM",
+        "CM",
+        "WG",
+        "CF"
+      ]
+    },
+    "trigger": "season",
+    "weight": 45,
+    "guaranteed": false,
+    "priority": 0,
+    "repeatable": false,
+    "outcomes": [
+      {
+        "chance": 30,
+        "text": "歴史に残る芸術的なパス。",
+        "effects": {
+          "ovr": 1,
+          "rep": 12,
+          "achievements": [
+            "event-c001"
+          ]
+        },
+        "id": "C001-01"
+      },
+      {
+        "chance": 45,
+        "text": "味方が見事にゴールを決めた。",
+        "effects": {
+          "rep": 5
+        },
+        "id": "C001-02"
+      },
+      {
+        "chance": 25,
+        "text": "味方がまさかのシュートミス。",
+        "effects": {
+          "rep": 1
+        },
+        "id": "C001-03"
+      }
+    ],
+    "sourceNote": {
+      "kind": "historical",
+      "motif": "グティ",
+      "fact": "2010年1月30日、デポルティーボ戦でベンゼマをヒールパスでアシスト。",
+      "urls": [
+        "https://as.com/futbol/2010/01/31/mas_futbol/1264892401_850215.html"
+      ],
+      "fictionNote": "ゲーム内の分岐・数値・結果は創作。"
+    }
+  },
+  {
+    "id": "C002",
+    "category": "madrid",
+    "classification": "歴代選手パロディ",
+    "rarity": "R",
+    "format": "article",
+    "headline": "静かにしてもらおうか",
+    "body": "宿敵の本拠地で人差し指を唇へ。",
+    "detailBody": "敵地の大ブーイングの中で決定的なプレーを見せ、静かに歓喜を表現した。",
+    "visualId": "match",
+    "animationId": "reveal",
+    "conditions": {
+      "minAge": 18,
+      "maxAge": 42,
+      "minOvr": 78,
+      "positions": [
+        "CB",
+        "SB",
+        "DM",
+        "CM",
+        "WG",
+        "CF"
+      ]
+    },
+    "trigger": "season",
+    "weight": 70,
+    "guaranteed": false,
+    "priority": 0,
+    "repeatable": false,
+    "outcomes": [
+      {
+        "chance": 30,
+        "text": "敵地を黙らせた名場面に。",
+        "effects": {
+          "rep": 13,
+          "achievements": [
+            "event-c002"
+          ]
+        },
+        "id": "C002-01"
+      },
+      {
+        "chance": 55,
+        "text": "白いサポーターから大絶賛。",
+        "effects": {
+          "rep": 6
+        },
+        "id": "C002-02"
+      },
+      {
+        "chance": 15,
+        "text": "相手サポーターから反発。",
+        "effects": {
+          "rep": 3
+        },
+        "id": "C002-03"
+      }
+    ],
+    "sourceNote": {
+      "kind": "historical",
+      "motif": "ラウール",
+      "fact": "1999年10月13日のカンプ・ノウでの2-2のクラシコで、同点ゴール後に唇に指を当てた。",
+      "urls": [
+        "https://elpais.com/diario/1999/10/14/deportes/939852005_850215.html",
+        "https://as.com/futbol/2020/10/13/primera/1602593435_035719.html"
+      ],
+      "fictionNote": "ゲーム内の分岐・数値・結果は創作。"
+    }
+  },
+  {
+    "id": "C003",
+    "category": "madrid",
+    "classification": "歴代選手パロディ",
+    "rarity": "SSR",
+    "format": "flash",
+    "headline": "その技、どうやったの？",
+    "body": "ヒールで相手の股を抜く魔法のような技。",
+    "detailBody": "タッチライン際で追い詰められながらも、予想を超える技術で相手を突破した。",
+    "visualId": "match",
+    "animationId": "purple",
+    "conditions": {
+      "minAge": 18,
+      "maxAge": 40,
+      "minOvr": 80,
+      "positions": [
+        "SB",
+        "DM",
+        "CM",
+        "WG"
+      ]
+    },
+    "trigger": "season",
+    "weight": 25,
+    "guaranteed": false,
+    "priority": 0,
+    "repeatable": false,
+    "outcomes": [
+      {
+        "chance": 35,
+        "text": "歴史的アシストにつながった。",
+        "effects": {
+          "ovr": 2,
+          "rep": 15,
+          "achievements": [
+            "event-c003"
+          ]
+        },
+        "id": "C003-01"
+      },
+      {
+        "chance": 45,
+        "text": "スーパープレーとして拡散。",
+        "effects": {
+          "rep": 9
+        },
+        "id": "C003-02"
+      },
+      {
+        "chance": 20,
+        "text": "最後のプレーで惜しくもミス。",
+        "effects": {
+          "rep": 2
+        },
+        "id": "C003-03"
+      }
+    ],
+    "sourceNote": {
+      "kind": "historical",
+      "motif": "フェルナンド・レドンド",
+      "fact": "2000年4月19日のマンチェスター・ユナイテッド戦で、ヒールを用いた突破からラウールの得点を演出。",
+      "urls": [
+        "https://www.realmadrid.com/en-US/news/club/latest-news/twenty-second-anniversary-of-redondos-backheel-at-old-trafford-en-route-to-clubs-eighth-european-cup-crown"
+      ],
+      "fictionNote": "ゲーム内の分岐・数値・結果は創作。"
+    }
+  },
+  {
+    "id": "C004",
+    "category": "madrid",
+    "classification": "歴代選手パロディ",
+    "rarity": "R",
+    "format": "article",
+    "headline": "もう1年だけ",
+    "body": "ベテランにクラブから変わらぬ期待。",
+    "detailBody": "年齢を重ねても白いユニフォームで重要な役割を果たす選手。契約や引退は通常処理に委ねる。",
+    "visualId": "growth",
+    "animationId": "reveal",
+    "conditions": {
+      "minAge": 33,
+      "maxAge": 42,
+      "minOvr": 76
+    },
+    "trigger": "season",
+    "weight": 70,
+    "guaranteed": false,
+    "priority": 0,
+    "repeatable": false,
+    "outcomes": [
+      {
+        "chance": 30,
+        "text": "全盛期を思わせるプレー。",
+        "effects": {
+          "ovr": 3,
+          "pot": 2,
+          "rep": 6,
+          "achievements": [
+            "event-c004"
+          ]
+        },
+        "id": "C004-01"
+      },
+      {
+        "chance": 55,
+        "text": "若手を支えるベテランとして活躍。",
+        "effects": {
+          "ovr": 1,
+          "rep": 4
+        },
+        "id": "C004-02"
+      },
+      {
+        "chance": 15,
+        "text": "衰えが目立つシーズンとなった。",
+        "effects": {
+          "ovr": -3
+        },
+        "id": "C004-03"
+      }
+    ],
+    "sourceNote": {
+      "kind": "historical",
+      "motif": "ルカ・モドリッチ",
+      "fact": "2023年と2024年に契約を延長し、2024-25シーズンまでマドリードに所属。",
+      "urls": [
+        "https://www.realmadrid.com/en-US/news/club/announcements/comunicado-oficial-17-07-2024"
+      ],
+      "fictionNote": "ゲーム内の分岐・数値・結果は創作。"
+    }
+  },
+  {
+    "id": "C005",
+    "category": "madrid",
+    "classification": "歴代選手パロディ",
+    "rarity": "N",
+    "format": "article",
+    "headline": "困ったときはあなたがいる",
+    "body": "監督はどんな状況でもあなたを頼る。",
+    "detailBody": "守備陣のさまざまな役割をこなし、華やかなスターとは異なる貢献を積み重ねる。",
+    "visualId": "captain",
+    "animationId": "normal",
+    "conditions": {
+      "minAge": 18,
+      "maxAge": 42,
+      "minOvr": 72,
+      "positions": [
+        "CB",
+        "SB",
+        "DM"
+      ]
+    },
+    "trigger": "season",
+    "weight": 100,
+    "guaranteed": false,
+    "priority": 0,
+    "repeatable": false,
+    "outcomes": [
+      {
+        "chance": 35,
+        "text": "守備のあらゆる役割で安定。",
+        "effects": {
+          "ovr": 2,
+          "rep": 7,
+          "achievements": [
+            "event-c005"
+          ]
+        },
+        "id": "C005-01"
+      },
+      {
+        "chance": 55,
+        "text": "頼れる戦力として存在感。",
+        "effects": {
+          "ovr": 1,
+          "rep": 4
+        },
+        "id": "C005-02"
+      },
+      {
+        "chance": 10,
+        "text": "負担が重なり苦戦した。",
+        "effects": {
+          "ovr": -1
+        },
+        "id": "C005-03"
+      }
+    ],
+    "sourceNote": {
+      "kind": "historical",
+      "motif": "ナチョ・フェルナンデス",
+      "fact": "下部組織から長年在籍し、2024年には主将として欧州王者となった。",
+      "urls": [
+        "https://www.realmadrid.com/en-US/news/football/first-team/personalities/comunicado-24-06-2024"
+      ],
+      "fictionNote": "ゲーム内の分岐・数値・結果は創作。"
+    }
+  },
+  {
+    "id": "C006",
+    "category": "madrid",
+    "classification": "歴代選手パロディ",
+    "rarity": "SSR",
+    "format": "flash",
+    "headline": "決勝戦で4ゴール",
+    "body": "欧州の頂点でゴールショーが始まる。",
+    "detailBody": "欧州制覇を達成したシーズンの決勝でゴールを量産する物語。年間得点・優勝は増やさない。",
+    "visualId": "trophy",
+    "animationId": "purple",
+    "conditions": {
+      "minAge": 18,
+      "maxAge": 40,
+      "minOvr": 85,
+      "positions": [
+        "CM",
+        "WG",
+        "CF"
+      ],
+      "guard": "europeWonFourGoals"
+    },
+    "trigger": "season",
+    "weight": 50,
+    "guaranteed": false,
+    "priority": 0,
+    "repeatable": false,
+    "outcomes": [
+      {
+        "chance": 10,
+        "text": "決勝で4得点。歴史に名を刻む！",
+        "effects": {
+          "rep": 22,
+          "achievements": [
+            "event-c006"
+          ]
+        },
+        "id": "C006-01"
+      },
+      {
+        "chance": 25,
+        "text": "決勝でハットトリックを達成。",
+        "effects": {
+          "rep": 15
+        },
+        "id": "C006-02"
+      },
+      {
+        "chance": 65,
+        "text": "決勝のゴールで優勝に貢献。",
+        "effects": {
+          "rep": 8
+        },
+        "id": "C006-03"
+      }
+    ],
+    "sourceNote": {
+      "kind": "historical",
+      "motif": "フェレンツ・プスカシュ",
+      "fact": "1960年欧州カップ決勝でフランクフルト相手に4得点、マドリーは7-3で勝利。",
+      "urls": [
+        "https://www.uefa.com/uefachampionsleague/news/0252-0e98c715bb79-dea77f56e2bd-1000/"
+      ],
+      "fictionNote": "ゲーム内の分岐・数値・結果は創作。"
+    }
+  },
+  {
+    "id": "C007",
+    "category": "madrid",
+    "classification": "歴代選手パロディ",
+    "rarity": "SR",
+    "format": "article",
+    "headline": "禁断の移籍",
+    "body": "宿敵から白いユニフォームへ。",
+    "detailBody": "実際に宿敵クラブから移籍した選手が、古巣との再会で強い反響を受ける。",
+    "visualId": "transfer",
+    "animationId": "blue",
+    "conditions": {
+      "minAge": 18,
+      "maxAge": 42,
+      "minOvr": 1,
+      "guard": "fromRival"
+    },
+    "trigger": "season",
+    "weight": 100,
+    "guaranteed": false,
+    "priority": 0,
+    "repeatable": false,
+    "outcomes": [
+      {
+        "chance": 25,
+        "text": "古巣相手に決定的な活躍。",
+        "effects": {
+          "rep": 13,
+          "achievements": [
+            "event-c007"
+          ]
+        },
+        "id": "C007-01"
+      },
+      {
+        "chance": 45,
+        "text": "重圧の中で冷静さを保った。",
+        "effects": {
+          "rep": 5
+        },
+        "id": "C007-02"
+      },
+      {
+        "chance": 30,
+        "text": "敵地の重圧に苦戦。",
+        "effects": {
+          "ovr": -2,
+          "rep": -3
+        },
+        "id": "C007-03"
+      }
+    ],
+    "sourceNote": {
+      "kind": "historical",
+      "motif": "ルイス・フィーゴ",
+      "fact": "2000年、バルセロナからレアル・マドリードへ移籍した。",
+      "urls": [
+        "https://www.uefa.com/uefachampionsleague/news/0253-0d0407b3a177-5873da9acc34-1000--ambassador-luis-figo/"
+      ],
+      "fictionNote": "ゲーム内の分岐・数値・結果は創作。"
+    }
+  },
+  {
+    "id": "C008",
+    "category": "madrid",
+    "classification": "歴史的名場面・奇跡",
+    "rarity": "SSR",
+    "format": "flash",
+    "headline": "運命の92分48秒",
+    "body": "敗戦寸前、あなたのヘディングが炸裂。",
+    "detailBody": "欧州制覇のシーズンに、終了間際の同点弾から優勝に至った名場面を描く。通常の優勝は追加しない。",
+    "visualId": "remontada",
+    "animationId": "purple",
+    "conditions": {
+      "minAge": 18,
+      "maxAge": 42,
+      "minOvr": 80,
+      "positions": [
+        "CB",
+        "SB",
+        "DM",
+        "CM",
+        "WG",
+        "CF"
+      ],
+      "guard": "europeWonGoal"
+    },
+    "trigger": "season",
+    "weight": 65,
+    "guaranteed": false,
+    "priority": 0,
+    "repeatable": false,
+    "outcomes": [
+      {
+        "chance": 30,
+        "text": "92分48秒の同点弾から劇的優勝！",
+        "effects": {
+          "rep": 20,
+          "achievements": [
+            "event-c008"
+          ]
+        },
+        "id": "C008-01"
+      },
+      {
+        "chance": 70,
+        "text": "同点弾で延長戦の勝利を支えた。",
+        "effects": {
+          "rep": 12
+        },
+        "id": "C008-02"
+      }
+    ],
+    "sourceNote": {
+      "kind": "historical",
+      "motif": "セルヒオ・ラモス／ラ・デシマ",
+      "fact": "2014年5月24日、CL決勝で93分の同点ヘッド。延長の末、4-1で勝利。92分48秒はファンに親しまれる時刻表現。",
+      "urls": [
+        "https://www.realmadrid.com/en-US/news/club/latest-news/la-decima-cumple-diez-anos-24-05-2024"
+      ],
+      "fictionNote": "ゲーム内の分岐・数値・結果は創作。"
+    }
+  },
+  {
+    "id": "C009",
+    "category": "madrid",
+    "classification": "歴史的名場面・奇跡",
+    "rarity": "SSR",
+    "format": "flash",
+    "headline": "左足の芸術",
+    "body": "浮いたクロスを迷わず左足で振り抜く。",
+    "detailBody": "欧州制覇のシーズンで、決勝における美しいボレーを物語として描く。",
+    "visualId": "match",
+    "animationId": "purple",
+    "conditions": {
+      "minAge": 18,
+      "maxAge": 42,
+      "minOvr": 83,
+      "positions": [
+        "CB",
+        "SB",
+        "DM",
+        "CM",
+        "WG",
+        "CF"
+      ],
+      "guard": "europeWonGoal"
+    },
+    "trigger": "season",
+    "weight": 45,
+    "guaranteed": false,
+    "priority": 0,
+    "repeatable": false,
+    "outcomes": [
+      {
+        "chance": 15,
+        "text": "サッカー史に残るボレーが決まった。",
+        "effects": {
+          "rep": 20,
+          "achievements": [
+            "event-c009"
+          ]
+        },
+        "id": "C009-01"
+      },
+      {
+        "chance": 35,
+        "text": "見事なボレーで得点。",
+        "effects": {
+          "rep": 10
+        },
+        "id": "C009-02"
+      },
+      {
+        "chance": 50,
+        "text": "惜しくも外れたが優勝を祝った。",
+        "effects": {
+          "rep": 2
+        },
+        "id": "C009-03"
+      }
+    ],
+    "sourceNote": {
+      "kind": "historical",
+      "motif": "ジネディーヌ・ジダン",
+      "fact": "2002年5月15日のCL決勝、レヴァークーゼン戦で左足ボレーの決勝点。",
+      "urls": [
+        "https://www.uefa.com/uefachampionsleague/news/0185-0e6a414977dc-840dff896fae-1000--madrid-win-ninth-european-crown/"
+      ],
+      "fictionNote": "ゲーム内の分岐・数値・結果は創作。"
+    }
+  },
+  {
+    "id": "C010",
+    "category": "madrid",
+    "classification": "歴史的名場面・奇跡",
+    "rarity": "SSR",
+    "format": "flash",
+    "headline": "まだ終わっていない",
+    "body": "残り数分。奇跡の逆転を信じている。",
+    "detailBody": "欧州の大一番で終了間際の逆転劇に挑む。試合スコアや大会進行は管理しない。",
+    "visualId": "remontada",
+    "animationId": "purple",
+    "conditions": {
+      "minAge": 18,
+      "maxAge": 42,
+      "minOvr": 80
+    },
+    "trigger": "season",
+    "weight": 25,
+    "guaranteed": false,
+    "priority": 0,
+    "repeatable": false,
+    "outcomes": [
+      {
+        "chance": 30,
+        "text": "奇跡の連続プレーで逆転に貢献！",
+        "effects": {
+          "ovr": 1,
+          "rep": 18,
+          "achievements": [
+            "event-c010"
+          ]
+        },
+        "id": "C010-01"
+      },
+      {
+        "chance": 40,
+        "text": "最後まで攻守で奮闘した。",
+        "effects": {
+          "rep": 6
+        },
+        "id": "C010-02"
+      },
+      {
+        "chance": 30,
+        "text": "あと一歩及ばなかった。",
+        "effects": {
+          "rep": 1
+        },
+        "id": "C010-03"
+      }
+    ],
+    "sourceNote": {
+      "kind": "historical",
+      "motif": "ロドリゴ／2021-22 CL",
+      "fact": "2022年5月4日、マンチェスター・シティ戦でロドリゴが終盤に連続得点。延長でベンゼマが決勝点。",
+      "urls": [
+        "https://www.uefa.com/uefachampionsleague/news/0275-1511132895f4-1744cbc9329e-1000/"
+      ],
+      "fictionNote": "ゲーム内の分岐・数値・結果は創作。"
+    },
+    "positionNotes": {
+      "GK": "決定機を阻止",
+      "CB": "決定機を阻止",
+      "SB": "攻守で逆転を支える",
+      "DM": "ボールを奪い返す",
+      "CM": "決定機を作る",
+      "WG": "攻撃を牽引",
+      "CF": "ゴール前で脅威に"
+    }
+  },
+  {
+    "id": "C011",
+    "category": "madrid",
+    "classification": "歴史的名場面・奇跡",
+    "rarity": "SR",
+    "format": "article",
+    "headline": "17分間の支配者",
+    "body": "短時間で試合の流れを一変させた。",
+    "detailBody": "欧州の大一番でエースが短時間に攻撃を支配した。年間得点やタイトルを追加しない。",
+    "visualId": "remontada",
+    "animationId": "blue",
+    "conditions": {
+      "minAge": 18,
+      "maxAge": 42,
+      "minOvr": 83,
+      "positions": [
+        "CM",
+        "WG",
+        "CF"
+      ]
+    },
+    "trigger": "season",
+    "weight": 45,
+    "guaranteed": false,
+    "priority": 0,
+    "repeatable": false,
+    "outcomes": [
+      {
+        "chance": 20,
+        "text": "短時間のゴールラッシュで大逆転。",
+        "effects": {
+          "ovr": 1,
+          "rep": 16,
+          "achievements": [
+            "event-c011"
+          ]
+        },
+        "id": "C011-01"
+      },
+      {
+        "chance": 40,
+        "text": "連続した決定的なプレーで貢献。",
+        "effects": {
+          "rep": 8
+        },
+        "id": "C011-02"
+      },
+      {
+        "chance": 40,
+        "text": "奮闘したが決定打は生まれず。",
+        "effects": {
+          "rep": 2
+        },
+        "id": "C011-03"
+      }
+    ],
+    "sourceNote": {
+      "kind": "historical",
+      "motif": "カリム・ベンゼマ",
+      "fact": "2022年3月9日のPSG戦で後半ハットトリックを決め逆転突破。UEFAは18分間と表現しているため、17分という見出しは演出上の呼称。",
+      "urls": [
+        "https://www.uefa.com/uefachampionsleague/news/0273-14a076282e68-eac8f8c8c071-1000--real-madrid-3-1-paris-agg-3-2-benzema-hat-trick-earns-comeback-/"
+      ],
+      "fictionNote": "ゲーム内の分岐・数値・結果は創作。"
+    }
+  },
+  {
+    "id": "C012",
+    "category": "madrid",
+    "classification": "歴史的名場面・奇跡",
+    "rarity": "SR",
+    "format": "article",
+    "headline": "急遽出場した守護神",
+    "body": "欧州決勝、突然ゴールを託された。",
+    "detailBody": "欧州制覇のシーズンで急遽出場したGKがチームを救う物語。年間セーブ数は増やさない。",
+    "visualId": "goalkeeper",
+    "animationId": "blue",
+    "conditions": {
+      "minAge": 18,
+      "maxAge": 42,
+      "minOvr": 70,
+      "positions": [
+        "GK"
+      ],
+      "guard": "europeWon"
+    },
+    "trigger": "season",
+    "weight": 85,
+    "guaranteed": false,
+    "priority": 0,
+    "repeatable": false,
+    "outcomes": [
+      {
+        "chance": 30,
+        "text": "スーパーセーブを連発して優勝！",
+        "effects": {
+          "ovr": 1,
+          "rep": 20,
+          "achievements": [
+            "event-c012"
+          ]
+        },
+        "id": "C012-01"
+      },
+      {
+        "chance": 50,
+        "text": "最後までゴールを守り優勝。",
+        "effects": {
+          "rep": 10
+        },
+        "id": "C012-02"
+      },
+      {
+        "chance": 20,
+        "text": "苦戦したがチームが優勝を掴んだ。",
+        "effects": {
+          "rep": 2
+        },
+        "id": "C012-03"
+      }
+    ],
+    "sourceNote": {
+      "kind": "historical",
+      "motif": "イケル・カシージャス",
+      "fact": "2002年CL決勝で負傷したセサルに代わり途中出場し、好セーブで優勝に貢献。",
+      "urls": [
+        "https://www.uefa.com/uefachampionsleague/news/0239-0e96ffc4dba7-c840e6c9564f-1000--15-years-on-who-were-real-madrid-s-2002-champions-league-winner/",
+        "https://www.uefa.com/uefachampionsleague/news/0185-0e6a414977dc-840dff896fae-1000--madrid-win-ninth-european-crown/"
+      ],
+      "fictionNote": "ゲーム内の分岐・数値・結果は創作。"
+    }
+  },
+  {
+    "id": "C013",
+    "category": "madrid",
+    "classification": "珍事件・趣味・コミカル",
+    "rarity": "R",
+    "format": "article",
+    "headline": "ピッチよりもグリーン",
+    "body": "休日のゴルフにすっかり夢中。",
+    "detailBody": "架空の選手がゴルフに熱中。うまく気分転換できるか、趣味にのめり込むか。",
+    "visualId": "golf",
+    "animationId": "reveal",
+    "conditions": {
+      "minAge": 20,
+      "maxAge": 42,
+      "minOvr": 1
+    },
+    "trigger": "season",
+    "weight": 70,
+    "guaranteed": false,
+    "priority": 0,
+    "repeatable": false,
+    "outcomes": [
+      {
+        "chance": 40,
+        "text": "最高の気分転換になった。",
+        "effects": {
+          "ovr": 1,
+          "rep": 2
+        },
+        "id": "C013-01"
+      },
+      {
+        "chance": 45,
+        "text": "趣味に時間を使いすぎた。",
+        "effects": {
+          "ovr": -3,
+          "rep": -1
+        },
+        "id": "C013-02"
+      },
+      {
+        "chance": 15,
+        "text": "もはやゴルファーのような生活。",
+        "effects": {
+          "ovr": -10,
+          "rep": -4,
+          "achievements": [
+            "event-c013"
+          ]
+        },
+        "id": "C013-03"
+      }
+    ],
+    "sourceNote": {
+      "kind": "fanCulture",
+      "motif": "ガレス・ベイル",
+      "fact": "2019年11月、ウェールズ代表の欧州選手権出場決定後にゴルフを含む横断幕を掲げた。",
+      "urls": [
+        "https://www.rtve.es/deportes/20191120/gales-golf-madrid-orden-polemica-bandera-con-bale-celebra-pase-su-seleccion-a-euro/1992109.shtml"
+      ],
+      "fictionNote": "能力低下や練習への影響は架空。実在選手のプロ意識・負傷原因について主張しない。"
+    }
+  },
+  {
+    "id": "C014",
+    "category": "madrid",
+    "classification": "珍事件・趣味・コミカル",
+    "rarity": "R",
+    "format": "article",
+    "headline": "マドリードの美食家",
+    "body": "休暇明け、身体測定でスタッフが二度見。",
+    "detailBody": "架空の選手がスペイン料理を楽しみすぎ、開幕前の調整に取り組む。",
+    "visualId": "food",
+    "animationId": "reveal",
+    "conditions": {
+      "minAge": 18,
+      "maxAge": 42,
+      "minOvr": 1
+    },
+    "trigger": "season",
+    "weight": 70,
+    "guaranteed": false,
+    "priority": 0,
+    "repeatable": false,
+    "outcomes": [
+      {
+        "chance": 45,
+        "text": "開幕までに身体を仕上げた。",
+        "effects": {
+          "rep": 1
+        },
+        "id": "C014-01"
+      },
+      {
+        "chance": 40,
+        "text": "コンディション調整に苦戦。",
+        "effects": {
+          "ovr": -4
+        },
+        "id": "C014-02"
+      },
+      {
+        "chance": 15,
+        "text": "美食生活が止まらなかった。",
+        "effects": {
+          "ovr": -10,
+          "rep": -2,
+          "achievements": [
+            "event-c014"
+          ]
+        },
+        "id": "C014-03"
+      }
+    ],
+    "sourceNote": {
+      "kind": "reported",
+      "motif": "エデン・アザール",
+      "fact": "2019年夏に休暇中の体重が約5kg増えたと本人が語った。",
+      "urls": [
+        "https://indianexpress.com/article/sports/football/i-gained-five-kilos-eden-hazard-admits-to-holiday-excesses-6218188/"
+      ],
+      "fictionNote": "スペイン料理との因果関係や競技能力低下は架空。実在選手のキャリア低迷を説明しない。"
+    }
+  },
+  {
+    "id": "C015",
+    "category": "madrid",
+    "classification": "珍事件・趣味・コミカル",
+    "rarity": "SR",
+    "format": "article",
+    "headline": "緊張って何ですか？",
+    "body": "PKの前に指先でボールを回し始めた。",
+    "detailBody": "欧州の大一番で、緊張する観客をよそに余裕を見せる。優勝や得点の追加は行わない。",
+    "visualId": "match",
+    "animationId": "blue",
+    "conditions": {
+      "minAge": 18,
+      "maxAge": 42,
+      "minOvr": 75,
+      "positions": [
+        "CB",
+        "SB",
+        "DM",
+        "CM",
+        "WG",
+        "CF"
+      ]
+    },
+    "trigger": "season",
+    "weight": 45,
+    "guaranteed": false,
+    "priority": 0,
+    "repeatable": false,
+    "outcomes": [
+      {
+        "chance": 75,
+        "text": "涼しい顔でPK成功。",
+        "effects": {
+          "rep": 10,
+          "achievements": [
+            "event-c015"
+          ]
+        },
+        "id": "C015-01"
+      },
+      {
+        "chance": 10,
+        "text": "ボール回しに失敗したがPK成功。",
+        "effects": {
+          "rep": 5
+        },
+        "id": "C015-02"
+      },
+      {
+        "chance": 15,
+        "text": "余裕を見せた末にPKを外す。",
+        "effects": {
+          "rep": -4
+        },
+        "id": "C015-03"
+      }
+    ],
+    "sourceNote": {
+      "kind": "historical",
+      "motif": "ルーカス・バスケス",
+      "fact": "2016年CL決勝のPK戦で1人目を務め、ボールを回しながら向かい成功させた。",
+      "urls": [
+        "https://en.as.com/soccer/lucas-vazquez-interview-real-madrid-star-talks-to-as-n/"
+      ],
+      "fictionNote": "ゲーム内の分岐・数値・結果は創作。"
+    }
+  },
+  {
+    "id": "C016",
+    "category": "madrid",
+    "classification": "珍事件・趣味・コミカル",
+    "rarity": "R",
+    "format": "article",
+    "headline": "トロフィーが消えた",
+    "body": "優勝パレードでトロフィーが落下！",
+    "detailBody": "実際にゲーム内でタイトルを獲得した年の優勝パレード。トロフィーを壊しても優勝は失われない。",
+    "visualId": "comedy",
+    "animationId": "reveal",
+    "conditions": {
+      "minAge": 18,
+      "maxAge": 42,
+      "minOvr": 1,
+      "guard": "clubTitleWon"
+    },
+    "trigger": "season",
+    "weight": 95,
+    "guaranteed": false,
+    "priority": 0,
+    "repeatable": false,
+    "outcomes": [
+      {
+        "chance": 30,
+        "text": "味方が間一髪でキャッチ。",
+        "effects": {
+          "rep": 3
+        },
+        "id": "C016-01"
+      },
+      {
+        "chance": 45,
+        "text": "落下したが修理できそうだ。",
+        "effects": {
+          "rep": 6
+        },
+        "id": "C016-02"
+      },
+      {
+        "chance": 25,
+        "text": "バスに踏まれて大破した。",
+        "effects": {
+          "rep": 12,
+          "achievements": [
+            "event-c016"
+          ]
+        },
+        "id": "C016-03"
+      }
+    ],
+    "sourceNote": {
+      "kind": "historical",
+      "motif": "セルヒオ・ラモス",
+      "fact": "2011年4月の国王杯優勝パレードでトロフィーをバスから落とし、バスが踏んだ。",
+      "urls": [
+        "https://www.foxnews.com/sports/real-captain-ramos-drops-kings-cup-under-a-bus"
+      ],
+      "fictionNote": "ゲーム内の分岐・数値・結果は創作。"
+    }
+  },
+  {
+    "id": "C017",
+    "category": "madrid",
+    "classification": "会長・監督・チームメイト",
+    "rarity": "R",
+    "format": "article",
+    "headline": "会長の夢、あなたに",
+    "body": "新たなクラブの中心選手に指名。",
+    "detailBody": "会長がスター選手を中心とするプロジェクトを発表した。契約やレジェンド認定は通常処理に委ねる。",
+    "visualId": "captain",
+    "animationId": "reveal",
+    "conditions": {
+      "minAge": 18,
+      "maxAge": 32,
+      "minOvr": 83
+    },
+    "trigger": "season",
+    "weight": 70,
+    "guaranteed": false,
+    "priority": 0,
+    "repeatable": false,
+    "outcomes": [
+      {
+        "chance": 20,
+        "text": "プロジェクトの絶対的な顔に。",
+        "effects": {
+          "ovr": 1,
+          "rep": 10,
+          "salaryMultiplier": 1.15,
+          "achievements": [
+            "event-c017"
+          ]
+        },
+        "id": "C017-01"
+      },
+      {
+        "chance": 60,
+        "text": "期待を背負う重要な選手に。",
+        "effects": {
+          "rep": 5,
+          "salaryMultiplier": 1.05
+        },
+        "id": "C017-02"
+      },
+      {
+        "chance": 20,
+        "text": "大きすぎる期待に苦戦した。",
+        "effects": {
+          "ovr": -3,
+          "rep": -3
+        },
+        "id": "C017-03"
+      }
+    ],
+    "sourceNote": {
+      "kind": "historical",
+      "motif": "フロレンティーノ・ペレスと銀河系軍団",
+      "fact": "スター獲得戦略の一例として、2009年7月6日にクリスティアーノ・ロナウドを大規模にお披露目した。",
+      "urls": [
+        "https://www.rtve.es/deportes/20090706/cristiano-ronaldo-ya-llena-bernabeu/283844.shtml"
+      ],
+      "fictionNote": "不当な優遇や実在選手の契約額を示すものではない。"
+    }
+  },
+  {
+    "id": "C018",
+    "category": "madrid",
+    "classification": "会長・監督・チームメイト",
+    "rarity": "N",
+    "format": "article",
+    "headline": "監督の眉毛が動いた",
+    "body": "眉毛が上がった。どうやらここから本番。",
+    "detailBody": "監督が表情ひとつで戦術変更を告げたように見える、ファン文化をモチーフとした物語。",
+    "visualId": "comedy",
+    "animationId": "normal",
+    "conditions": {
+      "minAge": 18,
+      "maxAge": 42,
+      "minOvr": 1
+    },
+    "trigger": "season",
+    "weight": 100,
+    "guaranteed": false,
+    "priority": 0,
+    "repeatable": false,
+    "outcomes": [
+      {
+        "chance": 25,
+        "text": "采配が的中し流れを変えた。",
+        "effects": {
+          "ovr": 1,
+          "rep": 7,
+          "achievements": [
+            "event-c018"
+          ]
+        },
+        "id": "C018-01"
+      },
+      {
+        "chance": 55,
+        "text": "戦術変更がうまく機能した。",
+        "effects": {
+          "ovr": 1,
+          "rep": 3
+        },
+        "id": "C018-02"
+      },
+      {
+        "chance": 20,
+        "text": "眉毛が動いただけだった。",
+        "effects": {
+          "achievements": [
+            "event-c018-eyebrow-only"
+          ]
+        },
+        "id": "C018-03"
+      }
+    ],
+    "sourceNote": {
+      "kind": "fanCulture",
+      "motif": "カルロ・アンチェロッティ",
+      "fact": "片眉を上げる独特の表情は監督の象徴として報道やファン文化で親しまれている。",
+      "urls": [
+        "https://www.theguardian.com/football/2025/may/13/carlo-ancelotti-brazil-life-lessons-football-daily-newsletter"
+      ],
+      "fictionNote": "眉毛の動きと采配・成績に因果関係はない。"
+    }
+  },
+  {
+    "id": "C019",
+    "category": "madrid",
+    "classification": "クラブ文化・背番号",
+    "rarity": "SSR",
+    "format": "flash",
+    "headline": "背番号7の重み",
+    "body": "伝説の番号を継ぐ選手として期待される。",
+    "detailBody": "歴代の名選手が着用した背番号7を継承する物語。実際の背番号や空き状況は管理しない。",
+    "visualId": "captain",
+    "animationId": "purple",
+    "conditions": {
+      "minAge": 18,
+      "maxAge": 35,
+      "minOvr": 86,
+      "positions": [
+        "CM",
+        "WG",
+        "CF"
+      ]
+    },
+    "trigger": "season",
+    "weight": 25,
+    "guaranteed": false,
+    "priority": 0,
+    "repeatable": false,
+    "outcomes": [
+      {
+        "chance": 20,
+        "text": "新たなクラブの象徴に。",
+        "effects": {
+          "ovr": 2,
+          "rep": 15,
+          "achievements": [
+            "number-seven"
+          ]
+        },
+        "id": "C019-01"
+      },
+      {
+        "chance": 50,
+        "text": "期待に応える活躍を見せた。",
+        "effects": {
+          "rep": 8,
+          "achievements": [
+            "number-seven"
+          ]
+        },
+        "id": "C019-02"
+      },
+      {
+        "chance": 30,
+        "text": "重圧に苦しむシーズンに。",
+        "effects": {
+          "ovr": -3,
+          "rep": -2
+        },
+        "id": "C019-03"
+      }
+    ],
+    "sourceNote": {
+      "kind": "historical",
+      "motif": "歴代の背番号7",
+      "fact": "アマンシオ、フアニート、ブトラゲーニョ、ラウール、クリスティアーノ・ロナウドらが象徴的な7番を着用。",
+      "urls": [
+        "https://as.com/futbol/2018/08/22/primera/1534894769_744120.html"
+      ],
+      "fictionNote": "ゲーム内の分岐・数値・結果は創作。"
+    }
+  },
+  {
+    "id": "C020",
+    "category": "madrid",
+    "classification": "クラブ文化・背番号",
+    "rarity": "R",
+    "format": "article",
+    "headline": "90分はとてつもなく長い",
+    "body": "ホームの声援は最後まで止まらない。",
+    "detailBody": "不屈のサポーターと選手の一体感を描く。個別の対戦結果や大会の勝敗は管理しない。",
+    "visualId": "remontada",
+    "animationId": "reveal",
+    "conditions": {
+      "minAge": 18,
+      "maxAge": 42,
+      "minOvr": 1
+    },
+    "trigger": "season",
+    "weight": 70,
+    "guaranteed": false,
+    "priority": 0,
+    "repeatable": false,
+    "outcomes": [
+      {
+        "chance": 15,
+        "text": "声援に応える劇的な逆転劇。",
+        "effects": {
+          "ovr": 1,
+          "rep": 13,
+          "achievements": [
+            "event-c020"
+          ]
+        },
+        "id": "C020-01"
+      },
+      {
+        "chance": 55,
+        "text": "最後まで諦めない姿が称えられた。",
+        "effects": {
+          "rep": 5
+        },
+        "id": "C020-02"
+      },
+      {
+        "chance": 30,
+        "text": "期待に応えきれなかった。",
+        "effects": {
+          "rep": -2
+        },
+        "id": "C020-03"
+      }
+    ],
+    "sourceNote": {
+      "kind": "fanCulture",
+      "motif": "フアニート／レモンターダ文化",
+      "fact": "1977〜1987年に在籍。ホームゲームの7分の追悼チャントはクラブ公式も紹介している。",
+      "urls": [
+        "https://www.realmadrid.com/en-US/news/club/latest-news/30-years-without-juanito"
+      ],
+      "fictionNote": "ゲーム内の分岐・数値・結果は創作。"
+    },
+    "positionNotes": {
+      "GK": "守護神として応える",
+      "CB": "守備で応える",
+      "SB": "攻守で応える",
+      "DM": "中盤を支える",
+      "CM": "攻撃を組み立てる",
+      "WG": "突破で応える",
+      "CF": "前線から応える"
+    }
+  },
+  {
+    "id": "C021",
+    "category": "madrid",
+    "classification": "タイトル・歴史的記録",
+    "rarity": "SSR",
+    "format": "flash",
+    "headline": "欧州3連覇",
+    "body": "歴史的な欧州3連覇を達成した。",
+    "detailBody": "マドリード所属で実際のシーズン記録に3年連続の欧州制覇が残った選手を表彰する。",
+    "visualId": "trophy",
+    "animationId": "purple",
+    "conditions": {
+      "minAge": 18,
+      "maxAge": 42,
+      "minOvr": 1,
+      "guard": "threepeat"
+    },
+    "trigger": "season",
+    "weight": 0,
+    "guaranteed": true,
+    "priority": 105,
+    "repeatable": false,
+    "outcomes": [
+      {
+        "chance": 100,
+        "text": "黄金時代の一員として歴史に名を刻む。",
+        "effects": {
+          "achievements": [
+            "event-c021"
+          ]
+        },
+        "id": "C021-01"
+      }
+    ],
+    "sourceNote": {
+      "kind": "historical",
+      "motif": "ジダン政権",
+      "fact": "2015-16、2016-17、2017-18シーズンのCLを3連覇した。",
+      "urls": [
+        "https://www.uefa.com/uefachampionsleague/news/0245-0e9cd8be7edb-c0384dc7e939-1000--three-in-a-/"
+      ],
+      "fictionNote": "ゲーム内の分岐・数値・結果は創作。"
+    }
+  },
+  {
+    "id": "C022",
+    "category": "madrid",
+    "classification": "タイトル・歴史的記録",
+    "rarity": "UR",
+    "format": "flash",
+    "headline": "6つのビッグイヤー",
+    "body": "白いユニフォームで6度の欧州制覇。",
+    "detailBody": "マドリード在籍中の実際の欧州制覇が6回に到達した選手に特別な称号を贈る。",
+    "visualId": "trophy",
+    "animationId": "gold",
+    "conditions": {
+      "minAge": 18,
+      "maxAge": 42,
+      "minOvr": 1,
+      "guard": "sixEurope"
+    },
+    "trigger": "season",
+    "weight": 0,
+    "guaranteed": true,
+    "priority": 120,
+    "repeatable": false,
+    "outcomes": [
+      {
+        "chance": 100,
+        "text": "白い王朝の象徴として語り継がれる。",
+        "effects": {
+          "achievements": [
+            "event-c022"
+          ]
+        },
+        "id": "C022-01"
+      }
+    ],
+    "sourceNote": {
+      "kind": "historical",
+      "motif": "パコ・ヘント、モドリッチ、ナチョ、カルバハル",
+      "fact": "ヘントに加え、2024年にモドリッチ、ナチョ、カルバハルがマドリーで6度目の欧州制覇。クロースの通算6回にはバイエルンでの1回を含む。",
+      "urls": [
+        "https://www.uefa.com/uefachampionsleague/news/0271-143eb8578b52-ef62f1a96d02-1000--players-with-most-champions-league-titles-carvajal-and-modric-ahead-of-cristiano-ronaldo-benzema-kroos/"
+      ],
+      "fictionNote": "ゲーム内の分岐・数値・結果は創作。"
+    }
+  },
+  {
+    "id": "C023",
+    "category": "madrid",
+    "classification": "不遇・退団・挫折",
+    "rarity": "R",
+    "format": "article",
+    "headline": "白いユニフォームの試練",
+    "body": "出場機会を求め、将来を見つめ直す。",
+    "detailBody": "他クラブからの関心を受ける中で、今のクラブで再び自分の価値を証明しようとする。自動移籍・レンタルは追加しない。",
+    "visualId": "injury",
+    "animationId": "reveal",
+    "conditions": {
+      "minAge": 20,
+      "maxAge": 35,
+      "minOvr": 65,
+      "maxOvr": 88
+    },
+    "trigger": "season",
+    "weight": 70,
+    "guaranteed": false,
+    "priority": 0,
+    "repeatable": false,
+    "outcomes": [
+      {
+        "chance": 30,
+        "text": "ポジション争いで評価を取り戻す。",
+        "effects": {
+          "ovr": 4,
+          "pot": 1,
+          "rep": 6,
+          "achievements": [
+            "event-c023"
+          ]
+        },
+        "id": "C023-01"
+      },
+      {
+        "chance": 45,
+        "text": "控えながらもチームに貢献。",
+        "effects": {
+          "ovr": 1,
+          "rep": 2
+        },
+        "id": "C023-02"
+      },
+      {
+        "chance": 25,
+        "text": "出場機会に恵まれず苦戦。",
+        "effects": {
+          "ovr": -3,
+          "rep": -4,
+          "modifiers": [
+            {
+              "target": "transfer",
+              "points": 2,
+              "seasons": 3
+            }
+          ]
+        },
+        "id": "C023-03"
+      }
+    ],
+    "sourceNote": {
+      "kind": "historical",
+      "motif": "ハメス・ロドリゲス",
+      "fact": "2017年、マドリードからバイエルンへ2年間の期限付き移籍。",
+      "urls": [
+        "https://inside.fifa.com/news/james-rodriguez-joins-bayern-on-two-year-loan-2901046"
+      ],
+      "fictionNote": "ゲーム内では移籍は発生させず、出場機会を巡る架空のドラマとして描く。"
+    }
+  },
+  {
+    "id": "C024",
+    "category": "madrid",
+    "classification": "不遇・退団・挫折",
+    "rarity": "R",
+    "format": "article",
+    "headline": "静かな別れの記者会見",
+    "body": "白いユニフォームとの別れを迎えた。",
+    "detailBody": "現役最後にクラブへの思いを語る。退団・引退は確定済みの処理を参照し、新規移籍を起こさない。",
+    "visualId": "retirement",
+    "animationId": "reveal",
+    "conditions": {
+      "minAge": 28,
+      "maxAge": 42,
+      "minOvr": 1
+    },
+    "trigger": "retirement",
+    "weight": 100,
+    "guaranteed": false,
+    "priority": 0,
+    "repeatable": false,
+    "outcomes": [
+      {
+        "chance": 40,
+        "text": "ファンの声に応えて送別式が開かれた。",
+        "effects": {
+          "rep": 5,
+          "achievements": [
+            "event-c024"
+          ]
+        },
+        "id": "C024-01"
+      },
+      {
+        "chance": 40,
+        "text": "静かな別れを受け入れた。",
+        "effects": {
+          "rep": 1
+        },
+        "id": "C024-02"
+      },
+      {
+        "chance": 20,
+        "text": "寂しさの残る別れとなった。",
+        "effects": {},
+        "id": "C024-03"
+      }
+    ],
+    "sourceNote": {
+      "kind": "historical",
+      "motif": "イケル・カシージャス",
+      "fact": "2015年7月12日、退団会見で一人で席に座り、涙ながらに別れを告げた。",
+      "urls": [
+        "https://www.theguardian.com/football/2015/jul/12/iker-casillas-real-madrid-porto-confirmed"
+      ],
+      "fictionNote": "記者がいなかったわけではないため旧タイトルを修正。ゲーム内の引退・反応は創作。"
+    }
+  },
+  {
+    "id": "C025",
+    "category": "madrid",
+    "classification": "超レア特殊エンディング",
+    "rarity": "UR",
+    "format": "flash",
+    "headline": "完璧な引き際",
+    "body": "最高の実力のまま白い舞台を去る。",
+    "detailBody": "マドリード所属で欧州制覇した最終シーズンに、高い総合能力を維持したまま現役を終える。",
+    "visualId": "retirement",
+    "animationId": "gold",
+    "conditions": {
+      "minAge": 32,
+      "maxAge": 42,
+      "minOvr": 88,
+      "guard": "europeWon"
+    },
+    "trigger": "retirement",
+    "weight": 0,
+    "guaranteed": true,
+    "priority": 130,
+    "repeatable": false,
+    "outcomes": [
+      {
+        "chance": 100,
+        "text": "最高のままピッチを去った。",
+        "effects": {
+          "achievements": [
+            "event-c025"
+          ]
+        },
+        "id": "C025-01"
+      }
+    ],
+    "sourceNote": {
+      "kind": "historical",
+      "motif": "トニ・クロース",
+      "fact": "2024年5月21日に引退の意向を発表。マドリー最後の試合で欧州制覇し、EURO2024を最後に現役を退いた。",
+      "urls": [
+        "https://www.realmadrid.com/en-US/news/club/announcements/comunicado-oficial-toni-kroos-21-05-2024",
+        "https://www.uefa.com/uefachampionsleague/news/028e-1b07e18d875a-ba78e4b9d9fc-1000--real-madrid-win-champions-league-carvajal-and-vinicius-junior-see-off-dortmund/"
+      ],
+      "fictionNote": "ゲーム内の分岐・数値・結果は創作。"
+    }
+  }
+]
