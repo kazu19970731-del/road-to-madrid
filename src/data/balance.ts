@@ -94,9 +94,10 @@ export const BALANCE = {
     earlyAge: 23, earlyOvr: 57, earlyChance: 18, injuryChance: 13,
     professionalismWeight: .08,
   },
-  events: { maxPerStage: 3 },
+  events: { maxPerStage: 3, seasonChanceScale: .85 },
+  valuation: { maxMillions: 80, peakAge: 27, ageDecline: .052, ageFloor: .27 },
   result: {
-    legendSeasons: 5, legendAppearances: 150, legendEurope: 2, legendRating: 68.3,
+    legendSeasons: 5, legendAppearances: 150, legendEurope: 2, legendRating: 68.8,
     starRating: 76, firstTeamRating: 68, starterMatches: 25, backupMatches: 19,
     disappointmentRating: 54, disappointmentMatches: 24,
     ovrWeight: .50, seasonWeight: .48, appearanceWeight: .014, honorWeight: .95,

@@ -3,7 +3,7 @@ import { MADRID_ID } from '../data/clubs.ts'
 import { EVENTS, type GameEvent } from '../data/events.ts'
 import type { Career, Season } from '../types/game.ts'
 import { moveOverall, overall } from './player.ts'
-import { ability, roll, sample, weighted, type Random } from './random.ts'
+import { ability, clamp, roll, weighted, type Random } from './random.ts'
 import { modifierPoints } from './transfers.ts'
 
 export function canTrigger(event: GameEvent, career: Career, season: Season): boolean {
@@ -14,6 +14,8 @@ export function canTrigger(event: GameEvent, career: Career, season: Season): bo
   const madridSeasons = career.seasons.filter(previous => previous.clubId === MADRID_ID).length
 
   return (!C.stages || C.stages.includes(season.stage)) &&
+    (!C.positions || C.positions.includes(career.player.position)) &&
+    (C.maxCondition === undefined || season.condition <= C.maxCondition) &&
     (C.minAge === undefined || season.age >= C.minAge) &&
     (C.maxAge === undefined || season.age <= C.maxAge) &&
     (C.minOvr === undefined || season.ovr >= C.minOvr) &&
@@ -28,11 +30,15 @@ export function canTrigger(event: GameEvent, career: Career, season: Season): bo
 }
 
 export function applySeasonEvent(career: Career, season: Season, rng: Random, events = EVENTS): boolean {
-  if (career.events.filter(event => event.stage === season.stage).length >= B.events.maxPerStage) return false
+  if (career.events.some(event => event.age === season.age) ||
+      career.events.filter(event => event.stage === season.stage).length >= B.events.maxPerStage) return false
   const modifier = modifierPoints(career, 'event', season.age)
-  const candidates = events.filter(event => canTrigger(event, career, season) && roll(rng, event.probability + modifier))
-  const event = sample(rng, candidates)
-  if (!event) return false
+  const candidates = events.filter(event => canTrigger(event, career, season))
+    .map(event => ({ event, chance: clamp(event.probability * B.events.seasonChanceScale + modifier, 0, 100) }))
+    .filter(candidate => roll(rng, candidate.chance))
+  const picked = weighted(rng, candidates)
+  if (!picked) return false
+  const { event } = picked
   const outcome = weighted(rng, event.outcomes)
   if (!outcome) return false
 

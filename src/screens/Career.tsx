@@ -1,167 +1,188 @@
-import { useState } from 'react'
-import { STAGES } from '../data/balance.ts'
-import { clubName, getClub, HONOR_NAMES, MADRID_ID } from '../data/clubs.ts'
-import { EDITORIAL_LABELS, TALENT_COPY } from '../data/editorial.ts'
-import { EuroAmount, POSITIONS_LABEL, StageHeader } from '../components/Layout.tsx'
-import { SKILLS, type Career, type Choice, type Season } from '../types/game.ts'
-import { isDecisionStage } from '../engine/career.ts'
-import { careerStats } from '../engine/result.ts'
-import { careerNews, choiceBrief, decisionBrief } from '../engine/editorial.ts'
-import { overall } from '../engine/player.ts'
+import { useEffect, useRef, useState } from 'react'
+import { BALANCE as B } from '../data/balance.ts'
+import { clubName, getClub, MADRID_ID } from '../data/clubs.ts'
+import { TALENT_COPY } from '../data/editorial.ts'
+import { EuroAmount, POSITIONS_LABEL } from '../components/Layout.tsx'
+import { SpinCard } from '../components/SpinCard.tsx'
+import { DECISION_AGES } from '../engine/career.ts'
+import { growthOutlook } from '../engine/player.ts'
+import { marketValue, ratingSnapshot, seasonCard } from '../engine/spinResult.ts'
+import { RATING_KEYS, type Career, type Choice, type RatingSnapshot, type Season } from '../types/game.ts'
 
-const SKILL_NAMES = { TEC: 'テクニック', SPD: 'スピード', PHY: 'フィジカル', IQ: 'サッカーIQ', MEN: 'メンタリティ' }
-function Skills({ career }: { career: Career }) {
-  const { player } = career
+const MIN_SPIN_INTERVAL = 240
+
+function Stats({ now, before }: { now: RatingSnapshot; before?: RatingSnapshot }) {
   return (
-    <dl className="ability-list">
-      {SKILLS.map(skill => <div key={skill}><dt>{skill} <small>{SKILL_NAMES[skill]}</small></dt><dd>{player.skills[skill]}</dd></div>)}
-      <div><dt>REP <small>知名度</small></dt><dd>{player.rep}</dd></div>
-      <div><dt>CON <small>コンディション</small></dt><dd>{player.con}</dd></div>
+    <dl className="spin-stats" aria-label="選手能力">
+      {RATING_KEYS.map((key, index) => {
+        const previous = before?.[key]
+        const delta = previous === undefined ? 0 : now[key] - previous
+        return (
+          <div key={key} className={index < 4 ? 'spin-stat feature-stat' : 'spin-stat'}>
+            <dt>{key}</dt>
+            <dd>
+              {delta !== 0 && <span className="stat-from">{previous}→</span>}
+              <strong>{now[key]}</strong>
+              {before && <span className={delta > 0 ? 'stat-delta positive' : delta < 0 ? 'stat-delta negative' : 'stat-delta muted'}>
+                {delta > 0 ? '+' : delta < 0 ? '−' : '±'}{Math.abs(delta)}
+              </span>}
+            </dd>
+          </div>
+        )
+      })}
     </dl>
   )
 }
 
-function Talent({ career, next }: { career: Career; next: () => void }) {
+function Talent({ career, onStart }: { career: Career; onStart: () => void }) {
   const [skipMotion, setSkipMotion] = useState(false)
+  const { player } = career
+  const ratings = ratingSnapshot(player)
   return (
     <section className="panel">
       <h1 tabIndex={-1}>才能抽選</h1>
-      <div className={skipMotion ? 'talent-card' : 'talent-card card-opening'} data-rarity={career.player.rarity}>
-        <div className="talent-portrait" aria-hidden="true"><span className="jersey">{career.player.position}</span></div>
+      <div className={skipMotion ? 'talent-card' : 'talent-card card-opening'} data-rarity={player.rarity}>
+        <div className="talent-portrait" aria-hidden="true"><span className="jersey">{player.position}</span></div>
         <div className="talent-details">
-          <strong className="talent-rarity">{career.player.rarity}</strong>
-          <h2>{career.player.name}</h2>
-          <p className="muted">{career.player.nationality} · {POSITIONS_LABEL[career.player.position]}</p>
-          <dl className="small-stats talent-stats">
-            <div><dt>OVR</dt><dd>{overall(career.player.skills, career.player.position)}</dd></div>
-            <div><dt>POT</dt><dd>{career.player.pot}</dd></div>
-          </dl>
-          <p>{TALENT_COPY[career.player.rarity]}</p>
+          <strong className="talent-rarity">{player.rarity}</strong>
+          <h2>{player.name}</h2>
+          <p className="muted">{player.nationality} · {POSITIONS_LABEL[player.position]}</p>
+          <p>OVR {ratings.OVR} · POT {ratings.POT}</p>
+          <p>{TALENT_COPY[player.rarity]}</p>
         </div>
       </div>
-      <Skills career={career} />
       <div className="actions">
-        <button className="primary" type="button" onClick={next}>育成の進路へ</button>
+        <button className="primary" type="button" onClick={onStart}>進路を選ぶ</button>
         {!skipMotion && <button className="secondary motion-skip" type="button" onClick={() => setSkipMotion(true)}>演出をスキップ</button>}
       </div>
     </section>
   )
 }
 
-function ChoiceCard({ choice, career, choose }: { choice: Choice; career: Career; choose: (id: string) => void }) {
-  const outlook = choiceBrief(career, choice)
+function Forecast({ career, choice, choose }: { career: Career; choice: Choice; choose: (id: string) => void }) {
   const club = getClub(choice.clubId)
-  const gain = Math.round(outlook.growth * 10) / 10
+  const gain = Math.round(growthOutlook(career.player, {
+    age: career.age, development: choice.development, opportunity: choice.opportunity,
+  }) * 10) / 10
   return (
-    <article className={choice.clubId === MADRID_ID ? 'choice-card madrid-choice' : 'choice-card'}>
-      <h2>{choice.name}</h2>
-      {club && <p>{club.region} · Tier {club.tier}{outlook.starter && ' · 主力候補'}</p>}
-      <div className="decision-tradeoff">
-        <p><strong className="positive">期待</strong> {outlook.promise}</p>
-        <p><strong className="negative">リスク</strong> {outlook.risk}</p>
-      </div>
-      <dl className="choice-stats">
-        <div><dt>出場機会</dt><dd>{choice.opportunity}<small>/100</small></dd></div>
-        <div><dt>成長見込み</dt><dd>{gain > 0 ? '+' : ''}{gain}<small>OVR/年</small></dd></div>
-        <div><dt>名声</dt><dd>{choice.prestige}<small>/100</small></dd></div>
-        {career.stage !== 2 && <div><dt>年俸</dt><dd><EuroAmount millions={choice.salary} /></dd></div>}
-      </dl>
-      <button className="primary" type="button" onClick={() => choose(choice.id)} aria-label={`${choice.name}を選ぶ`}>この進路を選ぶ</button>
-    </article>
+    <button className="season-offer" data-madrid={choice.clubId === MADRID_ID || undefined}
+      type="button" onClick={() => choose(choice.id)} aria-label={`${choice.name}を選ぶ`}>
+      <span className="offer-heading"><strong>{choice.name}</strong> {club && <small>Tier {club.tier}</small>}</span>
+      <span className="offer-numbers">
+        <span>出場 <strong>{choice.opportunity}</strong>/100</span>
+        <span>成長 <strong>{gain > 0 ? '+' : ''}{gain}</strong> OVR</span>
+        {club && <span>年俸 <strong><EuroAmount millions={choice.salary} /></strong></span>}
+      </span>
+    </button>
   )
 }
 
-function Ready({ career, play }: { career: Career; play: (choice?: string) => void }) {
-  const stage = STAGES[career.stage]
-  if (isDecisionStage(career.stage)) {
-    const question = career.stage === 2 ? '育成の進路を選ぶ'
-      : career.stage === 4 ? '移籍か残留か' : 'キャリア最大の決断'
-    return (
-      <section className="flow">
-        <div className="panel decision-lead">
-          <p className="eyebrow">意思決定 {career.decisions.length + 1} / 3 · {stage.ages}</p>
-          <h1 tabIndex={-1}>{question}</h1>
-          <p>{decisionBrief(career)}</p>
-        </div>
-        <p className="muted decision-hint">出場機会は現時点の見込み。成長見込みは負傷がない場合の今季の目安です。</p>
-        <div className="choice-grid">
-          {career.choices.map(choice => <ChoiceCard key={choice.id} choice={choice} career={career} choose={play} />)}
-        </div>
-      </section>
-    )
+function KeyNumbers({ season, career }: { season: Season; career: Career }) {
+  const goalkeeper = career.player.position === 'GK'
+  return (
+    <section className="season-numbers" aria-label="今季の主要成績">
+      <p className="muted">{season.age}歳シーズン</p>
+      {season.clubId ? <dl>
+        <div><dt>出場</dt><dd>{season.appearances}<small> 試合</small></dd></div>
+        <div><dt>{goalkeeper ? 'セーブ' : '得点'}</dt><dd>{goalkeeper ? season.saves : season.goals}</dd></div>
+        <div><dt>{goalkeeper ? '無失点' : 'アシスト'}</dt><dd>{goalkeeper ? season.cleanSheets : season.assists}</dd></div>
+      </dl> : <p>アカデミー育成</p>}
+    </section>
+  )
+}
+
+function SeasonLoop({ career, onSpin, onChoose, onHistory, newUnlocks }: {
+  career: Career; onSpin: (age: number) => void; onChoose: (id: string) => void
+  onHistory: () => void; newUnlocks: readonly string[]
+}) {
+  const [locked, setLocked] = useState(false)
+  const [skipMotion, setSkipMotion] = useState(false)
+  const [freshSeason, setFreshSeason] = useState<number>()
+  const [freshSigning, setFreshSigning] = useState<number>()
+  const lockUntil = useRef(0)
+  const unlock = useRef<ReturnType<typeof setTimeout> | null>(null)
+  useEffect(() => () => { if (unlock.current) clearTimeout(unlock.current) }, [])
+
+  const { player, age } = career
+  const pending = career.phase === 'decision'
+  const last = career.seasons.at(-1)
+  const card = last ? last.spin?.card ?? seasonCard(career, last) : undefined
+  const home = career.clubId ? clubName(career.clubId) : career.academyId
+    ? career.decisions[0]?.choice.name ?? '育成選手' : '育成選手'
+  const joining = career.clubId === MADRID_ID && last?.clubId !== MADRID_ID &&
+    career.decisions.some(row => row.age === age && row.choice.clubId === MADRID_ID)
+  const nextMarket = DECISION_AGES.find(threshold => threshold > age)
+  const nextStep = pending ? '選択を確定すると再開' : age < 18 ? `プロ契約判定まで ${18 - age}年` : nextMarket
+    ? `次の移籍市場まで ${nextMarket - age}年`
+    : age < B.retirement.normalAge ? `引退判定まで ${B.retirement.normalAge - age}年` : '引退判定期間'
+
+  function spin() {
+    if (pending || performance.now() < lockUntil.current) return
+    lockUntil.current = performance.now() + MIN_SPIN_INTERVAL
+    setLocked(true)
+    setFreshSeason(age)
+    onSpin(age)
+    if (unlock.current) clearTimeout(unlock.current)
+    unlock.current = setTimeout(() => setLocked(false), MIN_SPIN_INTERVAL)
   }
-  const totals = careerStats(career)
+
+  const eventResult = last && card && <div aria-live="polite" aria-atomic="true">
+    <SpinCard key={last.age} season={last} card={card} newUnlocks={newUnlocks} animate={!skipMotion && freshSeason === last.age} />
+  </div>
+
   return (
-    <section className="panel">
-      <p className="eyebrow">{stage.ages}</p>
-      <h1 tabIndex={-1}>{stage.title}</h1>
-      <dl className="summary-stats">
-        <div><dt>通算出場</dt><dd>{totals.appearances}</dd></div>
-        <div><dt>通算得点</dt><dd>{totals.goals}</dd></div>
-        <div><dt>通算アシスト</dt><dd>{totals.assists}</dd></div>
-      </dl>
-      <Skills career={career} />
-      <button type="button" className="primary" onClick={() => play()}>シーズンを進める</button>
+    <section className="season-loop">
+      <header className="player-docket">
+        <div>
+          <p className="player-meta">{player.nationality} · {player.position} <span className="talent-label" data-rarity={player.rarity}>{player.rarity}</span></p>
+          <h1 tabIndex={-1}>{player.name}</h1>
+          <p className="player-club">{home}</p>
+        </div>
+        <p className="player-age"><strong>{age}</strong><small> 歳</small></p>
+      </header>
+      <div className="season-utilities">
+        <button type="button" className="secondary" onClick={onHistory}>履歴を見る</button>
+        <button type="button" className="secondary motion-skip" aria-pressed={skipMotion} onClick={() => setSkipMotion(!skipMotion)}>
+          {skipMotion ? '演出をオン' : '演出をオフ'}
+        </button>
+      </div>
+      {joining && <div className={`madrid-signing${!skipMotion && freshSigning === age ? ' spin-reveal' : ''}`} data-kind="madrid" data-rarity="UR">
+        <strong>♛ マドリード・コロナ加入</strong>
+      </div>}
+      {pending && eventResult}
+      {pending && (
+        <section className="market-panel" aria-labelledby="market-title">
+          <h2 id="market-title">{age === 15 ? '育成の進路' : age === 22 ? '移籍か残留か' : 'キャリア最大の決断'}</h2>
+          <div className="season-offers">
+            {career.choices.map(choice => <Forecast key={choice.id} career={career} choice={choice} choose={id => {
+              setFreshSeason(undefined)
+              if (choice.clubId === MADRID_ID && career.clubId !== MADRID_ID) setFreshSigning(age)
+              onChoose(id)
+            }} />)}
+          </div>
+        </section>
+      )}
+      <Stats now={ratingSnapshot(player)} before={last?.spin?.before} />
+      {!pending && eventResult}
+      <div className="season-totals">
+        {last ? <KeyNumbers season={last} career={career} /> : <p className="muted">15歳シーズンから開始</p>}
+        <div className="market-value"><small>推定市場価値</small><strong><EuroAmount millions={marketValue(career)} /></strong></div>
+      </div>
+      <div className="spin-dock">
+        <p className="spin-countdown">{nextStep}</p>
+        <button type="button" className="spin-button" onClick={spin}
+          aria-disabled={pending || locked} data-pending={pending ? 'true' : undefined}
+          onKeyDown={event => { if (event.repeat && (event.key === 'Enter' || event.key === ' ')) event.preventDefault() }}>
+          <strong>SPIN！</strong><span>{age}歳のシーズン</span>
+        </button>
+      </div>
     </section>
   )
 }
 
-function SeasonLine({ season, goalkeeper }: { season: Season; goalkeeper: boolean }) {
-  return (
-    <li className="season-line">
-      <strong>{season.age}歳</strong>
-      <div><span>{season.clubId ? clubName(season.clubId) : '育成'} · OVR {season.ovrStart} → {season.ovr}</span>
-        {season.clubId && <small>{season.appearances} 試合{goalkeeper
-          ? `・${season.cleanSheets} 無失点・${season.saves} セーブ` : `・${season.goals} 得点・${season.assists} アシスト`}</small>}
-        {(season.honors.length > 0 || season.international) && <small className="positive">
-          {[...season.honors.map(honor => HONOR_NAMES[honor]), ...(season.international ? ['代表選出'] : [])].join(' ／ ')}
-        </small>}
-        {season.injury !== 'none' && <small className="negative">{season.injury === 'major' ? '長期離脱' : '負傷'}</small>}
-      </div>
-    </li>
-  )
-}
-
-function News({ career, next }: { career: Career; next: () => void }) {
-  const seasons = career.seasons.filter(season => season.stage === career.stage)
-  const articles = careerNews(career)
-  const first = seasons[0]
-  const last = seasons.at(-1)
-  const matches = seasons.reduce((total, row) => total + row.appearances, 0)
-  return (
-    <section className="flow">
-      <div>
-        <p className="eyebrow">{STAGES[career.stage].title}</p>
-        <h1 tabIndex={-1}>キャリアニュース</h1>
-      </div>
-      {articles.map((article, index) => (
-        <article key={article.id} className={`story ${article.format}${index === 0 ? ' top-story' : ''}`} data-rarity={article.rarity}>
-          <p className="eyebrow">{EDITORIAL_LABELS[article.format]} <span aria-hidden="true">·</span> {article.age}歳</p>
-          <h2>{article.headline}</h2><p>{article.body}</p>
-        </article>
-      ))}
-      {first && last && <details className="panel season-details">
-        <summary>
-          <strong>シーズン成績</strong>
-          <span className="muted">OVR {first.ovrStart} → {last.ovr}{career.stage > 2 && ` · ${matches}試合`}</span>
-        </summary>
-        <ul className="season-list">
-          {seasons.map(season => <SeasonLine key={season.age} season={season} goalkeeper={career.player.position === 'GK'} />)}
-        </ul>
-      </details>}
-      {career.retirement && career.firstContract !== 'none' && <p className="panel retirement-note">{career.retirement.reason}</p>}
-      <button type="button" className="primary" onClick={next}>{career.retirement ? '引退結果を見る' : '次のステージへ'}</button>
-    </section>
-  )
-}
-
-export function CareerScreen({ career, next, play }: { career: Career; next: () => void; play: (choice?: string) => void }) {
-  return (
-    <div className="flow">
-      <StageHeader career={career} />
-      {career.phase === 'talent' && <Talent career={career} next={next} />}
-      {career.phase === 'ready' && <Ready career={career} play={play} />}
-      {career.phase === 'news' && <News career={career} next={next} />}
-    </div>
-  )
+export function CareerScreen({ career, onStart, ...props }: {
+  career: Career; onStart: () => void; onSpin: (age: number) => void; onChoose: (id: string) => void
+  onHistory: () => void; newUnlocks: readonly string[]
+}) {
+  return career.phase === 'talent' ? <Talent career={career} onStart={onStart} /> : <SeasonLoop career={career} {...props} />
 }

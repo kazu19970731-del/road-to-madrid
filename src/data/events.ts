@@ -1,4 +1,4 @@
-import type { Honor, ModifierTarget, Rarity, Stage } from '../types/game.ts'
+import type { Honor, ModifierTarget, Position, Rarity, Stage } from '../types/game.ts'
 
 export interface EventConditions {
   stages?: readonly Stage[]
@@ -13,6 +13,8 @@ export interface EventConditions {
   flag?: string
   absentFlag?: string
   playedForMadrid?: boolean
+  positions?: readonly Position[]
+  maxCondition?: number
 }
 export interface EventEffects {
   ovr?: number
@@ -90,7 +92,7 @@ export const EVENTS: readonly GameEvent[] = [
   {
     id: 'DEV-008', category: 'common', classification: '不調', rarity: 'N', format: 'article',
     headline: '遠征続きでコンディション低下', body: '移動が続き、練習と休養のバランスが崩れた。',
-    conditions: { minAge: 19, minAppearances: 25 }, probability: 11, repeatable: true,
+    conditions: { minAge: 19, minAppearances: 25, maxCondition: 94 }, probability: 11, repeatable: true,
     outcomes: [{ chance: 100, effects: { con: -12, modifiers: [{ target: 'injury', points: 6, seasons: 1 }] } }],
   },
   {
@@ -135,7 +137,7 @@ export const EVENTS: readonly GameEvent[] = [
   {
     id: 'DEV-M01', category: 'madrid', classification: '象徴', rarity: 'SSR', format: 'article',
     headline: '伝説の背番号7を継承', body: '長い歴史を背負う番号が、新しいシーズンのユニフォームに刻まれた。',
-    conditions: { minOvr: 91, minMadridSeasons: 2, minAppearances: 23 }, probability: 16, repeatable: false,
+    conditions: { minOvr: 91, minMadridSeasons: 2, minAppearances: 23, positions: ['CM', 'WG', 'CF', 'SB'] }, probability: 16, repeatable: false,
     outcomes: [{ chance: 100, effects: { rep: 7, flags: ['number-seven'], achievements: ['number-seven'] } }],
   },
   {

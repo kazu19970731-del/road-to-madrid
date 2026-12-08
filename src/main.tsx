@@ -1,11 +1,12 @@
 import { StrictMode, useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Layout, type Screen } from './components/Layout.tsx'
-import { continueCareer, createCareer, playStage } from './engine/career.ts'
+import { chooseCareer, createCareer, spinSeason, startCareer } from './engine/career.ts'
 import { CareerScreen } from './screens/Career.tsx'
+import { HistoryScreen } from './screens/History.tsx'
 import { CareerResultScreen, Collection, Records } from './screens/Records.tsx'
 import { CreatePlayer, Home } from './screens/Start.tsx'
-import { loadSave, newSave, SAVE_KEY, updateCareer } from './storage/save.ts'
+import { archiveHistory, loadSave, newSave, SAVE_KEY, updateCareer } from './storage/save.ts'
 import type { Career, Profile } from './types/game.ts'
 import './styles.css'
 
@@ -25,6 +26,7 @@ function App() {
   const [initial] = useState(readInitialSave)
   const [data, setData] = useState(initial.data)
   const [screen, setScreen] = useState<Screen>('home')
+  const [archiveId, setArchiveId] = useState<string>()
   const [notice, setNotice] = useState(initial.notice)
   const current = useRef(data)
   const main = useRef<HTMLElement>(null)
@@ -32,7 +34,7 @@ function App() {
 
   useEffect(() => {
     main.current?.querySelector('h1')?.focus()
-  }, [screen, active?.phase, active?.stage])
+  }, [screen, active?.phase])
 
   useEffect(() => {
     function sync(event: StorageEvent) {
@@ -46,8 +48,10 @@ function App() {
     return () => window.removeEventListener('storage', sync)
   }, [])
 
-  function commit(previous: Career | null, next: Career) {
-    if (current.current.active !== previous || next === previous) return
+  function commit(previous: Career | null, transition: () => Career) {
+    if (current.current.active !== previous) return
+    const next = transition()
+    if (next === previous) return
     const updated = updateCareer(current.current, next)
     current.current = updated
     try {
@@ -61,12 +65,20 @@ function App() {
 
   function create(profile: Profile) {
     if (active && active.phase !== 'finished') return
-    const [seed, salt] = crypto.getRandomValues(new Uint32Array(2))
-    commit(active, createCareer(profile, seed, `${Date.now()}-${seed}-${salt}`))
+    commit(active, () => {
+      const [seed, salt] = crypto.getRandomValues(new Uint32Array(2))
+      return createCareer(profile, seed, `${Date.now()}-${seed}-${salt}`)
+    })
     setScreen('career')
   }
 
+  function openHistory(id?: string) {
+    setArchiveId(id)
+    setScreen('history')
+  }
+
   const result = active?.phase === 'finished' ? data.completed.find(row => row.id === active.id) : undefined
+  const archive = archiveId ? data.completed.find(row => row.id === archiveId) : undefined
 
   return (
     <Layout screen={screen} navigate={setScreen}>
@@ -77,11 +89,18 @@ function App() {
         {screen === 'create' && <CreatePlayer onCreate={create} />}
         {screen === 'career' && active && (result
           ? <CareerResultScreen result={result} unlocked={data.unlocked} replay={() => setScreen('create')}
-            openCollection={() => setScreen('collection')} />
-          : <CareerScreen career={active} next={() => commit(active, continueCareer(active))}
-            play={choice => commit(active, playStage(active, choice))} />)}
+            openCollection={() => setScreen('collection')} openHistory={() => openHistory()} lastSeason={active.seasons.at(-1)} />
+          : <CareerScreen career={active} newUnlocks={data.earnedInActive}
+            onStart={() => commit(active, () => startCareer(active))}
+            onSpin={age => commit(active, () => spinSeason(active, age))}
+            onChoose={choice => commit(active, () => chooseCareer(active, choice))}
+            onHistory={() => openHistory()} />)}
         {screen === 'collection' && <Collection unlocked={data.unlocked} />}
-        {screen === 'records' && <Records data={data} />}
+        {screen === 'records' && <Records data={data} openHistory={openHistory} />}
+        {screen === 'history' && <HistoryScreen
+          history={archiveId ? archive?.history : active ? archiveHistory(active) : undefined}
+          profile={archiveId ? archive?.profile : active?.player}
+          back={() => setScreen(archiveId ? 'records' : 'career')} />}
       </main>
     </Layout>
   )

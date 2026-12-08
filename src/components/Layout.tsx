@@ -1,8 +1,5 @@
 import type { ReactNode } from 'react'
-import type { Career, Position } from '../types/game.ts'
-import { STAGES } from '../data/balance.ts'
-import { clubName } from '../data/clubs.ts'
-import { overall } from '../engine/player.ts'
+import type { Position } from '../types/game.ts'
 
 export const POSITIONS_LABEL: Record<Position, string> = {
   GK: 'ゴールキーパー', CB: 'センターバック', SB: 'サイドバック',
@@ -10,14 +7,14 @@ export const POSITIONS_LABEL: Record<Position, string> = {
   WG: 'ウイング', CF: 'センターフォワード',
 }
 
-export type Screen = 'home' | 'create' | 'career' | 'collection' | 'records'
+export type Screen = 'home' | 'create' | 'career' | 'collection' | 'records' | 'history'
 
 export function Layout({ screen, navigate, children }: {
   screen: Screen; navigate: (screen: Screen) => void; children: ReactNode
 }) {
   const tabs = [['home', 'ホーム'], ['collection', 'コレクション'], ['records', 'キャリア記録']] as const
   return (
-    <div className="app">
+    <div className="app" data-screen={screen}>
       <header className="header">
         <button className="brand" type="button" onClick={() => navigate('home')} aria-label="ROAD TO MADRID ホーム">
           ROAD TO <span>MADRID</span>
@@ -29,28 +26,6 @@ export function Layout({ screen, navigate, children }: {
       </header>
       {children}
       <footer className="footer">まいにちマドリディスタ</footer>
-    </div>
-  )
-}
-
-export function StageHeader({ career }: { career: Career }) {
-  const { player, stage, age } = career
-  const team = career.clubId ? clubName(career.clubId) : stage <= 2 ? '育成選手' : '無所属'
-  return (
-    <div className="stage-header">
-      <div className="stage-top">
-        <span className="stage-index">ステージ {stage} / 7</span>
-        <span>{age}歳 <span aria-hidden="true">·</span> {team}</span>
-      </div>
-      <progress value={stage} max={7} aria-label="キャリアのステージ進捗" />
-      <div className="stage-player">
-        <strong>{player.name} <small>{player.position}</small></strong>
-        <dl className="small-stats">
-          <div><dt>OVR</dt><dd>{overall(player.skills, player.position)}</dd></div>
-          <div><dt>POT</dt><dd>{player.pot}</dd></div>
-        </dl>
-      </div>
-      <span className="screen-reader">{STAGES[stage].title}</span>
     </div>
   )
 }

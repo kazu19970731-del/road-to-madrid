@@ -3,6 +3,7 @@ import { BALANCE as B } from '../data/balance.ts'
 import { MADRID_ID } from '../data/clubs.ts'
 import { CAREER_RANKS, type Career, type CareerResult, type Spell, type Stats } from '../types/game.ts'
 import { finishStory } from './endings.ts'
+import { earnedMilestones } from './milestones.ts'
 import { overall } from './player.ts'
 import { clamp } from './random.ts'
 
@@ -68,16 +69,13 @@ export function makeResult(career: Career, alreadyUnlocked: readonly string[] = 
   const earnings = Math.round(career.seasons.reduce((total, season) => total + season.salary, 0) * 100) / 100
   const { title, story } = finishStory(career, { stats, clubs, honors, madrid, earnings, age: career.retirement.age, bestOvr })
 
+  const milestones = earnedMilestones(career)
   const earned: Record<string, boolean> = {
-    professional: career.firstContract === 'direct' || career.firstContract === 'comeback',
-    comeback: career.firstContract === 'comeback', madrid: Boolean(madrid), legend: madrid?.legend === true,
-    europe: honors.europe > 0, 'world-player': honors.worldPlayer > 0, international: stats.internationals > 0,
-    goalkeeper: player.position === 'GK' && stats.appearances >= R.centuryMatches,
-    veteran: career.retirement.age >= R.veteranAge,
+    legend: madrid?.legend === true, veteran: career.retirement.age >= R.veteranAge,
     'unfinished-talent': story.id === 'lost-talent', phoenix: story.id === 'phoenix',
   }
   const newAchievements = ACHIEVEMENTS.filter(row => !alreadyUnlocked.includes(row.id) &&
-    (earned[row.id] || career.achievements.includes(row.id))).map(row => row.id)
+    (earned[row.id] || milestones.includes(row.id))).map(row => row.id)
   return {
     id: career.id, profile: { name: player.name, nationality: player.nationality, position: player.position },
     ...career.retirement, rank, score, title, story, stats, bestOvr, clubs, honors, madrid,

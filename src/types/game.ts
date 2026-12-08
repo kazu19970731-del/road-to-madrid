@@ -88,6 +88,24 @@ export interface Season {
   honors: Honor[]
   clubRating: number
   salary: number
+  spin?: SpinResult
+}
+export const RATING_KEYS = ['OVR', 'POT', 'REP', 'CON', ...SKILLS] as const
+export type RatingKey = typeof RATING_KEYS[number]
+export type RatingSnapshot = Record<RatingKey, number>
+export const SPIN_KINDS = ['normal', 'event', 'injury', 'contract', 'madrid', 'worldPlayer', 'trophy'] as const
+export interface SpinCard {
+  kind: typeof SPIN_KINDS[number]
+  headline: string
+  body: string
+  rarity: Rarity
+}
+export interface SpinResult {
+  card: SpinCard
+  before: RatingSnapshot
+  after: RatingSnapshot
+  eventChanges: Partial<RatingSnapshot>
+  milestones: string[]
 }
 export interface Spell {
   clubId: string
@@ -111,7 +129,7 @@ export interface Career {
   rngState: number
   player: Player
   stage: Stage
-  phase: 'talent' | 'ready' | 'news' | 'finished'
+  phase: 'talent' | 'decision' | 'ready' | 'finished'
   age: number
   clubId: string | null
   salary: number
@@ -160,6 +178,12 @@ export interface CareerResult {
   firstContract: Career['firstContract']
   newAchievements: string[]
   story?: CareerStory
+  history?: CareerHistory
+}
+
+export interface CareerHistory {
+  seasons: Season[]
+  news: { age: number; headline: string; body: string }[]
 }
 
 export interface CareerStory {

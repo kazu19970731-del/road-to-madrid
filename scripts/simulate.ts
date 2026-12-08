@@ -13,6 +13,8 @@ for (const policy of POLICIES) {
   let legends = 0
   let worldPlayer = 0
   let retireAge = 0
+  let specialEvents = 0
+  let spins = 0
   let primeTotal = 0
   let primeSamples = 0
   let invalid = 0
@@ -36,6 +38,8 @@ for (const policy of POLICIES) {
       madridOffers += Number(madridOffer)
       madridAcceptances += Number(madridAccepted)
       retireAge += result.age
+      specialEvents += career.events.length
+      spins += career.seasons.length
       const prime = career.seasons.find(season => season.age === 27)
       if (prime) { primeTotal += prime.ovr; primeSamples++ }
       if (result.firstContract === 'direct') direct++
@@ -61,6 +65,8 @@ for (const policy of POLICIES) {
   console.log(JSON.stringify({
     policy, trials: count, seeds: [1, count], direct, comeback, noContract, madridOffers, madridAcceptances, madrid, legends, worldPlayer,
     meanRetirementAge: Number((retireAge / (count - invalid - aborted)).toFixed(2)),
+    meanSpecialEvents: Number((specialEvents / (count - invalid - aborted)).toFixed(2)),
+    meanSpins: Number((spins / (count - invalid - aborted)).toFixed(2)),
     meanAge27Ovr: primeSamples ? Number((primeTotal / primeSamples).toFixed(2)) : null,
     ranks, endings, madridRoles, invalid, aborted, examples,
   }))

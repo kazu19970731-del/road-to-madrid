@@ -1,7 +1,7 @@
 import { BALANCE as B, STAGES } from '../src/data/balance.ts'
 import { getClub, MADRID_ID, NATIONALITIES } from '../src/data/clubs.ts'
 import { EVENTS } from '../src/data/events.ts'
-import { continueCareer, createCareer, playStage } from '../src/engine/career.ts'
+import { chooseCareer, createCareer, spinSeason, startCareer } from '../src/engine/career.ts'
 import { overall } from '../src/engine/player.ts'
 import { seededRandom } from '../src/engine/random.ts'
 import { makeResult } from '../src/engine/result.ts'
@@ -19,14 +19,15 @@ function runCareer(seed: number, policy: Policy) {
   let madridOffer = false
   let madridAccepted = false
   for (let steps = 0; career.phase !== 'finished'; steps++) {
-    if (steps > 20) throw new Error('The career did not end')
-    const ready = career.phase === 'ready'
+    if (steps > B.maxAge - B.firstAge + 6) throw new Error('The career did not end')
+    const ready = career.phase === 'decision'
     const choice = ready ? chooseOption(career, policy, policyRng) : undefined
     if (ready && career.clubId !== MADRID_ID && career.choices.some(candidate => candidate.clubId === MADRID_ID)) {
       madridOffer = true
       madridAccepted ||= choice?.clubId === MADRID_ID
     }
-    const next = ready ? playStage(career, choice?.id) : continueCareer(career)
+    const next = career.phase === 'decision' && choice ? chooseCareer(career, choice.id)
+      : career.phase === 'ready' ? spinSeason(career) : startCareer(career)
     if (next === career) throw new Error('The career did not advance')
     career = next
   }
@@ -64,6 +65,10 @@ export function careerIssues(career: Career, result: CareerResult): string[] {
   })) issues.push('club or competition')
   if (decisions.some(decision => decision.stage !== 2 &&
       seasons.find(season => season.age === decision.age)?.clubId !== decision.choice.clubId)) issues.push('transfer')
+  if (new Set(events.map(event => event.age)).size !== events.length ||
+      seasons.some(season => !season.spin || season.spin.after.OVR !== season.ovr ||
+        season.spin.after.POT !== season.pot || season.spin.after.CON !== season.condition ||
+        Array.from(season.spin.card.headline).length > 15 || Array.from(season.spin.card.body).length > 40)) issues.push('spin history')
   const eventStages = new Map<number, number>()
   for (const event of events) {
     eventStages.set(event.stage, (eventStages.get(event.stage) ?? 0) + 1)

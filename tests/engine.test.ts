@@ -3,7 +3,7 @@ import { test } from 'node:test'
 import { BALANCE as B } from '../src/data/balance.ts'
 import { CLUBS, MADRID_ID, LOWER_LEAGUE_ID } from '../src/data/clubs.ts'
 import { EVENTS, type GameEvent } from '../src/data/events.ts'
-import { continueCareer, createCareer, playStage } from '../src/engine/career.ts'
+import { chooseCareer, createCareer, spinSeason, startCareer } from '../src/engine/career.ts'
 import { applySeasonEvent, canTrigger } from '../src/engine/events.ts'
 import { moveOverall, overall } from '../src/engine/player.ts'
 import { roll, type Random } from '../src/engine/random.ts'
@@ -49,42 +49,53 @@ test('a normal career runs seven stages and exactly three decisions', () => {
   assert.deepEqual(simulateCareer(42, 'minutes'), career)
 })
 
-test('illegal transitions and repeated clicks leave the career unchanged', () => {
+test('a spin advances one season, while decisions, stale ages and repeated requests cannot advance it', () => {
   const initial = createCareer(profile, 42)
-  assert.equal(playStage(initial, 'local'), initial)
-  const ready = continueCareer(initial)
-  assert.equal(continueCareer(ready), ready)
-  assert.equal(playStage(ready, 'not-an-offer'), ready)
-  const next = playStage(ready, 'local')
-  assert.equal(playStage(next, 'local'), next)
+  assert.equal(spinSeason(initial), initial)
+  const decision = startCareer(initial)
+  assert.equal(decision.phase, 'decision')
+  assert.equal(startCareer(decision), decision)
+  assert.equal(spinSeason(decision), decision)
+  assert.equal(chooseCareer(decision, 'not-an-offer'), decision)
+  const ready = chooseCareer(decision, 'local')
   assert.equal(ready.seasons.length, 0)
-  assert.equal(next.seasons.length, 3)
+  assert.equal(ready.age, 15)
+  const next = spinSeason(ready, 15)
+  assert.equal(ready.seasons.length, 0)
+  assert.equal(next.seasons.length, 1)
+  assert.equal(next.age, 16)
+  assert.equal(spinSeason(next, 15), next)
+  assert.ok(next.seasons[0].spin)
+  const snapshot = next.seasons[0].spin!
+  assert.equal(snapshot.after.OVR, next.seasons[0].ovr)
+  assert.equal(snapshot.before.OVR, next.seasons[0].ovrStart)
+  assert.equal(snapshot.after.TEC, next.player.skills.TEC)
+  assert.ok(Array.from(snapshot.card.headline).length <= 15)
+  assert.ok(Array.from(snapshot.card.body).length <= 40)
 })
 
 test('the first contract can fail or lead to a lower league comeback', () => {
-  const failed = simulateResult(51, 'random')
+  const failed = simulateResult(7, 'balancedMadrid')
   assert.equal(failed.result.firstContract, 'none')
   assert.equal(failed.result.age, 18)
   assert.equal(failed.career.decisions.length, 1)
   assert.equal(failed.result.stats.appearances, 0)
   assert.deepEqual(failed.career.seasons.map(season => season.age), [15, 16, 17])
-  const comeback = simulateResult(7, 'random')
+  const comeback = simulateResult(8, 'balancedMadrid')
   assert.equal(comeback.result.firstContract, 'comeback')
   assert.equal(comeback.career.seasons.find(season => season.age === 18)?.clubId, LOWER_LEAGUE_ID)
   assert.ok(comeback.result.newAchievements.includes('comeback'))
 })
 
 test('controlled early retirement skips unfinished stages and shows a result', () => {
-  const ready = continueCareer(createCareer(profile, 42))
-  let career = playStage(ready, 'local')
-  while (career.stage < 4 || career.phase !== 'ready') {
-    career = career.phase === 'ready' ? playStage(career) : continueCareer(career)
-  }
+  let career = chooseCareer(startCareer(createCareer(profile, 42)), 'local')
+  while (career.age < 22) career = spinSeason(career)
+  career = chooseCareer(career, career.choices[0].id)
   career.player.traits.injuryResistance = 1
   career.player.con = 1
   moveOverall(career.player, -50)
-  const news = playStage(career, career.choices[0].id, () => fixed(0))
-  const result = continueCareer(news)
+  career = spinSeason(career, 22, () => fixed(0))
+  const result = spinSeason(career, 23, () => fixed(0))
   assert.equal(result.phase, 'finished')
   assert.equal(result.retirement?.age, 23)
   assert.equal(result.decisions.length, 2)
@@ -92,7 +103,7 @@ test('controlled early retirement skips unfinished stages and shows a result', (
 })
 
 test('Madrid entry continues into the final stage and can produce a club legend', () => {
-  const { career, result } = simulateResult(30, 'balancedMadrid')
+  const { career, result } = simulateResult(4, 'balancedMadrid')
   const signed = career.decisions.find(decision => decision.choice.clubId === MADRID_ID)!
   assert.ok(signed)
   assert.equal(career.seasons.find(season => season.age === signed.age)?.clubId, MADRID_ID)
@@ -105,7 +116,7 @@ test('Madrid entry continues into the final stage and can produce a club legend'
 })
 
 test('a goalkeeper can win the world award without forward statistics', () => {
-  const { career, result } = simulateResult(848, 'balancedMadrid')
+  const { career, result } = simulateResult(295, 'balancedMadrid')
   assert.equal(career.player.position, 'GK')
   assert.ok(result.honors.worldPlayer > 0)
   assert.equal(result.stats.goals, 0)
@@ -171,7 +182,11 @@ test('event probability, outcome weights and future modifiers are separate', () 
   assert.equal(modifierPoints(career, 'transfer', 31), 12)
   assert.equal(modifierPoints(career, 'transfer', 32), 0)
 
-  for (let i = 0; i < 8; i++) applySeasonEvent(career, season, fixed(0), [{ ...variant, repeatable: true }])
+  applySeasonEvent(career, season, fixed(0), [{ ...variant, repeatable: true }])
+  assert.equal(career.events.length, 1)
+  for (let age = 30; age < 34; age++) {
+    applySeasonEvent(career, { ...season, age }, fixed(0), [{ ...variant, repeatable: true }])
+  }
   assert.equal(career.events.length, 3)
   assert.equal(new Set(CLUBS.map(club => club.id)).size, 12)
   assert.equal(EVENTS.length, 20)

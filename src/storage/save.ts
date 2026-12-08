@@ -2,13 +2,16 @@ import { ACHIEVEMENTS } from '../data/achievements.ts'
 import { BALANCE as B, STAGES } from '../data/balance.ts'
 import { ACADEMIES, getClub, HONOR_NAMES, NATIONALITIES } from '../data/clubs.ts'
 import { EVENTS } from '../data/events.ts'
-import { isDecisionStage } from '../engine/career.ts'
+import { DECISION_AGES, resumeLegacy, stageAtAge } from '../engine/career.ts'
+import { careerNews } from '../engine/editorial.ts'
+import { earnedMilestones } from '../engine/milestones.ts'
 import { overall } from '../engine/player.ts'
 import { makeResult } from '../engine/result.ts'
-import { CAREER_RANKS, POSITIONS, SKILLS, type Career, type CareerResult, type CareerStory, type Choice, type Stage } from '../types/game.ts'
+import { CAREER_RANKS, POSITIONS, RATING_KEYS, SKILLS, SPIN_KINDS, type Career, type CareerHistory, type CareerResult, type CareerStory, type Choice, type SpinResult, type Stage } from '../types/game.ts'
 
 export const SAVE_KEY = 'road-to-madrid.save'
-const VERSION = 1
+const VERSION = 2
+type LegacyCareer = Parameters<typeof resumeLegacy>[0]
 const achievementIds = new Set<string>(ACHIEVEMENTS.map(row => row.id))
 const eventIds = new Set<string>(EVENTS.map(row => row.id))
 const age = (value: unknown) => whole(value, B.firstAge, B.maxAge)
@@ -18,10 +21,11 @@ export interface SaveData {
   active: Career | null
   completed: CareerResult[]
   unlocked: string[]
+  earnedInActive: string[]
   best: { ovr: number; appearances: number; score: number }
 }
 export const newSave = (): SaveData => ({
-  version: VERSION, active: null, completed: [], unlocked: [], best: { ovr: 0, appearances: 0, score: 0 },
+  version: VERSION, active: null, completed: [], unlocked: [], earnedInActive: [], best: { ovr: 0, appearances: 0, score: 0 },
 })
 
 function object(value: unknown): value is Record<string, unknown> {
@@ -64,8 +68,21 @@ function strings(value: unknown): value is string[] {
   return Array.isArray(value) && value.every(text)
 }
 
+function validSpin(value: unknown): value is SpinResult {
+  return object(value) && object(value.card) && oneOf(SPIN_KINDS, value.card.kind) &&
+    text(value.card.headline) && text(value.card.body) && B.rarities.some(row => row.id === (value.card as Record<string, unknown>).rarity) &&
+    numericKeys(value.before, RATING_KEYS, 1, 99) && numericKeys(value.after, RATING_KEYS, 1, 99) &&
+    object(value.eventChanges) && Object.entries(value.eventChanges).every(([key, delta]) =>
+      oneOf(RATING_KEYS, key) && whole(delta, -98, 98)) && strings(value.milestones)
+}
+
 function validSeason(value: unknown, index: number): boolean {
   if (!object(value)) return false
+  if (value.spin !== undefined) {
+    if (!validSpin(value.spin)) return false
+    const { before, after } = value.spin
+    if (before.OVR !== value.ovrStart || after.OVR !== value.ovr || after.POT !== value.pot || after.CON !== value.condition) return false
+  }
   const stage = value.stage as Stage
   return age(value.age) && value.age === B.firstAge + index && whole(stage, 2, 7) &&
     value.age > (stage === 2 ? B.firstAge - 1 : STAGES[(stage - 1) as Stage].to) && value.age <= STAGES[stage].to &&
@@ -77,13 +94,14 @@ function validSeason(value: unknown, index: number): boolean {
     Array.isArray(value.honors) && value.honors.every(knownHonor) &&
     typeof value.international === 'boolean' && oneOf(['none', 'minor', 'major'], value.injury)
 }
-function activeCareer(value: unknown): value is Career {
+function activeCareer(value: unknown, legacy: boolean): value is Career | LegacyCareer {
   if (!object(value) || !text(value.id) || !age(value.age) || !whole(value.stage, 1, 7) ||
     !whole(value.rngState, 0, 0xffffffff) || !whole(value.seed, 0, 0xffffffff) ||
     !clubId(value.clubId) || !number(value.salary, 0, 1000) || !firstContract(value.firstContract)) return false
   const stage = value.stage as Stage
   const phase = value.phase
-  if (phase === 'talent' ? stage !== 1 : stage === 1 || !oneOf(['ready', 'news', 'finished'], phase)) return false
+  const phases = legacy ? ['ready', 'news', 'finished'] : ['ready', 'decision', 'finished']
+  if (phase === 'talent' ? stage !== 1 : stage === 1 || !oneOf(phases, phase)) return false
   if (value.academyId !== null && !ACADEMIES.some(row => row.id === value.academyId)) return false
   if (!object(value.player)) return false
   const { player } = value
@@ -94,12 +112,18 @@ function activeCareer(value: unknown): value is Career {
   const restoredPlayer = player as unknown as Career['player']
   if (overall(restoredPlayer.skills, restoredPlayer.position) > restoredPlayer.pot) return false
   if (!Array.isArray(value.seasons) || !value.seasons.every(validSeason)) return false
-  if (phase === 'ready' && (value.age !== B.firstAge + value.seasons.length ||
-      value.age !== (stage === 2 ? B.firstAge : STAGES[(stage - 1) as Stage].to + 1))) return false
-  if (!Array.isArray(value.choices) || !value.choices.every(choice) ||
-    (phase === 'ready' && isDecisionStage(stage) && value.choices.length === 0)) return false
+  if (!Array.isArray(value.choices) || !value.choices.every(choice)) return false
   if (!Array.isArray(value.decisions) || !value.decisions.every(row => object(row) &&
-    oneOf([2, 4, 6], row.stage) && age(row.age) && choice(row.choice))) return false
+    oneOf([2, 4, 6], row.stage) && age(row.age) && oneOf(DECISION_AGES, row.age) && choice(row.choice))) return false
+  if (phase === 'ready' || phase === 'decision' || (phase === 'news' && !value.retirement)) {
+    if (value.age !== B.firstAge + value.seasons.length) return false
+    if (!legacy) {
+      const pending = oneOf(DECISION_AGES, value.age) &&
+        !value.decisions.some(row => row.age === value.age)
+      if (stage !== stageAtAge(value.age) || (phase === 'decision') !== pending ||
+        (phase === 'decision' ? value.choices.length === 0 : value.choices.length > 0)) return false
+    }
+  }
   if (!Array.isArray(value.events) || !value.events.every(row => object(row) && text(row.id) &&
     eventIds.has(row.id) && text(row.headline) && text(row.body) && oneOf(['article', 'flash'], row.format) &&
     age(row.age) && whole(row.stage, 2, 7) && clubId(row.clubId) && whole(row.branch, 0, 100))) return false
@@ -107,7 +131,7 @@ function activeCareer(value: unknown): value is Career {
     oneOf(['event', 'transfer', 'injury'], row.target) && number(row.points, -100, 100) &&
     whole(row.startsAt, B.firstAge, 100) && whole(row.expiresAt, row.startsAt, 100))) return false
   if (value.retirement !== null && (!object(value.retirement) || !age(value.retirement.age) ||
-    !text(value.retirement.reason) || (phase !== 'news' && phase !== 'finished'))) return false
+    !text(value.retirement.reason) || ((phase !== 'news' || !legacy) && phase !== 'finished'))) return false
   if ((!value.retirement && phase === 'finished') ||
       (phase === 'news' && !value.retirement && (stage === 7 || value.age !== STAGES[stage].to + 1))) return false
   return strings(value.flags) && strings(value.achievements)
@@ -133,17 +157,37 @@ function validStory(value: unknown): value is CareerStory {
     value.turningPoints.every(point => object(point) && age(point.age) && text(point.headline) && text(point.detail))
 }
 
+function validHistory(value: unknown): value is CareerHistory {
+  return object(value) && Array.isArray(value.seasons) && value.seasons.every(validSeason) &&
+    Array.isArray(value.news) && value.news.every(row => object(row) &&
+      age(row.age) && text(row.headline) && text(row.body))
+}
+
+export function archiveHistory(career: Career): CareerHistory {
+  const articles = ([2, 3, 4, 5, 6, 7] as const).flatMap(stage => careerNews(career, stage))
+  const supplement = career.events.filter(event => !articles.some(article =>
+    article.age === event.age && article.id === `event-${event.id}`))
+  return { seasons: career.seasons, news: [...articles, ...supplement]
+    .map(({ age, headline, body }) => ({ age, headline, body })).sort((a, b) => b.age - a.age) }
+}
+
 function bestWith(best: SaveData['best'], result: CareerResult): SaveData['best'] {
   return { ovr: Math.max(best.ovr, result.bestOvr), appearances: Math.max(best.appearances, result.stats.appearances),
     score: Math.max(best.score, result.score) }
 }
 
 export function updateCareer(data: SaveData, active: Career): SaveData {
-  if (active.phase !== 'finished' || data.completed.some(record => record.id === active.id)) return { ...data, active }
-  const result = makeResult(active, data.unlocked)
+  const previousUnlocks = data.active?.id === active.id ? data.earnedInActive : []
+  const earnedInActive = [...previousUnlocks, ...earnedMilestones(active).filter(id => achievementIds.has(id) && !data.unlocked.includes(id))]
+  const unlocked = [...new Set([...data.unlocked, ...earnedInActive])]
+  if (active.phase !== 'finished' || data.completed.some(record => record.id === active.id)) {
+    return { ...data, active, earnedInActive, unlocked }
+  }
+  const result = makeResult(active, unlocked.filter(id => !earnedInActive.includes(id)))
+  result.history = archiveHistory(active)
   return {
-    ...data, active, completed: [result, ...data.completed],
-    unlocked: [...new Set([...data.unlocked, ...result.newAchievements])],
+    ...data, active, earnedInActive, completed: [result, ...data.completed],
+    unlocked: [...new Set([...unlocked, ...result.newAchievements])],
     best: bestWith(data.best, result),
   }
 }
@@ -161,18 +205,30 @@ export function loadSave(raw: string | null): { data: SaveData; recovered: boole
         delete record.story
         recoveredStory = true
       }
+      if (record.history !== undefined && !validHistory(record.history)) {
+        delete record.history
+        recoveredStory = true
+      }
     }
     const completed = [...new Map(records.map(record => [record.id, record])).values()]
-    const knownVersion = value.version === VERSION
-    const active = knownVersion && activeCareer(value.active) ? value.active : null
+    const legacy = value.version === 1
+    const knownVersion = legacy || value.version === VERSION
+    const savedActive = knownVersion && activeCareer(value.active, legacy) ? value.active : null
+    const active = savedActive ? legacy ? resumeLegacy(savedActive as LegacyCareer) : savedActive as Career : null
     const unlocked = [...new Set([
       ...(Array.isArray(value.unlocked) ? value.unlocked.filter(text) : []),
       ...completed.flatMap(record => record.newAchievements),
     ].filter(id => achievementIds.has(id)))]
-    const data: SaveData = { ...empty, active, completed, unlocked, best: completed.reduce(bestWith, empty.best) }
+    const earnedInActive = active && strings(value.earnedInActive)
+      ? value.earnedInActive.filter(id => unlocked.includes(id)) : []
+    const data: SaveData = { ...empty, active, completed, unlocked, earnedInActive, best: completed.reduce(bestWith, empty.best) }
+    if (legacy && active?.phase === 'finished') {
+      const previous = completed.find(record => record.id === active.id)
+      if (previous && !previous.history) previous.history = archiveHistory(active)
+    }
     const recovered = !knownVersion || recoveredStory || (value.active !== null && active === null) ||
       !Array.isArray(value.completed) || completed.length !== value.completed.length || !strings(value.unlocked)
-    return { data: active?.phase === 'finished' ? updateCareer(data, active) : data, recovered }
+    return { data: active && (legacy || active.phase === 'finished') ? updateCareer(data, active) : data, recovered }
   } catch {
     return { data: empty, recovered: true }
   }
