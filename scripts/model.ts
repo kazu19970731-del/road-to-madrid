@@ -1,3 +1,5 @@
+import { canEnter } from '../src/data/competitions.ts'
+import { seasonHonors } from '../src/engine/competitions.ts'
 import { BALANCE as B, STAGES } from '../src/data/balance.ts'
 import { getClub, MADRID_ID, NATIONALITIES } from '../src/data/clubs.ts'
 import { EVENTS } from '../src/data/events.ts'
@@ -57,21 +59,21 @@ export function careerIssues(career: Career, result: CareerResult): string[] {
     return season.honors.length !== new Set(season.honors).size ||
       (!club && (season.appearances > 0 || season.honors.length > 0 || season.international)) ||
       (season.clubId !== null && !club) ||
-      (club && season.eligible.join() !== club.eligible.join()) ||
+      Object.values(season.competitions ?? {}).reduce((sum, record) => sum + record.appearances, 0) > season.appearances ||
+      (club && season.eligible.join() !== club.eligible.filter(id => canEnter(club, id)).join()) ||
       season.honors.some(honor => honor === 'worldPlayer'
         ? season.appearances < B.performance.minAwardAppearances || (club?.tier ?? 0) < B.honors.awardTier ||
           (club!.tier < (B.honors.awardContinentalMinTier ?? B.honors.awardTier) && !season.honors.includes('europe'))
-        : !season.eligible.includes(honor) || season.appearances < B.honors.minimumMatches)
+        : !seasonHonors(season).includes(honor))
   })) issues.push('club or competition')
   if (decisions.some(decision => decision.stage !== 2 &&
       seasons.find(season => season.age === decision.age)?.clubId !== decision.choice.clubId)) issues.push('transfer')
-  if (new Set(events.map(event => event.age)).size !== events.length ||
+  if (seasons.some(season => !season.competitions) ||
+      new Set(events.map(event => event.age)).size !== events.length ||
       seasons.some(season => !season.spin || season.spin.after.OVR !== season.ovr ||
         season.spin.after.POT !== season.pot || season.spin.after.CON !== season.condition ||
         Array.from(season.spin.card.headline).length > 15 || Array.from(season.spin.card.body).length > 40)) issues.push('spin history')
-  const eventStages = new Map<number, number>()
   for (const event of events) {
-    eventStages.set(event.stage, (eventStages.get(event.stage) ?? 0) + 1)
     const season = seasons.find(entry => entry.age === event.age)
     const row = EVENTS.find(candidate => candidate.id === event.id)
     if (!season || !row || event.stage !== season.stage || event.clubId !== season.clubId ||
@@ -79,7 +81,6 @@ export function careerIssues(career: Career, result: CareerResult): string[] {
       (row.category === 'nonMadrid' && event.clubId === MADRID_ID) ||
       (row.conditions.honor && !season.honors.includes(row.conditions.honor))) issues.push('event')
   }
-  if ([...eventStages.values()].some(count => count > B.events.maxPerStage)) issues.push('event volume')
   const played = seasons.filter(season => season.clubId !== null)
   if (played.some(season => !result.clubs.some(spell => spell.clubId === season.clubId &&
       spell.from <= season.age && season.age <= spell.to)) ||

@@ -1,6 +1,8 @@
 import { BALANCE as B } from '../data/balance.ts'
+import { canEnter } from '../data/competitions.ts'
 import { ACADEMIES, getClub } from '../data/clubs.ts'
-import type { Career, Honor, Season } from '../types/game.ts'
+import type { Career, Season } from '../types/game.ts'
+import { playCompetitions, seasonHonors } from './competitions.ts'
 import { grow, overall } from './player.ts'
 import { ability, between, clamp, integer, roll, type Random } from './random.ts'
 import { careerOpportunity, modifierPoints } from './transfers.ts'
@@ -57,8 +59,8 @@ export function playSeason(career: Career, rng: Random): Season {
   const season: Season = {
     age, stage, clubId: career.clubId, ovrStart, ovr, pot: player.pot, appearances,
     goals, assists, cleanSheets, saves,
-    rating, condition: player.con, injury, international: false, eligible: [...(club?.eligible ?? [])],
-    honors: [], clubRating: 0, salary: career.salary,
+    rating, condition: player.con, injury, international: false, eligible: club?.eligible.filter(id => canEnter(club, id)) ?? [],
+    honors: [], competitions: {}, clubRating: 0, salary: career.salary,
   }
   if (!club) {
     if (academy) player.rep = ability(player.rep + integer(rng, ...P.repYouthGain))
@@ -66,14 +68,12 @@ export function playSeason(career: Career, rng: Random): Season {
   }
 
   const H = B.honors
-  const won: Honor[] = []
-  if (appearances >= H.minimumMatches) {
-    for (const competition of club.eligible) {
-      const chance = (club.trophyPower ** 2) / H.divisor[competition] +
-        (rating - P.formBaseline) * H.formBonus
-      if (roll(rng, chance)) won.push(competition)
-    }
-  }
+  season.competitions = playCompetitions(club, season, rng)
+  season.honors = season.eligible.filter(id => {
+    const record = season.competitions?.[id]
+    return record?.won && record.contributed
+  })
+  const won = seasonHonors(season)
   const scouting = club.tier <= B.market.scoutingTier && appearances >= B.market.scoutingApps &&
     rating >= B.market.scoutingForm ? P.lowTierScoutingRep : 0
   player.rep = ability(player.rep + (rating - P.formBaseline) * P.repRatingWeight +

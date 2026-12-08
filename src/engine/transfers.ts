@@ -99,8 +99,8 @@ function clubChoice(career: Career, club: Club): Choice {
     ? club.id === MADRID_ID ? 'マドリードで積み上げた立場を守り、クラブ史に名を刻む。' : 'これまでのチームでポジションを守り、次の結果を残す。'
     : club.id === MADRID_ID ? (projectedOpportunity === B.madrid.starterOffer.opportunity
       ? '今季の主力候補として正式オファー。次の年もポジションを守れるか。'
-      : 'マドリード・コロナからの正式オファー。高い期待に応えられるか。')
-      : club.id === 'dune-royals' ? '高額契約を受け、リーグと生活の環境を変える。' : `Tier ${club.tier}の${club.region}のクラブからの正式オファー。`
+      : `${club.name}からの正式オファー。高い期待に応えられるか。`)
+      : club.id === 'dune-royals' ? '高額契約を受け、リーグと生活の環境を変える。' : `クラブ格 ${club.tier}の${club.region}のクラブからの正式オファー。`
   const salary = stay
     ? Math.max(career.salary, Math.round(salaryFor(career.player, club) * B.market.salaryRetentionRaise * 100) / 100)
     : salaryFor(career.player, club)

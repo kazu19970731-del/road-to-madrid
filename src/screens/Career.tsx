@@ -1,6 +1,7 @@
+import { RATING_LABELS } from '../data/labels.ts'
 import { useEffect, useRef, useState } from 'react'
 import { BALANCE as B } from '../data/balance.ts'
-import { clubName, getClub, MADRID_ID } from '../data/clubs.ts'
+import { choiceName, clubName, getClub, MADRID_ID } from '../data/clubs.ts'
 import { TALENT_COPY } from '../data/editorial.ts'
 import { EuroAmount, POSITIONS_LABEL } from '../components/Layout.tsx'
 import { SpinCard } from '../components/SpinCard.tsx'
@@ -19,7 +20,7 @@ function Stats({ now, before }: { now: RatingSnapshot; before?: RatingSnapshot }
         const delta = previous === undefined ? 0 : now[key] - previous
         return (
           <div key={key} className={index < 4 ? 'spin-stat feature-stat' : 'spin-stat'}>
-            <dt>{key}</dt>
+            <dt>{RATING_LABELS[key]}</dt>
             <dd>
               {delta !== 0 && <span className="stat-from">{previous}→</span>}
               <strong>{now[key]}</strong>
@@ -47,7 +48,7 @@ function Talent({ career, onStart }: { career: Career; onStart: () => void }) {
           <strong className="talent-rarity">{player.rarity}</strong>
           <h2>{player.name}</h2>
           <p className="muted">{player.nationality} · {POSITIONS_LABEL[player.position]}</p>
-          <p>OVR {ratings.OVR} · POT {ratings.POT}</p>
+          <p>{RATING_LABELS.OVR} {ratings.OVR} · {RATING_LABELS.POT} {ratings.POT}</p>
           <p>{TALENT_COPY[player.rarity]}</p>
         </div>
       </div>
@@ -64,13 +65,14 @@ function Forecast({ career, choice, choose }: { career: Career; choice: Choice; 
   const gain = Math.round(growthOutlook(career.player, {
     age: career.age, development: choice.development, opportunity: choice.opportunity,
   }) * 10) / 10
+  const name = choiceName(choice, career.clubId)
   return (
     <button className="season-offer" data-madrid={choice.clubId === MADRID_ID || undefined}
-      type="button" onClick={() => choose(choice.id)} aria-label={`${choice.name}を選ぶ`}>
-      <span className="offer-heading"><strong>{choice.name}</strong> {club && <small>Tier {club.tier}</small>}</span>
+      type="button" onClick={() => choose(choice.id)} aria-label={`${name}を選ぶ`}>
+      <span className="offer-heading"><strong>{name}</strong> {club && <small>クラブ格 {club.tier}</small>}</span>
       <span className="offer-numbers">
         <span>出場 <strong>{choice.opportunity}</strong>/100</span>
-        <span>成長 <strong>{gain > 0 ? '+' : ''}{gain}</strong> OVR</span>
+        <span>成長期待 <strong>{gain > 0 ? '+' : ''}{gain}</strong></span>
         {club && <span>年俸 <strong><EuroAmount millions={choice.salary} /></strong></span>}
       </span>
     </button>
@@ -106,7 +108,7 @@ function SeasonLoop({ career, onSpin, onChoose, onHistory, newUnlocks }: {
   const { player, age } = career
   const pending = career.phase === 'decision'
   const last = career.seasons.at(-1)
-  const card = last ? last.spin?.card ?? seasonCard(career, last) : undefined
+  const card = last ? seasonCard(career, last) : undefined
   const home = career.clubId ? clubName(career.clubId) : career.academyId
     ? career.decisions[0]?.choice.name ?? '育成選手' : '育成選手'
   const joining = career.clubId === MADRID_ID && last?.clubId !== MADRID_ID &&
@@ -136,7 +138,7 @@ function SeasonLoop({ career, onSpin, onChoose, onHistory, newUnlocks }: {
         <div>
           <p className="player-meta">{player.nationality} · {player.position} <span className="talent-label" data-rarity={player.rarity}>{player.rarity}</span></p>
           <h1 tabIndex={-1}>{player.name}</h1>
-          <p className="player-club">{home}</p>
+          <p className="player-club">現在の所属 · {home}</p>
         </div>
         <p className="player-age"><strong>{age}</strong><small> 歳</small></p>
       </header>
@@ -147,7 +149,7 @@ function SeasonLoop({ career, onSpin, onChoose, onHistory, newUnlocks }: {
         </button>
       </div>
       {joining && <div className={`madrid-signing${!skipMotion && freshSigning === age ? ' spin-reveal' : ''}`} data-kind="madrid" data-rarity="UR">
-        <strong>♛ マドリード・コロナ加入</strong>
+        <strong>♛ {clubName(MADRID_ID)}加入</strong>
       </div>}
       {pending && eventResult}
       {pending && (

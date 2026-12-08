@@ -1,11 +1,13 @@
+import { clubName, MADRID_ID } from './clubs.ts'
+import { HONOR_NAMES } from './competitions.ts'
 import { BALANCE as B } from './balance.ts'
 
 export const ACHIEVEMENTS = [
   { id: 'professional', name: '夢への第一歩', category: 'キャリア称号', condition: 'プロ契約を結ぶか、下部リーグで再出発する。' },
   { id: 'comeback', name: '遠回りのデビュー', category: 'キャリア称号', condition: '最初のプロ契約を逃し、下部リーグから再挑戦する。' },
-  { id: 'madrid', name: 'マドリードへの道', category: 'クラブ', condition: 'マドリード・コロナでシーズンを迎える。' },
+  { id: 'madrid', name: 'マドリードへの道', category: 'クラブ', condition: `${clubName(MADRID_ID)}でシーズンを迎える。` },
   { id: 'legend', name: 'コロナの伝説', category: 'クラブ', condition: `マドリードで5シーズン・150試合以上。欧州優勝2回か在籍中の世界最優秀選手賞に加え、クラブ評価${B.result.legendRating}以上。` },
-  { id: 'europe', name: '欧州の頂点', category: 'トロフィー・個人賞', condition: '欧州クラウンリーグで優勝する。' },
+  { id: 'europe', name: '欧州の頂点', category: 'トロフィー・個人賞', condition: `${HONOR_NAMES.europe}で優勝する。` },
   { id: 'world-player', name: '世界の頂点', category: 'トロフィー・個人賞', condition: '世界最優秀選手賞を受賞する。' },
   { id: 'international', name: '国を背負って', category: '国籍', condition: '代表に選出される。' },
   { id: 'goalkeeper', name: 'ゴールを守る者', category: 'ポジション', condition: 'ゴールキーパーとしてプロで通算100試合に出場する。' },

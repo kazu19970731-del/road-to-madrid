@@ -131,3 +131,6 @@
   .app[data-screen="career"] .header .brand { display: none; }
   .app[data-screen="career"] main { padding-block-start: .65rem; }
 }
+
+.spin-stat dt { line-height: 1.25; letter-spacing: 0; overflow-wrap: anywhere; }
+.spin-card .spin-card-label { overflow-wrap: anywhere; }

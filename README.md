@@ -77,3 +77,4 @@ Cloudflare Pages と GitHub を連携すると、作業ブランチへの変更�
 - [確定事項・暫定事項・未決定事項](docs/DECISIONS.md)
 
 - [シーズンSPIN仕様・変更前後の検証](docs/SEASON_SPIN.md)
+- [大会の整合性・STEP 3.3-Aの比較結果](docs/COMPETITION_INTEGRITY.md)

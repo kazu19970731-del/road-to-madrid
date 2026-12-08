@@ -1,4 +1,5 @@
 import { BALANCE as B } from '../data/balance.ts'
+import { seasonHonors } from './competitions.ts'
 import { MADRID_ID } from '../data/clubs.ts'
 import { EVENTS, type GameEvent } from '../data/events.ts'
 import type { Career, Season } from '../types/game.ts'
@@ -7,9 +8,10 @@ import { ability, clamp, roll, weighted, type Random } from './random.ts'
 import { modifierPoints } from './transfers.ts'
 
 export function canTrigger(event: GameEvent, career: Career, season: Season): boolean {
-  const inMadrid = career.clubId === MADRID_ID
+  const inMadrid = season.clubId === MADRID_ID
   if ((event.category === 'madrid' && !inMadrid) || (event.category === 'nonMadrid' && inMadrid)) return false
-  if (!event.repeatable && career.events.some(previous => previous.id === event.id)) return false
+  const previous = career.events.filter(row => row.id === event.id).at(-1)
+  if (previous && (!event.repeatable || season.age - previous.age <= (event.cooldownSeasons ?? 0))) return false
   const C = event.conditions
   const madridSeasons = career.seasons.filter(previous => previous.clubId === MADRID_ID).length
 
@@ -23,15 +25,14 @@ export function canTrigger(event: GameEvent, career: Career, season: Season): bo
     (C.minAppearances === undefined || season.appearances >= C.minAppearances) &&
     (C.minMadridSeasons === undefined || madridSeasons >= C.minMadridSeasons) &&
     (!C.injury || season.injury === C.injury) &&
-    (!C.honor || season.honors.includes(C.honor)) &&
+    (!C.honor || seasonHonors(season).includes(C.honor)) &&
     (!C.flag || career.flags.includes(C.flag)) &&
     (!C.absentFlag || !career.flags.includes(C.absentFlag)) &&
     (C.playedForMadrid === undefined || (madridSeasons > 0) === C.playedForMadrid)
 }
 
 export function applySeasonEvent(career: Career, season: Season, rng: Random, events = EVENTS): boolean {
-  if (career.events.some(event => event.age === season.age) ||
-      career.events.filter(event => event.stage === season.stage).length >= B.events.maxPerStage) return false
+  if (career.events.some(event => event.age === season.age)) return false
   const modifier = modifierPoints(career, 'event', season.age)
   const candidates = events.filter(event => canTrigger(event, career, season))
     .map(event => ({ event, chance: clamp(event.probability * B.events.seasonChanceScale + modifier, 0, 100) }))
@@ -59,9 +60,9 @@ export function applySeasonEvent(career: Career, season: Season, rng: Random, ev
   career.flags = [...new Set([...career.flags, ...(effects.flags ?? [])])]
   career.achievements = [...new Set([...career.achievements, ...(effects.achievements ?? [])])]
   career.events.push({
-    id: event.id, headline: event.headline, body: [event.body, outcome.text].filter(Boolean).join(' '),
+    id: event.id, headline: event.headline, body: [event.presentation?.detailBody ?? event.body, outcome.text].filter(Boolean).join(' '),
     format: event.format, rarity: event.rarity, stage: season.stage, age: season.age,
-    clubId: career.clubId, branch: event.outcomes.indexOf(outcome),
+    clubId: season.clubId, branch: event.outcomes.indexOf(outcome),
   })
   return effects.departure === true
 }

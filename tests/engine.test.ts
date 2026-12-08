@@ -103,7 +103,7 @@ test('controlled early retirement skips unfinished stages and shows a result', (
 })
 
 test('Madrid entry continues into the final stage and can produce a club legend', () => {
-  const { career, result } = simulateResult(4, 'balancedMadrid')
+  const { career, result } = simulateResult(4, 'random')
   const signed = career.decisions.find(decision => decision.choice.clubId === MADRID_ID)!
   assert.ok(signed)
   assert.equal(career.seasons.find(season => season.age === signed.age)?.clubId, MADRID_ID)
@@ -116,7 +116,7 @@ test('Madrid entry continues into the final stage and can produce a club legend'
 })
 
 test('a goalkeeper can win the world award without forward statistics', () => {
-  const { career, result } = simulateResult(295, 'balancedMadrid')
+  const { career, result } = simulateResult(36, 'prestige')
   assert.equal(career.player.position, 'GK')
   assert.ok(result.honors.worldPlayer > 0)
   assert.equal(result.stats.goals, 0)
@@ -143,8 +143,9 @@ test('event category distinguishes current and former membership, and checks fla
   const spectacle = EVENTS.find(row => row.id === 'DEV-M02')!
   const comeback = EVENTS.find(row => row.id === 'DEV-M03')!
   const former = EVENTS.find(row => row.id === 'DEV-013')!
-  assert.equal(canTrigger(spectacle, career, season), false)
-  assert.equal(canTrigger(former, career, season), true)
+  const afterTransfer = { ...season, clubId: LOWER_LEAGUE_ID }
+  assert.equal(canTrigger(spectacle, career, afterTransfer), false)
+  assert.equal(canTrigger(former, career, afterTransfer), true)
   career.clubId = MADRID_ID
   assert.equal(canTrigger(former, career, season), false)
   assert.equal(canTrigger(spectacle, career, season), true)
@@ -171,7 +172,7 @@ test('event probability, outcome weights and future modifiers are separate', () 
   assert.equal(roll(fixed(.999), 120), true)
   applySeasonEvent(career, season, fixed(.35), [variant])
   assert.equal(career.events.length, 0)
-  applySeasonEvent(career, season, fixed(.25), [variant])
+  applySeasonEvent(career, season, fixed(.20), [variant])
   assert.equal(career.events[0].branch, 1)
   assert.ok(career.flags.includes('second'))
   assert.ok(!career.flags.includes('first'))
@@ -184,10 +185,16 @@ test('event probability, outcome weights and future modifiers are separate', () 
 
   applySeasonEvent(career, season, fixed(0), [{ ...variant, repeatable: true }])
   assert.equal(career.events.length, 1)
-  for (let age = 30; age < 34; age++) {
-    applySeasonEvent(career, { ...season, age }, fixed(0), [{ ...variant, repeatable: true }])
+  const recurring = { ...variant, repeatable: true, cooldownSeasons: 1 }
+  applySeasonEvent(career, { ...season, age: 30 }, fixed(0), [recurring])
+  assert.equal(career.events.length, 1)
+  applySeasonEvent(career, { ...season, age: 31 }, fixed(0), [recurring])
+  assert.equal(career.events.length, 2)
+  for (let age = 28; age <= 32; age++) {
+    const event = { ...variant, id: `DEV-TEST-${age}` }
+    applySeasonEvent(career, { ...season, age }, fixed(0), [event])
   }
-  assert.equal(career.events.length, 3)
+  assert.equal(career.events.length, 5)
   assert.equal(new Set(CLUBS.map(club => club.id)).size, 12)
   assert.equal(EVENTS.length, 20)
   assert.equal(EVENTS.filter(row => row.category === 'madrid').length, 6)

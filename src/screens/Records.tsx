@@ -1,5 +1,8 @@
+import { displaySavedText, RATING_LABELS } from '../data/labels.ts'
+import { seasonHonors } from '../engine/competitions.ts'
+import { HONOR_NAMES, honorName } from '../data/competitions.ts'
 import { ACHIEVEMENTS } from '../data/achievements.ts'
-import { clubName, HONOR_NAMES } from '../data/clubs.ts'
+import { clubName } from '../data/clubs.ts'
 import { SpinCard } from '../components/SpinCard.tsx'
 import { EuroAmount } from '../components/Layout.tsx'
 import type { SaveData } from '../storage/save.ts'
@@ -14,7 +17,20 @@ export function CareerResultScreen({ result, unlocked, replay, openCollection, o
 }) {
   const { profile, stats, newAchievements } = result
   const newBadges = ACHIEVEMENTS.filter(row => newAchievements.includes(row.id))
-  const honors = Object.entries(result.honors).filter(([, count]) => count > 0)
+  const titles = new Map<string, number>()
+  if (result.history) {
+    for (const season of result.history.seasons) {
+      for (const honor of seasonHonors(season)) {
+        const label = honorName(honor, season.clubId)
+        titles.set(label, (titles.get(label) ?? 0) + 1)
+      }
+    }
+  } else {
+    for (const honor of Object.keys(HONOR_NAMES) as (keyof typeof HONOR_NAMES)[]) {
+      if (result.honors[honor]) titles.set(honorName(honor), result.honors[honor])
+    }
+  }
+  const honors = [...titles]
   const reached = visibleAchievements.filter(row => unlocked.includes(row.id)).length
   const suggestedIds = result.madrid ? ['legend', 'world-player', 'europe'] : ['madrid', 'europe', 'international']
   const suggested = [...suggestedIds.flatMap(id => visibleAchievements.filter(row => row.id === id)),
@@ -27,7 +43,7 @@ export function CareerResultScreen({ result, unlocked, replay, openCollection, o
         <p className="eyebrow">現役引退 <span aria-hidden="true">·</span> {result.age}歳</p>
         <h1 tabIndex={-1}>キャリア結果</h1>
         <div className="result-rank" aria-label={`ランク ${result.rank}`}>{result.rank}</div>
-        <h2 className="result-headline">{result.story?.headline ?? result.title}</h2>
+        <h2 className="result-headline">{displaySavedText(result.story?.headline ?? result.title)}</h2>
         {result.story && <p className="career-title">{result.title}</p>}
         <p>{profile.name} · {profile.nationality} · {profile.position}</p>
         <p className="eyebrow">マドリード加入 {result.madrid ? 'あり' : 'なし'}</p>
@@ -38,17 +54,17 @@ export function CareerResultScreen({ result, unlocked, replay, openCollection, o
         animate={lastSeason.spin.card.kind === 'worldPlayer'} />}
       {result.story && <details className="panel season-details retirement-feature">
         <summary><strong>引退特集を読む</strong></summary>
-        <p>{result.story.feature}</p>
+        <p>{displaySavedText(result.story.feature)}</p>
         <ol className="turning-points" aria-label="キャリアの転機">
-          {result.story.turningPoints.map(point => <li key={`${point.age}-${point.headline}`}>
-            <span className="eyebrow">{point.age}歳</span><strong>{point.headline}</strong><p className="muted">{point.detail}</p>
+          {result.story.turningPoints.map(point => <li key={`${point.age}-${displaySavedText(point.headline)}`}>
+            <span className="eyebrow">{point.age}歳</span><strong>{displaySavedText(point.headline)}</strong><p className="muted">{displaySavedText(point.detail)}</p>
           </li>)}
         </ol>
       </details>}
       <div className="panel">
         <h2>通算成績</h2>
         <dl className="summary-stats">
-          <div><dt>最高OVR</dt><dd>{result.bestOvr}</dd></div>
+          <div><dt>最高{RATING_LABELS.OVR}</dt><dd>{result.bestOvr}</dd></div>
           <div><dt>プロ在籍年数</dt><dd>{stats.seasons}</dd></div>
           <div><dt>出場</dt><dd>{stats.appearances}</dd></div>
           {!goalkeeper && <div><dt>得点</dt><dd>{stats.goals}</dd></div>}
@@ -70,12 +86,12 @@ export function CareerResultScreen({ result, unlocked, replay, openCollection, o
         <h2>マドリードでの評価</h2>
         <p className="positive">{result.madrid.role}</p>
         <p>{result.madrid.seasons}シーズン · {result.madrid.appearances}試合 · クラブ内評価 {result.madrid.rating}</p>
-        <p>欧州優勝 {result.madrid.europe}回 · 世界最優秀選手賞 {result.madrid.awards}回</p>
+        <p>{honorName('europe')}優勝 {result.madrid.europe}回 · 世界最優秀選手賞 {result.madrid.awards}回</p>
       </div>}
       <div className="panel">
-        <h2>獲得タイトル・個人賞</h2>
+        <h2>通算タイトル・個人賞</h2>
         {honors.length > 0 ? <ul className="entry-list">{honors.map(([name, count]) =>
-          <li key={name}>{HONOR_NAMES[name as keyof typeof HONOR_NAMES]} · {count}回</li>)}</ul>
+          <li key={name}>{name} · {count}回</li>)}</ul>
           : <p className="muted">獲得なし</p>}
       </div>
       <section className="panel replay-panel" aria-labelledby="next-career">
@@ -130,7 +146,7 @@ export function Records({ data, openHistory }: { data: SaveData; openHistory: (i
         <>
           <dl className="summary-stats">
             <div><dt>完走</dt><dd>{data.completed.length}</dd></div>
-            <div><dt>最高OVR</dt><dd>{data.best.ovr}</dd></div>
+            <div><dt>最高{RATING_LABELS.OVR}</dt><dd>{data.best.ovr}</dd></div>
             <div><dt>最多出場</dt><dd>{data.best.appearances}</dd></div>
             <div><dt>最高評価点</dt><dd>{data.best.score}</dd></div>
           </dl>
@@ -139,7 +155,7 @@ export function Records({ data, openHistory }: { data: SaveData; openHistory: (i
               <details className="record">
                 <summary><strong>{result.profile.name}</strong> · {result.rank}ランク</summary>
                 <p>{result.title} · {result.age}歳で引退 · {result.profile.position}</p>
-                <p>{result.stats.appearances}試合 · 最高OVR {result.bestOvr} · 評価点 {result.score}</p>
+                <p>{result.stats.appearances}試合 · 最高{RATING_LABELS.OVR} {result.bestOvr} · 評価点 {result.score}</p>
                 {result.clubs.length > 0 && <p>{result.clubs.map(club => clubName(club.clubId)).join(' → ')}</p>}
                 {result.history && <button type="button" className="secondary" onClick={() => openHistory(result.id)}>シーズン履歴</button>}
               </details>

@@ -9,7 +9,8 @@ export type Stage = 1 | 2 | 3 | 4 | 5 | 6 | 7
 export type Rarity = 'N' | 'R' | 'SR' | 'SSR' | 'UR'
 export type GrowthType = 'early' | 'standard' | 'late' | 'veryLate'
 export type Tier = 1 | 2 | 3 | 4 | 5 | 6
-export type Competition = 'league' | 'cup' | 'europe'
+export const COMPETITIONS = ['league', 'cup', 'europe'] as const
+export type Competition = typeof COMPETITIONS[number]
 export type Honor = Competition | 'worldPlayer'
 export type ModifierTarget = 'event' | 'transfer' | 'injury'
 
@@ -38,6 +39,7 @@ export interface Club {
   id: string
   name: string
   region: string
+  continent: 'europe' | 'other'
   tier: Tier
   development: number
   competition: number
@@ -86,9 +88,16 @@ export interface Season {
   international: boolean
   eligible: Competition[]
   honors: Honor[]
+  competitions?: Partial<Record<Competition, CompetitionSeason>>
   clubRating: number
   salary: number
   spin?: SpinResult
+}
+export interface CompetitionSeason {
+  entered: boolean
+  won: boolean
+  appearances: number
+  contributed: boolean
 }
 export const RATING_KEYS = ['OVR', 'POT', 'REP', 'CON', ...SKILLS] as const
 export type RatingKey = typeof RATING_KEYS[number]
@@ -99,6 +108,7 @@ export interface SpinCard {
   headline: string
   body: string
   rarity: Rarity
+  honor?: Honor
 }
 export interface SpinResult {
   card: SpinCard

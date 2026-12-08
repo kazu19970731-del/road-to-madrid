@@ -1,9 +1,11 @@
+import { competitionMetrics } from './competition-metrics.ts'
 import { POLICIES, careerIssues, simulateResult } from './model.ts'
 
 const count = Number(process.argv[2] ?? 10000)
 if (!Number.isSafeInteger(count) || count < 1) throw new Error('Enter an integer trial count per policy.')
 
 for (const policy of POLICIES) {
+  const competitions = competitionMetrics()
   let direct = 0
   let comeback = 0
   let noContract = 0
@@ -27,6 +29,7 @@ for (const policy of POLICIES) {
   for (let seed = 1; seed <= count; seed++) {
     try {
       const { career, result, madridOffer, madridAccepted } = simulateResult(seed, policy)
+      competitions.collect(career)
       const issues = careerIssues(career, result)
       if (issues.length > 0) {
         invalid++
@@ -68,7 +71,7 @@ for (const policy of POLICIES) {
     meanSpecialEvents: Number((specialEvents / (count - invalid - aborted)).toFixed(2)),
     meanSpins: Number((spins / (count - invalid - aborted)).toFixed(2)),
     meanAge27Ovr: primeSamples ? Number((primeTotal / primeSamples).toFixed(2)) : null,
-    ranks, endings, madridRoles, invalid, aborted, examples,
+    competitions: competitions.report(), ranks, endings, madridRoles, invalid, aborted, examples,
   }))
   if (invalid + aborted > 0) process.exitCode = 1
 }

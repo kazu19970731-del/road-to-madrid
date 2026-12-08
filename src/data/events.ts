@@ -1,3 +1,5 @@
+import { HONOR_NAMES } from './competitions.ts'
+import { DEV_CARDS } from './spinCopy.ts'
 import type { Honor, ModifierTarget, Position, Rarity, Stage } from '../types/game.ts'
 
 export interface EventConditions {
@@ -26,6 +28,15 @@ export interface EventEffects {
   achievements?: readonly string[]
   departure?: boolean
 }
+export interface EventPresentation {
+  shortTitle?: string
+  shortBody?: string
+  detailBody?: string
+  visualId?: string
+  animationId?: string
+  inspiration?: string
+}
+
 export interface GameEvent {
   id: string
   category: 'common' | 'nonMadrid' | 'madrid'
@@ -37,10 +48,12 @@ export interface GameEvent {
   conditions: EventConditions
   probability: number
   repeatable: boolean
+  cooldownSeasons?: number
+  presentation?: EventPresentation
   outcomes: readonly { chance: number; text?: string; effects: EventEffects }[]
 }
 
-export const EVENTS: readonly GameEvent[] = [
+const prototypes: readonly GameEvent[] = [
   {
     id: 'DEV-001', category: 'common', classification: '育成', rarity: 'R', format: 'article',
     headline: '個人指導で身につけた新しい武器', body: '育成コーチとの居残り練習が実り、苦手だったプレーに手応えをつかんだ。',
@@ -53,7 +66,7 @@ export const EVENTS: readonly GameEvent[] = [
   {
     id: 'DEV-002', category: 'common', classification: '回復', rarity: 'R', format: 'article',
     headline: '復帰を支えたリハビリの日々', body: '力を取り戻すため、トレーナーとリハビリを続けた。',
-    conditions: { minAge: 18, injury: 'major' }, probability: 37, repeatable: true,
+    conditions: { minAge: 18, injury: 'major' }, probability: 37, repeatable: true, cooldownSeasons: 1,
     outcomes: [
       { chance: 65, effects: { con: 12, modifiers: [{ target: 'injury', points: -8, seasons: 2 }] } },
       { chance: 35, text: '復帰は遅れたが、焦らず次のシーズンに備える。', effects: { con: 5, ovr: -1 } },
@@ -92,7 +105,7 @@ export const EVENTS: readonly GameEvent[] = [
   {
     id: 'DEV-008', category: 'common', classification: '不調', rarity: 'N', format: 'article',
     headline: '遠征続きでコンディション低下', body: '移動が続き、練習と休養のバランスが崩れた。',
-    conditions: { minAge: 19, minAppearances: 25, maxCondition: 94 }, probability: 11, repeatable: true,
+    conditions: { minAge: 19, minAppearances: 25, maxCondition: 94 }, probability: 11, repeatable: true, cooldownSeasons: 2,
     outcomes: [{ chance: 100, effects: { con: -12, modifiers: [{ target: 'injury', points: 6, seasons: 1 }] } }],
   },
   {
@@ -142,7 +155,7 @@ export const EVENTS: readonly GameEvent[] = [
   },
   {
     id: 'DEV-M02', category: 'madrid', classification: '大会', rarity: 'SR', format: 'flash',
-    headline: '90分＋3分の奇跡', body: '欧州クラウンリーグの優勝を決めた夜。最後まで諦めなかったチームが歓声に包まれた。',
+    headline: '90分＋3分の奇跡', body: `${HONOR_NAMES.europe}の優勝を決めた夜。最後まで諦めなかったチームが歓声に包まれた。`,
     conditions: { honor: 'europe', minAppearances: 16 }, probability: 45, repeatable: false,
     outcomes: [{ chance: 100, effects: { rep: 5 } }],
   },
@@ -171,3 +184,11 @@ export const EVENTS: readonly GameEvent[] = [
     outcomes: [{ chance: 100, effects: { rep: 4, departure: true, flags: ['madrid-farewell'] } }],
   },
 ]
+
+export const EVENTS: readonly GameEvent[] = prototypes.map(event => {
+  const copy = DEV_CARDS[event.id]
+  return copy ? { ...event, presentation: { shortTitle: copy[0], shortBody: copy[1] } } : event
+})
+
+const eventsById = new Map(EVENTS.map(event => [event.id, event]))
+export const getEvent = (id: string) => eventsById.get(id)

@@ -1,5 +1,6 @@
+import { honorName } from '../data/competitions.ts'
 import { BALANCE as B } from '../data/balance.ts'
-import { clubName, getClub, HONOR_NAMES, MADRID_ID } from '../data/clubs.ts'
+import { choiceName, clubName, getClub, MADRID_ID } from '../data/clubs.ts'
 import { CHOICE_COPY } from '../data/editorial.ts'
 import type { Career, CareerStory, Choice, Decision, Honor, Rarity, Season, Stage } from '../types/game.ts'
 import { growthOutlook, overall } from './player.ts'
@@ -56,9 +57,10 @@ export function decisionBrief(career: Career): string {
     return `${player.nationality}の${player.position}、${player.name}は15歳。総合能力${ovr}、潜在能力${player.pot}。18歳でプロ契約をつかむため、何を優先するか。`
   }
   const last = career.seasons.at(-1)
-  const previous = career.decisions.at(-1)?.choice.name
+  const decision = career.decisions.at(-1)
+  const previous = decision ? choiceName(decision.choice, career.seasons.find(row => row.age === decision.age - 1)?.clubId ?? null) : undefined
   const profile = `${clubName(career.clubId)}の${player.name}（${player.position}）。総合能力${ovr}、知名度${player.rep}、直近の活躍${Math.round(recentForm(career))}。`
-  const track = last?.clubId ? `直近は${last.appearances}試合${last.honors.length ? `、${last.honors.map(honor => HONOR_NAMES[honor]).join('・')}を獲得` : ''}。` : ''
+  const track = last?.clubId ? `直近は${last.appearances}試合${last.honors.length ? `、${last.honors.map(honor => honorName(honor, last.clubId)).join('・')}を獲得` : ''}。` : ''
   return `${profile}${track}${previous ? `前の決断は「${previous}」。` : ''}`
 }
 
@@ -106,7 +108,7 @@ export function careerNews(career: Career, stage: Stage = career.stage): StoryAr
   if (madrid?.stage === stage) {
     const before = career.seasons.find(season => season.age === madrid.age - 1)
     const accepted = career.decisions.some(decision => decision.age === madrid.age && decision.choice.clubId === MADRID_ID)
-    add({ id: 'madrid', age: madrid.age, headline: 'マドリード・コロナ加入が決定',
+    add({ id: 'madrid', age: madrid.age, headline: `${clubName(MADRID_ID)}加入が決定`,
       body: `${player.name}（${player.position}）は${madrid.age}歳で${accepted ? '正式オファーを受諾。' : 'マドリードへ加入。'}${clubName(before?.clubId ?? null)}からマドリードへ渡り、初年度は${madrid.appearances}試合に出場した。`,
       format: 'flash', rarity: 'UR', priority: 120 })
   }
@@ -117,13 +119,13 @@ export function careerNews(career: Career, stage: Stage = career.stage): StoryAr
 
   const continental = firstHonor(career, 'europe')
   if (continental?.stage === stage) add({ id: 'europe', age: continental.age, headline: '初めて掲げた欧州のトロフィー',
-    body: `${playerLine(career, continental)} この年、欧州クラウンリーグを制した。`, format: 'article', rarity: 'SSR', priority: 89 })
+    body: `${playerLine(career, continental)} この年、${honorName('europe')}を制した。`, format: 'article', rarity: 'SSR', priority: 89 })
 
   const domestic = career.seasons.find(season => season.honors.includes('league') || season.honors.includes('cup'))
   if (domestic?.stage === stage && domestic.age !== continental?.age) {
     const cups = domestic.honors.filter(honor => honor === 'league' || honor === 'cup')
     add({ id: 'domestic', age: domestic.age, headline: 'クラブで手にした、初めての国内タイトル',
-      body: `${playerLine(career, domestic)} ${cups.map(honor => HONOR_NAMES[honor]).join('と')}で優勝した。`,
+      body: `${playerLine(career, domestic)} ${cups.map(honor => honorName(honor, domestic.clubId)).join('と')}で優勝した。`,
       format: 'article', rarity: 'SR', priority: 66 })
   }
 
@@ -190,7 +192,7 @@ export function careerNews(career: Career, stage: Stage = career.stage): StoryAr
 
   const sorted = articles.sort((left, right) => right.priority - left.priority)
   return sorted.filter((article, index) => sorted.findIndex(row => row.id === article.id) === index)
-    .slice(0, B.events.maxPerStage)
+    .slice(0, B.events.editorialLimit)
 }
 
 export function careerTurn(career: Career): CareerStory['turningPoints'] {

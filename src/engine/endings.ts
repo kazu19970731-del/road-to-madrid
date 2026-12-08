@@ -1,5 +1,5 @@
 import { BALANCE as B } from '../data/balance.ts'
-import { clubName, getClub } from '../data/clubs.ts'
+import { choiceName, clubName, getClub, MADRID_ID } from '../data/clubs.ts'
 import type { Career, CareerResult, CareerStory } from '../types/game.ts'
 import { careerTurn, comebackSeasons } from './editorial.ts'
 
@@ -23,7 +23,7 @@ function chooseEnding(career: Career, result: Outcome): Ending {
   })
   if (madrid?.legend) return {
     id: 'madrid-legend', title: 'コロナの伝説', headline: 'マドリードで、名前が歴史になる',
-    highlight: `コロナで${madrid.seasons}季、${madrid.appearances}試合。欧州優勝${madrid.europe}回、在籍中の世界最優秀選手賞${madrid.awards}回を記録した。`,
+    highlight: `${clubName(MADRID_ID)}で${madrid.seasons}季、${madrid.appearances}試合。欧州優勝${madrid.europe}回、在籍中の世界最優秀選手賞${madrid.awards}回を記録した。`,
   }
   if (honors.worldPlayer) return {
     id: 'world', title: '世界最高の選手', headline: 'あの日の才能を、世界が知った',
@@ -31,7 +31,7 @@ function chooseEnding(career: Career, result: Outcome): Ending {
   }
   if (madrid) return {
     id: `madrid-${madrid.role}`, title: madrid.role, headline: 'マドリードにたどり着いた、その先',
-    highlight: `コロナでは${madrid.seasons}季、${madrid.appearances}試合。クラブでの最終評価は「${madrid.role}」となった。`,
+    highlight: `${clubName(MADRID_ID)}では${madrid.seasons}季、${madrid.appearances}試合。クラブでの最終評価は「${madrid.role}」となった。`,
   }
   if ((stats.seasons === 0 || age < B.result.earlyPromiseAge) && career.player.pot >= S.lostTalentPotential) return {
     id: 'lost-talent', title: '消えた神童', headline: '大きな可能性を残したまま',
@@ -48,7 +48,7 @@ function chooseEnding(career: Career, result: Outcome): Ending {
   }
   if (earnings >= S.wealthyEarnings && clubs.some(spell => spell.clubId === 'dune-royals')) return {
     id: 'wealth', title: '経済的に成功した大富豪', headline: '最後に選んだのは、自分の将来',
-    highlight: `デューン・ロイヤルズの高額契約を選んだキャリア。全所属を合わせた年俸は${Math.round(earnings * 100).toLocaleString('ja-JP')}万ユーロに達した。`,
+    highlight: `${clubName('dune-royals')}の高額契約を選んだキャリア。全所属を合わせた年俸は${Math.round(earnings * 100).toLocaleString('ja-JP')}万ユーロに達した。`,
   }
   if (latePeak && beforeLate && latePeak.age >= S.lateAge && bestOvr - beforeLate.ovr >= S.lateGain &&
       career.player.pot >= S.latePotential) return {
@@ -85,8 +85,8 @@ export function finishStory(career: Career, result: Outcome): { title: string; s
   const ending = chooseEnding(career, result)
   const first = career.decisions[0]
   const last = career.decisions.length > 1 ? career.decisions.at(-1) : undefined
-  const origin = first ? `15歳の${career.player.name}が選んだのは「${first.choice.name}」。` : ''
-  const decision = last ? `${last.age}歳では「${last.choice.name}」を選んだ。` : ''
+  const origin = first ? `15歳の${career.player.name}が選んだのは「${choiceName(first.choice, null)}」。` : ''
+  const decision = last ? `${last.age}歳では「${choiceName(last.choice, career.seasons.find(row => row.age === last.age - 1)?.clubId ?? null)}」を選んだ。` : ''
   return {
     title: ending.title,
     story: {

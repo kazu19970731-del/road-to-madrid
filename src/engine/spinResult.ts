@@ -1,6 +1,8 @@
 import { BALANCE as B } from '../data/balance.ts'
-import { HONOR_NAMES, MADRID_ID } from '../data/clubs.ts'
-import { DEV_CARDS } from '../data/spinCopy.ts'
+import { clubName, MADRID_ID } from '../data/clubs.ts'
+import { honorName } from '../data/competitions.ts'
+import { getEvent } from '../data/events.ts'
+import { seasonHonors } from './competitions.ts'
 import { RATING_KEYS, type Career, type Player, type RatingSnapshot, type Season, type SpinCard } from '../types/game.ts'
 import { overall } from './player.ts'
 import { marketScore } from './transfers.ts'
@@ -14,30 +16,37 @@ export function ratingChanges(before: RatingSnapshot, after: RatingSnapshot): Pa
 }
 
 export function seasonCard(career: Career, season: Season): SpinCard {
-  if (season.honors.includes('worldPlayer')) return {
-    kind: 'worldPlayer', rarity: 'UR', headline: '世界最優秀選手賞', body: '世界最高の選手に選出された。',
+  const honors = seasonHonors(season)
+  if (honors.includes('worldPlayer')) return {
+    kind: 'worldPlayer', rarity: 'UR', headline: honorName('worldPlayer'), honor: 'worldPlayer', body: '世界最高の選手に選出された。',
   }
   if (season.clubId === MADRID_ID && !career.seasons.some(row => row.age < season.age && row.clubId === MADRID_ID)) {
-    return { kind: 'madrid', rarity: 'UR', headline: 'マドリード初陣', body: `コロナで最初のシーズン。今季${season.appearances}試合。` }
+    return { kind: 'madrid', rarity: 'UR', headline: 'マドリード初陣', body: `${clubName(MADRID_ID)}で初年度、${season.appearances}試合に出場。` }
   }
   if (season.age === 17 && career.firstContract !== 'pending') {
     if (career.firstContract === 'none') return { kind: 'contract', rarity: 'R', headline: '契約に届かず', body: 'トライアウトを経て、競技生活に区切りをつけた。' }
     if (career.firstContract === 'comeback') return { kind: 'contract', rarity: 'SR', headline: '下部リーグへ', body: 'トライアウトを突破。下部リーグで再出発。' }
     return { kind: 'contract', rarity: 'SR', headline: 'プロ契約を獲得', body: '育成年代を終え、プロとしての道が開けた。' }
   }
-  if (season.honors.includes('europe')) {
-    return { kind: 'trophy', rarity: 'SSR', headline: '欧州クラウンリーグ制覇', body: '欧州の頂点に立った。' }
-  }
-  const trophy = season.honors.find(honor => honor === 'league' || honor === 'cup')
+  const trophy = honors.includes('europe') ? 'europe' : honors.find(honor => honor === 'league' || honor === 'cup')
   const event = career.events.find(row => row.age === season.age && row.clubId === season.clubId)
-  if (event && (!(trophy || season.injury === 'major') || ['SR', 'SSR', 'UR'].includes(event.rarity))) {
-    const copy = DEV_CARDS[event.id]
-    return { kind: 'event', rarity: event.rarity, headline: copy?.[0] ?? 'シーズンの転機', body: copy?.[1] ?? '出来事の詳細を履歴に記録した。' }
+  const definition = event && getEvent(event.id)
+  const eventTitle = definition?.conditions.honor
+  if (event && (!eventTitle || honors.includes(eventTitle)) &&
+      (event.rarity !== 'N' || (!trophy && season.injury !== 'major'))) {
+    const copy = definition?.presentation
+    return { kind: 'event', rarity: event.rarity, headline: copy?.shortTitle ?? 'シーズンの転機',
+      body: copy?.shortBody ?? '出来事の詳細を履歴に記録した。' }
   }
+  if (trophy) return { kind: 'trophy', rarity: trophy === 'europe' ? 'SSR' : 'SR', honor: trophy,
+    headline: `${honorName(trophy, season.clubId)}優勝`, body: 'クラブでタイトルを獲得した。' }
   if (season.injury === 'major') return { kind: 'injury', rarity: 'SR', headline: '長期離脱', body: '負傷で出場機会が減った。' }
-  if (trophy) return { kind: 'trophy', rarity: 'SR', headline: `${HONOR_NAMES[trophy]}優勝`, body: 'クラブでタイトルを獲得した。' }
   if (season.injury === 'minor') return { kind: 'injury', rarity: 'R', headline: '負傷で一歩後退', body: 'コンディションと出場機会に影響した。' }
 
+  return ordinaryCard(season)
+}
+
+export function ordinaryCard(season: Season): SpinCard {
   const delta = season.ovr - season.ovrStart
   return delta > 0 ? { kind: 'normal', rarity: 'N', headline: '順調な成長', body: '練習と実戦を重ねて、力を伸ばした。' }
     : delta < 0 ? { kind: 'normal', rarity: 'N', headline: '能力が下降', body: '総合能力が前のシーズンを下回った。' }

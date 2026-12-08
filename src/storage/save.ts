@@ -1,13 +1,16 @@
+import { canEnter, HONOR_NAMES } from '../data/competitions.ts'
 import { ACHIEVEMENTS } from '../data/achievements.ts'
 import { BALANCE as B, STAGES } from '../data/balance.ts'
-import { ACADEMIES, getClub, HONOR_NAMES, NATIONALITIES } from '../data/clubs.ts'
-import { EVENTS } from '../data/events.ts'
+import { ACADEMIES, getClub, MADRID_ID, NATIONALITIES } from '../data/clubs.ts'
+import { EVENTS, getEvent } from '../data/events.ts'
 import { DECISION_AGES, resumeLegacy, stageAtAge } from '../engine/career.ts'
+import { seasonHonors } from '../engine/competitions.ts'
+import { ordinaryCard } from '../engine/spinResult.ts'
 import { careerNews } from '../engine/editorial.ts'
 import { earnedMilestones } from '../engine/milestones.ts'
 import { overall } from '../engine/player.ts'
 import { makeResult } from '../engine/result.ts'
-import { CAREER_RANKS, POSITIONS, RATING_KEYS, SKILLS, SPIN_KINDS, type Career, type CareerHistory, type CareerResult, type CareerStory, type Choice, type SpinResult, type Stage } from '../types/game.ts'
+import { CAREER_RANKS, COMPETITIONS, POSITIONS, RATING_KEYS, SKILLS, SPIN_KINDS, type Career, type CareerHistory, type CareerResult, type CareerStory, type Choice, type Season, type SpinResult, type Stage } from '../types/game.ts'
 
 export const SAVE_KEY = 'road-to-madrid.save'
 const VERSION = 2
@@ -70,7 +73,7 @@ function strings(value: unknown): value is string[] {
 
 function validSpin(value: unknown): value is SpinResult {
   return object(value) && object(value.card) && oneOf(SPIN_KINDS, value.card.kind) &&
-    text(value.card.headline) && text(value.card.body) && B.rarities.some(row => row.id === (value.card as Record<string, unknown>).rarity) &&
+    text(value.card.headline) && text(value.card.body) && (value.card.honor === undefined || knownHonor(value.card.honor)) && B.rarities.some(row => row.id === (value.card as Record<string, unknown>).rarity) &&
     numericKeys(value.before, RATING_KEYS, 1, 99) && numericKeys(value.after, RATING_KEYS, 1, 99) &&
     object(value.eventChanges) && Object.entries(value.eventChanges).every(([key, delta]) =>
       oneOf(RATING_KEYS, key) && whole(delta, -98, 98)) && strings(value.milestones)
@@ -92,7 +95,13 @@ function validSeason(value: unknown, index: number): boolean {
     numericKeys(value, ['appearances', 'goals', 'assists', 'cleanSheets', 'saves', 'clubRating'], 0, 999) &&
     Array.isArray(value.eligible) && value.eligible.every(knownHonor) &&
     Array.isArray(value.honors) && value.honors.every(knownHonor) &&
-    typeof value.international === 'boolean' && oneOf(['none', 'minor', 'major'], value.injury)
+    typeof value.international === 'boolean' && oneOf(['none', 'minor', 'major'], value.injury) &&
+    (value.competitions === undefined || (object(value.competitions) &&
+      Object.entries(value.competitions).every(([key, row]) =>
+        oneOf(COMPETITIONS, key) && object(row) && typeof row.entered === 'boolean' &&
+        typeof row.won === 'boolean' && typeof row.contributed === 'boolean' &&
+        whole(row.appearances, 0, Number(value.appearances)) &&
+        (row.entered || (!row.won && !row.contributed && row.appearances === 0)))))
 }
 function activeCareer(value: unknown, legacy: boolean): value is Career | LegacyCareer {
   if (!object(value) || !text(value.id) || !age(value.age) || !whole(value.stage, 1, 7) ||
@@ -171,6 +180,65 @@ export function archiveHistory(career: Career): CareerHistory {
     .map(({ age, headline, body }) => ({ age, headline, body })).sort((a, b) => b.age - a.age) }
 }
 
+function repairSeason(season: Season): boolean {
+  const club = getClub(season.clubId)
+  const eligible = [...new Set(season.eligible)].filter(id => club && canEnter(club, id))
+  const honors = seasonHonors(season)
+  let repaired = honors.length !== season.honors.length || eligible.length !== season.eligible.length
+  season.honors = honors
+  season.eligible = eligible
+  if (season.competitions) {
+    for (const id of COMPETITIONS) {
+      if (season.competitions[id] && !eligible.includes(id)) {
+        delete season.competitions[id]
+        repaired = true
+      }
+    }
+  }
+  if (season.spin) {
+    const { card } = season.spin
+    const mentionsEurope = /欧州(?:クラウンリーグ|チャンピオン杯)|90分＋3分の奇跡/.test(card.headline + card.body)
+    if ((card.honor && !honors.includes(card.honor)) || (mentionsEurope && !honors.includes('europe')) ||
+        (card.kind === 'trophy' && !honors.some(id => id !== 'worldPlayer'))) {
+      season.spin.card = ordinaryCard(season)
+      season.spin.eventChanges = {}
+      season.spin.milestones = season.spin.milestones.filter(id => id !== 'europe')
+      repaired = true
+    }
+  }
+  return repaired
+}
+
+function repairArchive(record: CareerResult): boolean {
+  if (!record.history) return false
+  const invalidEurope = new Set(record.history.seasons.filter(season =>
+    season.honors.includes('europe') && !seasonHonors(season).includes('europe')).map(season => season.age))
+  const repairs = record.history.seasons.map(repairSeason)
+  if (!repairs.some(Boolean)) return false
+  record.history.news = record.history.news.filter(article => !invalidEurope.has(article.age) ||
+    !/欧州|90分＋3分の奇跡/.test(article.headline + article.body))
+  for (const id of [...COMPETITIONS, 'worldPlayer'] as const) {
+    record.honors[id] = record.history.seasons.filter(season => season.honors.includes(id)).length
+  }
+  if (record.madrid) {
+    const seasons = record.history.seasons.filter(season => season.clubId === MADRID_ID)
+    record.madrid.europe = seasons.filter(season => season.honors.includes('europe')).length
+  }
+  return true
+}
+
+function repairActive(career: Career): boolean {
+  const repairs = career.seasons.map(repairSeason)
+  const events = career.events.filter(event => {
+    const season = career.seasons.find(row => row.age === event.age && row.clubId === event.clubId)
+    const honor = getEvent(event.id)?.conditions.honor
+    return season && (!honor || season.honors.includes(honor))
+  })
+  const repaired = repairs.some(Boolean) || events.length !== career.events.length
+  career.events = events
+  return repaired
+}
+
 function bestWith(best: SaveData['best'], result: CareerResult): SaveData['best'] {
   return { ovr: Math.max(best.ovr, result.bestOvr), appearances: Math.max(best.appearances, result.stats.appearances),
     score: Math.max(best.score, result.score) }
@@ -208,13 +276,14 @@ export function loadSave(raw: string | null): { data: SaveData; recovered: boole
       if (record.history !== undefined && !validHistory(record.history)) {
         delete record.history
         recoveredStory = true
-      }
+      } else if (repairArchive(record)) recoveredStory = true
     }
     const completed = [...new Map(records.map(record => [record.id, record])).values()]
     const legacy = value.version === 1
     const knownVersion = legacy || value.version === VERSION
     const savedActive = knownVersion && activeCareer(value.active, legacy) ? value.active : null
     const active = savedActive ? legacy ? resumeLegacy(savedActive as LegacyCareer) : savedActive as Career : null
+    const repairedActive = active ? repairActive(active) : false
     const unlocked = [...new Set([
       ...(Array.isArray(value.unlocked) ? value.unlocked.filter(text) : []),
       ...completed.flatMap(record => record.newAchievements),
@@ -226,7 +295,7 @@ export function loadSave(raw: string | null): { data: SaveData; recovered: boole
       const previous = completed.find(record => record.id === active.id)
       if (previous && !previous.history) previous.history = archiveHistory(active)
     }
-    const recovered = !knownVersion || recoveredStory || (value.active !== null && active === null) ||
+    const recovered = !knownVersion || recoveredStory || repairedActive || (value.active !== null && active === null) ||
       !Array.isArray(value.completed) || completed.length !== value.completed.length || !strings(value.unlocked)
     return { data: active && (legacy || active.phase === 'finished') ? updateCareer(data, active) : data, recovered }
   } catch {
