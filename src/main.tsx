@@ -53,6 +53,13 @@ function App() {
     setCue(undefined)
   }
 
+  function finishWalkout() {
+    setCue(undefined)
+    const nextControl = main.current?.querySelector<HTMLElement>('.spin-button:not([data-pending])') ??
+      main.current?.querySelector<HTMLElement>('h1')
+    nextControl?.focus({ preventScroll: true })
+  }
+
   useEffect(() => {
     main.current?.querySelector('h1')?.focus()
   }, [screen, active?.phase])
@@ -138,7 +145,7 @@ function App() {
           back={() => navigate(archiveId ? 'records' : 'career')} />}
       </main>
     </Layout>
-    {motion && cue && <Walkout cue={cue} onFinish={() => setCue(undefined)} />}
+    {motion && cue && <Walkout cue={cue} onFinish={finishWalkout} />}
   </>
 }
 

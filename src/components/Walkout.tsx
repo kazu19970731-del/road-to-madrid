@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef } from 'react'
+import { useCallback, useEffect, useId, useRef } from 'react'
 import type { CSSProperties } from 'react'
 import { WALKOUT_ART } from '../presentation/art.ts'
 import { WALKOUT_TIMINGS, type WalkoutCue } from '../presentation/spin.ts'
@@ -53,20 +53,26 @@ export function Walkout({ cue, onFinish }: { cue: WalkoutCue; onFinish: () => vo
   finish.current = onFinish
   const titleId = useId()
   const duration = WALKOUT_TIMINGS[cue.kind]
+  const dismiss = useCallback(() => {
+    const entry = dialog.current
+    if (!entry?.open) return
+    entry.close()
+    finish.current()
+  }, [])
 
   useEffect(() => {
     const entry = dialog.current
     entry?.showModal()
-    const timeout = setTimeout(() => finish.current(), duration)
+    const timeout = setTimeout(dismiss, duration)
     return () => {
       clearTimeout(timeout)
       entry?.close()
     }
-  }, [duration])
+  }, [dismiss, duration])
 
   return <dialog ref={dialog} className="walkout" data-walkout={cue.kind} aria-labelledby={titleId}
     style={{ '--walkout-time': `${duration}ms` } as CSSProperties}
-    onCancel={event => { event.preventDefault(); onFinish() }}>
+    onCancel={event => { event.preventDefault(); dismiss() }}>
     <div className="walkout-stage">
       <div className="walkout-scene" aria-hidden="true">
         {cue.kind === 'madrid' && <Tunnel />}
@@ -83,7 +89,7 @@ export function Walkout({ cue, onFinish }: { cue: WalkoutCue; onFinish: () => vo
           <p className="walkout-detail">{cue.club} · {cue.age}歳{cue.kind === 'madrid' && 'で加入'}</p>
         </div>
       </div>
-      <button type="button" autoFocus className="secondary walkout-skip" onClick={onFinish}>演出をスキップ</button>
+      <button type="button" autoFocus className="secondary walkout-skip" onClick={dismiss}>演出をスキップ</button>
     </div>
   </dialog>
 }
