@@ -6,7 +6,7 @@ import { MADRID_ID } from '../src/data/clubs.ts'
 import { OFFICIAL_EVENTS } from '../src/data/officialEvents.ts'
 import { chooseCareer, createCareer, spinSeason, startCareer } from '../src/engine/career.ts'
 import { asVisualId, EVENT_ART, eventArtPaths, legendFarewell, madridDebut, momentArt, MOMENT_ART, resultArt, STAGE_BACKGROUNDS, spinCardArt, WALKOUT_ART } from '../src/presentation/art.ts'
-import { completedWalkout, ratingDelta, REVEAL_TIMINGS, revealStyle, WALKOUT_TIMINGS } from '../src/presentation/spin.ts'
+import { completedWalkout, GROWTH_REVEAL_TIME, ratingDelta, revealedRating, REVEAL_TIMINGS, revealStyle, WALKOUT_TIMINGS } from '../src/presentation/spin.ts'
 
 test('all 75 events have matching art, rarity timing and a fallback order', () => {
   const identifiers = new Set(OFFICIAL_EVENTS.map(event => event.visualId))
@@ -141,4 +141,15 @@ test('all 29 art files are present and the three backgrounds are WebP', () => {
     assert.equal(image.toString('ascii', 0, 4), 'RIFF')
     assert.equal(image.toString('ascii', 8, 12), 'WEBP')
   }
+})
+
+test('the regular reveal counts up and down within confirmed bounds, with OVR last', () => {
+  assert.equal(GROWTH_REVEAL_TIME, 1150)
+  assert.equal(revealedRating(70, 76, 0), 70)
+  assert.equal(revealedRating(70, 76, .5), 73)
+  assert.equal(revealedRating(76, 70, .5), 73)
+  assert.equal(revealedRating(70, 70, .5), 70)
+  assert.equal(revealedRating(70, 76, .74), 76)
+  assert.equal(revealedRating(70, 76, .74, true), 70)
+  assert.equal(revealedRating(70, 76, 1, true), 76)
 })

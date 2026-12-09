@@ -7,7 +7,7 @@ import { RATING_LABELS } from './data/labels.ts'
 import { RATING_KEYS } from './types/game.ts'
 import { signed } from './components/SpinRatings.tsx'
 import { Walkout } from './components/Walkout.tsx'
-import { completedWalkout, REVEAL_TIMINGS, SPIN_INTERVAL, type WalkoutCue } from './presentation/spin.ts'
+import { completedWalkout, GROWTH_REVEAL_TIME, SPIN_INTERVAL, type WalkoutCue } from './presentation/spin.ts'
 import { MOTION_KEY, motionTime, readMotionMode, useReducedMotion, type MotionMode } from './presentation/motion.ts'
 import { chooseCareer, createCareer, spinSeason, startCareer } from './engine/career.ts'
 import { CareerScreen } from './screens/Career.tsx'
@@ -132,7 +132,7 @@ function App() {
   const spin = cue && cue.kind !== 'madrid' ? last?.spin : undefined
   useEffect(() => {
     if (freshAge === undefined || last?.age !== freshAge || !last.spin) return
-    const timeout = setTimeout(() => setFreshAge(undefined), motionTime(REVEAL_TIMINGS[last.spin.card.rarity], mode))
+    const timeout = setTimeout(() => setFreshAge(undefined), motionTime(GROWTH_REVEAL_TIME, mode))
     return () => clearTimeout(timeout)
   }, [freshAge, last, mode])
   const archive = archiveId ? data.completed.find(row => row.id === archiveId) : undefined

@@ -1,3 +1,5 @@
+import { useGrowthProgress } from '../presentation/growthMotion.ts'
+import { RevealDialog } from '../components/RevealDialog.tsx'
 import { seasonHonors } from '../engine/competitions.ts'
 import { honorName } from '../data/competitions.ts'
 import { StageArt } from '../components/EventVisual.tsx'
@@ -5,7 +7,7 @@ import { STAGE_BACKGROUNDS } from '../presentation/art.ts'
 import { RATING_LABELS } from '../data/labels.ts'
 import { signed, SpinRatings } from '../components/SpinRatings.tsx'
 import { MOTION_LABELS, motionTime, type MotionMode } from '../presentation/motion.ts'
-import { REVEAL_TIMINGS, SPIN_INTERVAL } from '../presentation/spin.ts'
+import { GROWTH_REVEAL_TIME, REVEAL_TIMINGS, revealedRating, SPIN_INTERVAL } from '../presentation/spin.ts'
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { BALANCE as B } from '../data/balance.ts'
 import { choiceName, clubName, getClub, MADRID_ID } from '../data/clubs.ts'
@@ -88,11 +90,14 @@ function KeyNumbers({ season, career }: { season: Season; career: Career }) {
   )
 }
 
+const featuredSkills = [...SKILLS, 'REP'] as const
+
 function SeasonLoop({ career, onSpin, onChoose, onHistory, newUnlocks, freshAge, mode, motionMode, changeMotion, skip }: {
   career: Career; onSpin: (age: number) => void; onChoose: (id: string) => void
   onHistory: () => void; newUnlocks: readonly string[]
   freshAge?: number; mode: MotionMode; motionMode: MotionMode; changeMotion: (mode: MotionMode) => void; skip: () => void
 }) {
+  const [detailAge, setDetailAge] = useState<number>()
   const [locked, setLocked] = useState(false)
   const lockUntil = useRef(0)
   const unlock = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -114,7 +119,7 @@ function SeasonLoop({ career, onSpin, onChoose, onHistory, newUnlocks, freshAge,
     : age < B.retirement.normalAge ? `引退判定まで ${B.retirement.normalAge - age}年` : '引退判定期間'
 
   function spin() {
-    if (pending || performance.now() < lockUntil.current) return
+    if (pending || fresh || performance.now() < lockUntil.current) return
     lockUntil.current = performance.now() + SPIN_INTERVAL
     setLocked(true)
     onSpin(age)
@@ -123,16 +128,16 @@ function SeasonLoop({ career, onSpin, onChoose, onHistory, newUnlocks, freshAge,
   }
 
   const fresh = mode !== 'off' && freshAge !== undefined && freshAge === last?.age
+  const duration = motionTime(GROWTH_REVEAL_TIME, mode)
+  const progress = useGrowthProgress(fresh ? freshAge : undefined, duration)
+  const ovr = last?.spin ? revealedRating(last.spin.before.OVR, ratings.OVR, progress, true) : ratings.OVR
   const eventResult = last && card && <div className="season-event" aria-live="polite" aria-atomic="true" onClick={() => { if (fresh) skip() }}>
-    <SpinCard key={last.age} season={last} card={card} newUnlocks={newUnlocks} animate={fresh} cinematic duration={motionTime(REVEAL_TIMINGS[card.rarity], mode)} />
+    <SpinCard key={last.age} season={last} card={card} newUnlocks={newUnlocks} animate={fresh}
+      duration={duration} openArt={() => { if (fresh) skip(); else setDetailAge(last.age) }} />
   </div>
 
   return (
     <section className="season-loop">
-      <div className="career-progress">
-        <p className="player-age"><strong>{age}</strong><small> 歳</small></p>
-        <div><p>キャリア進捗 <strong>{career.seasons.length}シーズン完了</strong></p><p>{last ? `直近の結果 · ${last.age}歳` : '最初のシーズン'}</p></div>
-      </div>
       <header className="player-docket">
         <div className="roster-kit" aria-hidden="true"><span className="jersey">{player.position}</span></div>
         <div className="roster-profile">
@@ -140,11 +145,20 @@ function SeasonLoop({ career, onSpin, onChoose, onHistory, newUnlocks, freshAge,
           <h1 tabIndex={-1}>{player.name}</h1>
           <p className="player-club">{home}</p>
         </div>
-        <div className="roster-rating"><span>総合能力</span><strong>{ratings.OVR}</strong>
-          {last?.spin && <span className={ovrDelta > 0 ? 'positive' : ovrDelta < 0 ? 'negative' : 'muted'}>{signed(ovrDelta)}</span>}
-          <span>ポテンシャル {ratings.POT}</span>
-        </div>
+        <div className="roster-age"><strong>{age}歳</strong><span>ポテンシャル {ratings.POT}</span></div>
       </header>
+      <div className="ovr-panel" data-growth={fresh && ovrDelta >= 4 ? 'surge' : undefined} onClick={() => { if (fresh) skip() }}>
+        <div><span>総合能力</span><small>{career.seasons.length}シーズン完了</small></div>
+        <div className="ovr-value">
+          {last?.spin && ovrDelta !== 0 && <span className="ovr-before">{last.spin.before.OVR} →</span>}
+          <strong>{ovr}</strong>
+          {last?.spin && <span className={ovrDelta > 0 ? 'positive' : ovrDelta < 0 ? 'negative' : 'muted'}
+            data-visible={progress >= .73}>{signed(ovrDelta)}</span>}
+        </div>
+      </div>
+      <div className="growth-panel" onClick={() => { if (fresh) skip() }}>
+        <SpinRatings now={ratings} spin={last?.spin} animate={fresh} keys={featuredSkills} progress={progress} gauges />
+      </div>
       {joining && <div className="madrid-signing" data-kind="madrid" data-rarity="UR">
         <strong>♛ {clubName(MADRID_ID)}加入</strong>
       </div>}
@@ -158,8 +172,6 @@ function SeasonLoop({ career, onSpin, onChoose, onHistory, newUnlocks, freshAge,
         </section>
       )}
       {!pending && eventResult}
-      {fresh && <button className="secondary season-skip" type="button" onClick={skip}>演出をスキップ</button>}
-      <SpinRatings key={last?.age ?? 0} now={ratings} spin={last?.spin} animate={fresh} keys={SKILLS} />
       <div className="season-totals">
         {last ? <KeyNumbers season={last} career={career} /> : <p className="muted">15歳シーズンから開始</p>}
       </div>
@@ -184,13 +196,19 @@ function SeasonLoop({ career, onSpin, onChoose, onHistory, newUnlocks, freshAge,
         </div>
       </details>
       <div className="spin-dock">
-        <p className="spin-countdown">{nextStep}</p>
+        <div className="spin-dock-status"><p className="spin-countdown">{nextStep}</p>
+          {fresh && <button type="button" className="secondary spin-skip" onClick={skip}>演出をスキップ</button>}
+        </div>
         <button type="button" className="spin-button" onClick={spin}
-          aria-disabled={pending || locked} data-pending={pending ? 'true' : undefined} data-pressed={mode !== 'off' && locked || undefined}
+          aria-disabled={pending || locked || fresh} data-pending={pending ? 'true' : undefined} data-pressed={mode !== 'off' && locked || undefined}
           onKeyDown={event => { if (event.repeat && (event.key === 'Enter' || event.key === ' ')) event.preventDefault() }}>
           <strong>{pending ? '進路・移籍を選択' : 'SPIN'}</strong><span>{pending ? '' : '次のシーズンへ'}</span>
         </button>
       </div>
+      {last && card && detailAge === last.age && <RevealDialog duration={0} label="イベント詳細" kind="detail"
+        continueLabel="閉じる" onFinish={() => setDetailAge(undefined)}>
+        <SpinCard season={last} card={card} newUnlocks={newUnlocks} cinematic />
+      </RevealDialog>}
     </section>
   )
 }

@@ -10,8 +10,8 @@ import { revealStyle } from '../presentation/spin.ts'
 import { EventVisual } from './EventVisual.tsx'
 import { signed } from './SpinRatings.tsx'
 
-export function SpinCard({ season, card, newUnlocks, animate = false, result, duration, cinematic = false }: {
-  season: Season; card: Card; newUnlocks: readonly string[]; animate?: boolean; result?: CareerResult; duration?: number; cinematic?: boolean
+export function SpinCard({ season, card, newUnlocks, animate = false, result, duration, cinematic = false, openArt }: {
+  season: Season; card: Card; newUnlocks: readonly string[]; animate?: boolean; result?: CareerResult; duration?: number; cinematic?: boolean; openArt?: () => void
 }) {
   const style = revealStyle(card, season)
   const visual = spinCardArt(card)
@@ -29,13 +29,15 @@ export function SpinCard({ season, card, newUnlocks, animate = false, result, du
     (newUnlocks.includes(row.id) || row.id.startsWith('event-')))
   const firstMadrid = card.kind !== 'madrid' && season.spin?.milestones.includes('madrid')
   const injured = Boolean(card.eventId) && season.injury !== 'none'
+  const visualArt = <EventVisual visual={visual} eventId={card.eventId} special={momentArt(card, season, result)} />
   return (
     <article className={`spin-card${cinematic ? ' spin-card-wide' : ''}${animate ? ' spin-reveal' : ''}`} data-rarity={card.rarity} data-kind={card.kind}
       data-event={card.eventId} data-visual={visual} data-animation={style.animation}
       data-tone={style.tone} data-treatment={style.treatment}
       style={{ '--reveal-time': `${duration ?? style.duration}ms` } as CSSProperties}
       aria-label={`${season.age}歳のイベント`}>
-      <EventVisual visual={visual} eventId={card.eventId} special={momentArt(card, season, result)} />
+      {openArt ? <button type="button" className="event-thumbnail" onClick={event => { event.stopPropagation(); openArt() }}
+        aria-label={`${heading}の画像と詳細を拡大`}>{visualArt}<span aria-hidden="true">⤢</span></button> : visualArt}
       <div className="spin-card-text">
         <p className="spin-card-label">{season.age}歳 <span aria-hidden="true">·</span> {season.clubId ? clubName(season.clubId) : 'アカデミー'} <span aria-hidden="true">·</span> {card.rarity} EVENT</p>
         <h2>{heading}</h2>

@@ -78,3 +78,11 @@ export function completedWalkout(previous: Career, next: Career, action: 'choice
   }
   return undefined
 }
+
+export const GROWTH_REVEAL_TIME = 1150
+
+export function revealedRating(before: number, after: number, progress: number, overall = false) {
+  const [start, end] = overall ? [.73, .96] : [.29, .74]
+  const phase = Math.min(1, Math.max(0, (progress - start) / (end - start)))
+  return Math.round(before + (after - before) * phase)
+}
