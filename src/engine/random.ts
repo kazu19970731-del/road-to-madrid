@@ -35,3 +35,13 @@ export function weighted<T extends { chance: number }>(rng: Random, options: rea
   }
   return undefined
 }
+
+/** Interpolate adjacent anchors, including both ends of the table. */
+export function interpolate(value: number, anchors: readonly (readonly [number, number])[]): number {
+  const right = anchors.findIndex(([point]) => value <= point)
+  if (right < 0) return anchors[anchors.length - 1][1]
+  if (right === 0) return anchors[0][1]
+  const [a, start] = anchors[right - 1]
+  const [b, end] = anchors[right]
+  return start + (end - start) * (value - a) / (b - a)
+}

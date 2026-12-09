@@ -1,3 +1,4 @@
+import { balanceMetrics } from './balance-metrics.ts'
 import { eventMetrics } from './event-metrics.ts'
 import { competitionMetrics } from './competition-metrics.ts'
 import { POLICIES, careerIssues, simulateResult } from './model.ts'
@@ -8,6 +9,7 @@ if (!Number.isSafeInteger(count) || count < 1) throw new Error('Enter an integer
 for (const policy of POLICIES) {
   const competitions = competitionMetrics()
   const events = eventMetrics()
+  const balance = balanceMetrics()
   let direct = 0
   let comeback = 0
   let noContract = 0
@@ -39,6 +41,7 @@ for (const policy of POLICIES) {
         if (invalid <= 3) console.error(policy, seed, issues)
         continue
       }
+      balance.collect(career, result)
       ranks[result.rank]++
       endings[result.title] = (endings[result.title] ?? 0) + 1
       madridOffers += Number(madridOffer)
@@ -74,7 +77,7 @@ for (const policy of POLICIES) {
     meanSpecialEvents: Number((specialEvents / (count - invalid - aborted)).toFixed(2)),
     meanSpins: Number((spins / (count - invalid - aborted)).toFixed(2)),
     meanAge27Ovr: primeSamples ? Number((primeTotal / primeSamples).toFixed(2)) : null,
-    competitions: competitions.report(), events: events.report(), ranks, endings, madridRoles, invalid, aborted, examples,
+    competitions: competitions.report(), events: events.report(), balance: balance.report(), ranks, endings, madridRoles, invalid, aborted, examples,
   }))
   if (invalid + aborted > 0) process.exitCode = 1
 }

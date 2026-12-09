@@ -241,3 +241,42 @@
   .spin-reveal, .spin-reveal[data-animation], .spin-reveal::after,
   .spin-reveal .event-glyph, .walkout-beam, .walkout-mark, .walkout-copy { animation: none !important; }
 }
+
+.result-verdict {
+  display: flex; align-items: center; justify-content: center; gap: clamp(.75rem, 4vw, 1.55rem);
+  border-block: 1px solid #bca36955; padding: .8rem .15rem;
+}
+.result-verdict .result-rank { margin: 0; }
+.result-verdict > div:last-child { text-align: start; overflow-wrap: anywhere; }
+.result-verdict strong { font-size: 1.4rem; color: var(--gold); }
+.career-highlights { display: grid; gap: .65rem; }
+.highlight-list {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .62rem; list-style: none; padding: 0;
+}
+.highlight-list li {
+  --foil: #aebbc8;
+  --light: var(--foil);
+  min-width: 0; display: flex; align-items: center; gap: .67rem;
+  border-radius: .62rem; border: 1px solid #384962; padding: .62rem;
+  background: linear-gradient(118deg, #202c42, var(--panel) 82%);
+}
+.highlight-list li[data-rarity="UR"] { --foil: #f2d99b; }
+.highlight-list li[data-rarity="SSR"] { --foil: #c4a3f9; }
+.highlight-list li[data-rarity="SR"] { --foil: #a7b8ed; }
+.highlight-list li[data-rarity="R"] { --foil: #a0c8ba; }
+.highlight-list .highlight-lead {
+  grid-column: 1 / -1; gap: clamp(.74rem, 3vw, 1.45rem); border-color: var(--foil);
+  padding: clamp(.72rem, 3vw, 1.35rem);
+  background: radial-gradient(ellipse at 0 0, #3e352b, transparent 68%), linear-gradient(125deg, #25344c, #101b2d);
+}
+.highlight-lead .event-visual { inline-size: clamp(5rem, 22vw, 9rem); }
+.highlight-lead h3 { font-size: clamp(1.25rem, 4.2vw, 2rem); line-height: 1.24; }
+.highlight-sub .event-visual { inline-size: 3.25rem; }
+.highlight-sub h3 { font-size: 1rem; }
+.highlight-meta { color: var(--muted); font-size: .77rem; }
+.highlight-meta strong { color: var(--foil); }
+.highlight-detail { margin-top: .26rem; font-size: .78rem; color: var(--white); }
+.highlight-sub p:not(.highlight-meta) { font-size: .81rem; }
+.balance-filter { display: flex; align-items: center; gap: .52rem; min-height: 44px; }
+.balance-filter input { inline-size: 1rem; min-height: 1rem; accent-color: var(--gold); margin: 0; }
+@media (max-width: 540px) { .highlight-list { grid-template-columns: minmax(0, 1fr); } }

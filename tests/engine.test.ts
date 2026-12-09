@@ -72,7 +72,7 @@ test('a spin advances one season, while decisions, stale ages and repeated reque
 })
 
 test('the first contract can fail or lead to a lower league comeback', () => {
-  const failed = simulateResult(23, 'balancedMadrid')
+  const failed = simulateResult(9, 'balancedMadrid')
   assert.equal(failed.result.firstContract, 'none')
   assert.equal(failed.result.age, 18)
   assert.equal(failed.career.decisions.length, 1)
@@ -100,7 +100,7 @@ test('controlled early retirement skips unfinished stages and shows a result', (
 })
 
 test('Madrid entry continues into the final stage and can produce a club legend', () => {
-  const { career, result } = simulateResult(67, 'random')
+  const { career, result } = simulateResult(160, 'random')
   const signed = career.decisions.find(decision => decision.choice.clubId === MADRID_ID)!
   assert.ok(signed)
   assert.equal(career.seasons.find(season => season.age === signed.age)?.clubId, MADRID_ID)
@@ -113,7 +113,7 @@ test('Madrid entry continues into the final stage and can produce a club legend'
 })
 
 test('a goalkeeper can win the world award without forward statistics', () => {
-  const { career, result } = simulateResult(120, 'balancedMadrid')
+  const { career, result } = simulateResult(295, 'balancedMadrid')
   assert.equal(career.player.position, 'GK')
   assert.ok(result.honors.worldPlayer > 0)
   assert.equal(result.stats.goals, 0)

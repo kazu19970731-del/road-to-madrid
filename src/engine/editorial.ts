@@ -84,7 +84,7 @@ function firstHonor(career: Career, honor: Honor): Season | undefined {
   return career.seasons.find(season => season.honors.includes(honor))
 }
 
-export function careerNews(career: Career, stage: Stage = career.stage): StoryArticle[] {
+export function careerNews(career: Career, stage: Stage = career.stage, limit: number = B.events.editorialLimit): StoryArticle[] {
   const seasons = career.seasons.filter(season => season.stage === stage)
   const last = seasons.at(-1)
   if (!last) return []
@@ -192,7 +192,7 @@ export function careerNews(career: Career, stage: Stage = career.stage): StoryAr
 
   const sorted = articles.sort((left, right) => right.priority - left.priority)
   return sorted.filter((article, index) => sorted.findIndex(row => row.id === article.id) === index)
-    .slice(0, B.events.editorialLimit)
+    .slice(0, limit)
 }
 
 export function careerTurn(career: Career): CareerStory['turningPoints'] {

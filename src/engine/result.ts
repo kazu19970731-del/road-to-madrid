@@ -1,11 +1,11 @@
 import { ACHIEVEMENTS } from '../data/achievements.ts'
-import { BALANCE as B } from '../data/balance.ts'
+import { BALANCE as B, BALANCE_VERSION } from '../data/balance.ts'
 import { MADRID_ID } from '../data/clubs.ts'
 import { CAREER_RANKS, type Career, type CareerResult, type Spell, type Stats } from '../types/game.ts'
 import { finishStory } from './endings.ts'
 import { earnedMilestones } from './milestones.ts'
 import { overall } from './player.ts'
-import { clamp } from './random.ts'
+import { careerScore } from './careerScore.ts'
 
 export function careerStats(career: Career): Stats {
   const stats: Stats = { seasons: 0, appearances: 0, goals: 0, assists: 0, cleanSheets: 0, saves: 0, internationals: 0 }
@@ -62,9 +62,7 @@ export function makeResult(career: Career, alreadyUnlocked: readonly string[] = 
   const honors = { league: 0, cup: 0, europe: 0, worldPlayer: 0 }
   for (const season of career.seasons) for (const honor of season.honors) honors[honor]++
   const bestOvr = Math.max(overall(player.skills, player.position), ...career.seasons.flatMap(season => [season.ovrStart, season.ovr]))
-  const score = clamp(Math.round(bestOvr * R.ovrWeight + stats.seasons * R.seasonWeight +
-    stats.appearances * R.appearanceWeight + (honors.league + honors.cup + honors.europe) * R.honorWeight +
-    honors.worldPlayer * R.awardBonus + stats.internationals * R.internationalWeight), 0, 100)
+  const { score } = careerScore(player.position, career.seasons, stats, bestOvr, honors)
   const rank = CAREER_RANKS.find(candidate => score >= R.rankFloors[candidate]) ?? 'D'
   const earnings = Math.round(career.seasons.reduce((total, season) => total + season.salary, 0) * 100) / 100
   const { title, story } = finishStory(career, { stats, clubs, honors, madrid, earnings, age: career.retirement.age, bestOvr })
@@ -77,7 +75,7 @@ export function makeResult(career: Career, alreadyUnlocked: readonly string[] = 
   const newAchievements = ACHIEVEMENTS.filter(row => !alreadyUnlocked.includes(row.id) &&
     (earned[row.id] || milestones.includes(row.id))).map(row => row.id)
   return {
-    id: career.id, profile: { name: player.name, nationality: player.nationality, position: player.position },
+    id: career.id, balanceVersion: BALANCE_VERSION, profile: { name: player.name, nationality: player.nationality, position: player.position },
     ...career.retirement, rank, score, title, story, stats, bestOvr, clubs, honors, madrid,
     firstContract: career.firstContract, newAchievements,
     earnings,

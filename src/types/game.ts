@@ -71,6 +71,7 @@ export interface Modifier {
   expiresAt: number
 }
 export interface Season {
+  balanceVersion?: number
   age: number
   stage: Stage
   clubId: string | null
@@ -168,6 +169,7 @@ export interface Stats {
   internationals: number
 }
 export interface CareerResult {
+  balanceVersion?: number
   id: string
   profile: Profile
   age: number
@@ -193,6 +195,7 @@ export interface CareerResult {
   newAchievements: string[]
   story?: CareerStory
   history?: CareerHistory
+  highlights?: CareerHighlight[]
 }
 
 export interface CareerHistory {
@@ -205,4 +208,16 @@ export interface CareerStory {
   headline: string
   feature: string
   turningPoints: { age: number; headline: string; detail: string }[]
+}
+
+export interface CareerHighlight {
+  id: string
+  age: number
+  clubId: string | null
+  rarity: Rarity
+  headline: string
+  summary: string
+  detail: string
+  visualId: string
+  eventId?: string
 }

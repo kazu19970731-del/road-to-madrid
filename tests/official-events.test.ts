@@ -252,14 +252,14 @@ test('modifier limits use future seasons and DEV saves remain readable without n
 })
 
 test('SPIN ends a career on the chosen early retirement outcome and can show the C025 epilogue', () => {
-  const early = simulateResult(421, 'balancedMadrid')
+  const early = simulateResult(174, 'balancedMadrid')
   const terminal = early.career.seasons.at(-1)!
-  assert.equal(early.career.retirement?.age, 30)
+  assert.equal(early.career.retirement?.age, 24)
   assert.equal(terminal.age, early.result.age)
   assert.equal(early.career.events.find(row => row.id === 'A016')?.outcomeId, 'A016-04')
   assert.equal(early.result.reason, getOfficialEvent('A016')!.outcomes[3].text)
   assert.equal(spinSeason(early.career), early.career)
-  const final = simulateResult(33, 'balancedMadrid')
+  const final = simulateResult(5, 'balancedMadrid')
   assert.equal(final.career.seasons.at(-1)?.spin?.card.eventId, 'C025')
   assert.ok(final.career.events.some(row => row.id === 'C025'))
 })

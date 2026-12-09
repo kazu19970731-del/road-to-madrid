@@ -3,13 +3,20 @@ import { seasonHonors } from '../engine/competitions.ts'
 import { COMPETITIONS } from '../types/game.ts'
 import { honorName } from '../data/competitions.ts'
 import { clubName } from '../data/clubs.ts'
-import type { CareerHistory, Profile } from '../types/game.ts'
+import type { CareerHistory, CareerStory, Profile } from '../types/game.ts'
 
-export function HistoryScreen({ history, profile, back }: { history?: CareerHistory; profile?: Profile; back: () => void }) {
+export function HistoryScreen({ history, profile, story, back }: { history?: CareerHistory; profile?: Profile; story?: CareerStory; back: () => void }) {
   return (
     <section className="panel">
       <h1 tabIndex={-1}>シーズン履歴</h1>
       {profile && <p>{profile.name} · {profile.position}</p>}
+      {story && <details className="record"><summary>引退時の記事</summary>
+        <h2>{displaySavedText(story.headline)}</h2>
+        <p>{displaySavedText(story.feature)}</p>
+        <ol>{story.turningPoints.map(point => <li key={`${point.age}-${point.headline}`}>
+          <strong>{point.age}歳 · {displaySavedText(point.headline)}</strong><p>{displaySavedText(point.detail)}</p>
+        </li>)}</ol>
+      </details>}
       {history?.seasons.length ? <ol className="entry-list">
         {[...history.seasons].reverse().map(season => {
           const honors = seasonHonors(season)

@@ -1,4 +1,8 @@
-import { displaySavedText, RATING_LABELS } from '../data/labels.ts'
+import { useState } from 'react'
+import { BALANCE_VERSION } from '../data/balance.ts'
+import { CareerHighlights } from '../components/CareerHighlights.tsx'
+import { savedHighlights } from '../engine/highlights.ts'
+import { RATING_LABELS } from '../data/labels.ts'
 import { seasonHonors } from '../engine/competitions.ts'
 import { HONOR_NAMES, honorName } from '../data/competitions.ts'
 import { ACHIEVEMENTS } from '../data/achievements.ts'
@@ -40,31 +44,20 @@ export function CareerResultScreen({ result, unlocked, replay, openCollection, o
   const goalkeeper = profile.position === 'GK'
   return (
     <section className="flow">
-      <div className="panel result-banner">
-        <p className="eyebrow">現役引退 <span aria-hidden="true">·</span> {result.age}歳</p>
-        <h1 tabIndex={-1}>キャリア結果</h1>
-        <div className="result-rank" aria-label={`ランク ${result.rank}`}>{result.rank}</div>
-        <h2 className="result-headline">{displaySavedText(result.story?.headline ?? result.title)}</h2>
-        {result.story && <p className="career-title">{result.title}</p>}
-        <p>{profile.name} · {profile.nationality} · {profile.position}</p>
+      <header className="panel result-banner">
+        <p className="eyebrow">キャリア結果 · {result.age}歳</p>
+        <h1 tabIndex={-1}>{profile.name}</h1>
+        <p>{profile.nationality} · {profile.position}</p>
+        <div className="result-verdict">
+          <div className="result-rank" aria-label={`ランク ${result.rank}`}>{result.rank}</div>
+          <div>
+            <h2 className="result-headline">{result.title}</h2>
+            <p><strong>{result.score}点</strong><span className="muted"> / 100</span></p>
+          </div>
+        </div>
         <p className="eyebrow">マドリード加入 {result.madrid ? 'あり' : 'なし'}</p>
-        <p className="muted">{result.reason}</p>
-        <button type="button" className="primary" onClick={replay}>新しいキャリア</button>
         {animate && <button type="button" className="secondary motion-skip" onClick={onSkip}>演出をスキップ</button>}
-      </div>
-      {lastSeason?.spin && <section className="final-spin" aria-label="最終シーズンの結果">
-        <SpinCard season={lastSeason} card={lastSeason.spin.card} newUnlocks={result.newAchievements} animate={animate} />
-        <SpinRatings now={lastSeason.spin.after} spin={lastSeason.spin} animate={animate} />
-      </section>}
-      {result.story && <details className="panel season-details retirement-feature">
-        <summary><strong>引退特集を読む</strong></summary>
-        <p>{displaySavedText(result.story.feature)}</p>
-        <ol className="turning-points" aria-label="キャリアの転機">
-          {result.story.turningPoints.map(point => <li key={`${point.age}-${displaySavedText(point.headline)}`}>
-            <span className="eyebrow">{point.age}歳</span><strong>{displaySavedText(point.headline)}</strong><p className="muted">{displaySavedText(point.detail)}</p>
-          </li>)}
-        </ol>
-      </details>}
+      </header>
       <div className="panel">
         <h2>通算成績</h2>
         <dl className="summary-stats">
@@ -80,6 +73,12 @@ export function CareerResultScreen({ result, unlocked, replay, openCollection, o
           <div><dt>生涯年俸</dt><dd><EuroAmount millions={result.earnings} /></dd></div>
         </dl>
       </div>
+      <CareerHighlights highlights={savedHighlights(result)} />
+      {lastSeason?.spin && <details className="panel final-spin" open={animate || undefined}>
+        <summary>最終シーズンの結果</summary>
+        <SpinCard season={lastSeason} card={lastSeason.spin.card} newUnlocks={result.newAchievements} animate={animate} />
+        <SpinRatings now={lastSeason.spin.after} spin={lastSeason.spin} animate={animate} />
+      </details>}
       <div className="panel">
         <h2>所属クラブ履歴</h2>
         {result.clubs.length ? <ul className="entry-list">{result.clubs.map(spell =>
@@ -114,7 +113,8 @@ export function CareerResultScreen({ result, unlocked, replay, openCollection, o
         )}
         <div className="actions">
           <button type="button" className="secondary" onClick={openCollection}>コレクションを見る</button>
-          <button type="button" className="secondary" onClick={openHistory}>シーズン履歴</button>
+          <button type="button" className="secondary" onClick={openHistory}>全キャリア履歴・詳細記事</button>
+          <button type="button" className="primary" onClick={replay}>新しいキャリア</button>
         </div>
       </section>
     </section>
@@ -143,22 +143,37 @@ export function Collection({ unlocked }: { unlocked: string[] }) {
 }
 
 export function Records({ data, openHistory }: { data: SaveData; openHistory: (id: string) => void }) {
+  const [currentOnly, setCurrentOnly] = useState(false)
+  const records = currentOnly ? data.completed.filter(result => result.balanceVersion === BALANCE_VERSION &&
+    result.history?.seasons.every(season => season.balanceVersion === BALANCE_VERSION)) : data.completed
+  const best = currentOnly ? records.reduce((top, record) => ({
+    ovr: Math.max(top.ovr, record.bestOvr), appearances: Math.max(top.appearances, record.stats.appearances),
+    score: Math.max(top.score, record.score),
+  }), { ovr: 0, appearances: 0, score: 0 }) : data.best
   return (
     <section className="panel">
       <h1 tabIndex={-1}>キャリア記録</h1>
-      {data.completed.length === 0 ? <p className="muted">引退まで進めると結果がここに残ります。</p> :
+      <label className="balance-filter">
+        <input type="checkbox" checked={currentOnly} onChange={event => setCurrentOnly(event.currentTarget.checked)} />
+        調整後に始めたキャリアのみ表示
+      </label>
+      {records.length === 0 ? <p className="muted">{currentOnly ? '調整後に始めた完走キャリアはまだありません。'
+        : '引退まで進めると結果がここに残ります。'}</p> :
         <>
           <dl className="summary-stats">
-            <div><dt>完走</dt><dd>{data.completed.length}</dd></div>
-            <div><dt>最高{RATING_LABELS.OVR}</dt><dd>{data.best.ovr}</dd></div>
-            <div><dt>最多出場</dt><dd>{data.best.appearances}</dd></div>
-            <div><dt>最高評価点</dt><dd>{data.best.score}</dd></div>
+            <div><dt>完走</dt><dd>{records.length}</dd></div>
+            <div><dt>最高{RATING_LABELS.OVR}</dt><dd>{best.ovr}</dd></div>
+            <div><dt>最多出場</dt><dd>{best.appearances}</dd></div>
+            <div><dt>最高評価点</dt><dd>{best.score}</dd></div>
           </dl>
-          <ul className="entry-list">{data.completed.map(result => (
+          <ul className="entry-list">{records.map(result => (
             <li key={result.id}>
               <details className="record">
                 <summary><strong>{result.profile.name}</strong> · {result.rank}ランク</summary>
                 <p>{result.title} · {result.age}歳で引退 · {result.profile.position}</p>
+                <p className="muted">{!result.balanceVersion ? '調整前の記録' :
+                  result.history?.seasons.some(season => season.balanceVersion !== result.balanceVersion)
+                    ? '調整前のシーズンを含む' : `バランス版 ${result.balanceVersion}`}</p>
                 <p>{result.stats.appearances}試合 · 最高{RATING_LABELS.OVR} {result.bestOvr} · 評価点 {result.score}</p>
                 {result.clubs.length > 0 && <p>{result.clubs.map(club => clubName(club.clubId)).join(' → ')}</p>}
                 {result.history && <button type="button" className="secondary" onClick={() => openHistory(result.id)}>シーズン履歴</button>}

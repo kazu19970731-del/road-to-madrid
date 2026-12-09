@@ -142,6 +142,7 @@ function App() {
         {screen === 'history' && <HistoryScreen
           history={archiveId ? archive?.history : active ? archiveHistory(active) : undefined}
           profile={archiveId ? archive?.profile : active?.player}
+          story={archiveId ? archive?.story : result?.story}
           back={() => navigate(archiveId ? 'records' : 'career')} />}
       </main>
     </Layout>

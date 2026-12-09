@@ -30,7 +30,7 @@ test('all 75 events have matching art, rarity timing and a fallback order', () =
 })
 
 test('Madrid walkout requires a newly committed decision and world award requires a new honor', () => {
-  const signed = simulateResult(33, 'balancedMadrid').career
+  const signed = simulateResult(2, 'balancedMadrid').career
   const chosen = signed.decisions.find(decision => decision.choice.clubId === MADRID_ID)!
   let career = startCareer(createCareer(signed.player, signed.seed))
   while (career.age < chosen.age) {
@@ -46,7 +46,7 @@ test('Madrid walkout requires a newly committed decision and world award require
   assert.equal(completedWalkout(joined, joined, 'choice'), undefined)
   assert.equal(completedWalkout(joined, spinSeason(joined), 'spin'), undefined)
 
-  const full = simulateResult(5, 'random').career
+  const full = simulateResult(143, 'random').career
   const award = full.seasons.find(season => season.honors.includes('worldPlayer'))!
   const earlier = { ...full, age: award.age, seasons: full.seasons.filter(season => season.age < award.age) }
   const newer = { ...full, age: award.age + 1, seasons: [...earlier.seasons, award] }

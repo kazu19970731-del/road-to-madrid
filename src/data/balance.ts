@@ -1,5 +1,7 @@
 import type { GrowthType, Position, Rarity, Stage } from '../types/game.ts'
 
+export const BALANCE_VERSION = 2
+
 export const BALANCE = {
   firstAge: 15,
   maxAge: 42,
@@ -37,6 +39,7 @@ export const BALANCE = {
     developmentWeight: 0.025, opportunityWeight: 0.016, professionalismWeight: 0.014,
     minorLoss: 1, majorLoss: 3, earlyAge: 14, lateAge: 42,
     neutralDevelopment: 55, neutralOpportunity: 55, neutralTrait: 55,
+    veteranCurve: [[69, 1], [74, .8], [84, .45], [90, .22], [94, .09], [96, .055], [98, .04], [99, 0]],
   },
   injury: {
     baseChance: 17, resistanceWeight: 0.14, conditionWeight: 0.10, olderAge: 30,
@@ -58,9 +61,9 @@ export const BALANCE = {
     academyTierFloorOffset: 4, academyTierAccess: 2,
   },
   madrid: {
-    young: { minOvr: 90, minRep: 65, minForm: 76, minMarket: 82, baseChance: 30 },
-    established: { minOvr: 87, minRep: 53, minForm: 76, minMarket: 78, baseChance: 42 },
-    excessWeight: 3.4, maximumChance: 96,
+    young: { minOvr: 88, minRep: 65, minForm: 76, minMarket: 81, baseChance: 26 },
+    established: { minOvr: 85, minRep: 53, minForm: 76, minMarket: 77, baseChance: 34 },
+    excessWeight: 3.1, maximumChance: 96,
     starterOffer: { minOvr: 96, minRep: 88, minForm: 93, opportunity: 96 },
   },
   performance: {
@@ -69,13 +72,18 @@ export const BALANCE = {
     oppositionWeight: 0.17, variance: [-9, 9], minAwardAppearances: 32,
     internationalMinOvr: 78, internationalMinRating: 65, internationalChance: 42,
     internationalRepWeight: 0.6, formBaseline: 60,
-    rates: {
-      GK: [0, 0, .35, 3.2], CB: [.055, .07, .29, 0], SB: [.055, .16, .25, 0],
-      DM: [.075, .16, 0, 0], CM: [.14, .24, 0, 0], WG: [.34, .28, 0, 0], CF: [.55, .16, 0, 0],
+    per40: {
+      GK: [0, 0, 14, 120], CB: [2, 1, 12, 0], SB: [2, 6, 11, 0],
+      DM: [3, 5, 0, 0], CM: [5, 9, 0, 0], WG: [12, 9, 0, 0], CF: [16, 5, 0, 0],
     } satisfies Record<Position, [number, number, number, number]>,
-    productionVariance: [.68, 1.28], productionFormWeight: .46,
-    neutralProductionForm: .5, normalizedFormBase: 78, normalizedFormScale: 32,
-    normalizedFormWeight: .28, normalizedFormCap: 1.75,
+    cfGoalsPer40: [[40, .5], [50, 2], [59, 4], [69, 8], [79, 15],
+      [80, 16], [84, 20], [89, 26], [94, 33], [98, 38], [99, 40]],
+    leagueLevels: [0, 49, 58, 67, 74, 80, 83],
+    standardLevel: 72, standardTeam: 65, standardCondition: 88,
+    teamFactor: .003, leagueFactor: .0045, conditionFactor: .002, formFactor: .018, skillFactor: .014,
+    productionVariance: [[.65, 1.35], [.72, 1.28], [.76, 1.24], [.81, 1.19]],
+    normalizedFormBase: 78, normalizedFormScale: 17, normalizedFormWeight: .24,
+    normalizedMinSample: [4, 5, 7, 35], normalizedFormCap: .9,
     repBaseline: 4.23, repRatingWeight: .105, repAppearanceWeight: .08,
     repTierWeight: .5, repStarWeight: .018, repInjuryLoss: 3, repYouthGain: [0, 2],
     repHonor: 4, repAward: 9, lowTierScoutingRep: 1.4,
@@ -83,8 +91,8 @@ export const BALANCE = {
   },
   honors: {
     majorTitleBonus: 7, titleBonus: 3,
-    awardTier: 3, awardOvr: 92, awardRep: 83, awardRating: 79, awardScore: 90,
-    awardChance: 2, awardScoreWeight: .70, afterAwardMultiplier: .30,
+    awardTier: 3, awardOvr: 88, awardRep: 83, awardRating: 79, awardScore: 88.5,
+    awardChance: 3.1, awardScoreWeight: .62, afterAwardMultiplier: .30,
     awardContinentalMinTier: 4,
     awardWeights: { ovr: .32, rep: .22, rating: .46 },
   },
@@ -94,17 +102,22 @@ export const BALANCE = {
     professionalismWeight: .08,
   },
   events: {
-    editorialLimit: 3, ordinaryGate: 38, madridGate: 65, retirementGate: 40,
+    editorialLimit: 3, ordinaryGate: 38, madridGate: 65, retirementGate: 40, retirementUrGateScale: .28,
     nonMadridCommonShare: 40, madridCommonShare: 20, transferCap: 8, injuryCap: 10,
+    drawRarity: { N: 1.025, R: .89, SR: 1.05, SSR: 1.95, UR: .32 },
   },
   valuation: { maxMillions: 80, peakAge: 27, ageDecline: .052, ageFloor: .27 },
   result: {
-    legendSeasons: 5, legendAppearances: 150, legendEurope: 2, legendRating: 66.4,
+    legendSeasons: 5, legendAppearances: 150, legendEurope: 2, legendRating: 64.65,
     starRating: 76, firstTeamRating: 68, starterMatches: 25, backupMatches: 19,
     disappointmentRating: 54, disappointmentMatches: 24,
-    ovrWeight: .50, seasonWeight: .48, appearanceWeight: .014, honorWeight: .95,
-    awardBonus: 8, internationalWeight: .38,
-    rankFloors: { SSS: 98, SS: 93, S: 87, A: 72, B: 58, C: 44, D: 0 },
+    score: {
+      ability: { floor: 45, ceiling: 97 },
+      production: { fullApps: 400, benchmark: 1.24, ratingFloor: 58, ratingCeiling: 89.8, outputWeight: .62 },
+      titles: { league: 3, cup: 1.5, europe: 6 },
+      awardPoints: 15, internationalSeasons: 10, sustainedSeasons: 17, minSeasonApps: 12,
+    },
+    rankFloors: { SSS: 99, SS: 84, S: 80, A: 68, B: 48, C: 33, D: 0 },
     veteranAge: 39, centuryMatches: 100, earlyPromiseAge: 26,
   },
   stories: {

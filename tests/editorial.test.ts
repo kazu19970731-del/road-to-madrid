@@ -25,7 +25,7 @@ test('choice context and growth forecast follow the same career and offered role
 })
 
 test('news cites actual seasons and caps stories at three per stage', () => {
-  const { career } = simulateResult(257, 'balancedMadrid')
+  const { career } = simulateResult(114, 'balancedMadrid')
   const before = JSON.stringify(career)
   const article = careerNews(career, 5).find(row => row.id === 'breakout-22')!
   const year = career.seasons.find(season => season.age === article.age)!
@@ -51,11 +51,11 @@ test('news cites actual seasons and caps stories at three per stage', () => {
 })
 
 test('career outcomes distinguish invitation, acceptance and membership', () => {
-  const rejected = simulateResult(4, 'minutes')
+  const rejected = simulateResult(2, 'minutes')
   assert.equal(rejected.madridOffer, true)
   assert.equal(rejected.madridAccepted, false)
   assert.equal(rejected.result.madrid, null)
-  const accepted = simulateResult(4, 'balancedMadrid')
+  const accepted = simulateResult(2, 'balancedMadrid')
   assert.equal(accepted.madridOffer, true)
   assert.equal(accepted.madridAccepted, true)
   assert.ok(accepted.result.madrid)
@@ -64,7 +64,7 @@ test('career outcomes distinguish invitation, acceptance and membership', () => 
   assert.ok(getClub(previous.clubId)!.tier <= 2)
   assert.equal(careerNews(accepted.career, first.stage)[0].id, 'madrid')
   assert.ok(accepted.career.seasons.some(season => season.age > first.age))
-  const starter = simulateResult(1965, 'minutes')
+  const starter = simulateResult(270, 'minutes')
   const deal = starter.career.decisions.find(decision => decision.choice.clubId === MADRID_ID)
   assert.equal(deal?.choice.opportunity, B.madrid.starterOffer.opportunity)
   assert.ok(starter.madridAccepted && starter.result.madrid)
@@ -72,25 +72,25 @@ test('career outcomes distinguish invitation, acceptance and membership', () => 
 
 test('results derive distinct endings, with new ranks and rare low-ranked achievements', () => {
   const routes = [
-    [1, 'balancedMadrid', 'one-club'], [1, 'random', 'hero'], [129, 'balancedMadrid', 'phoenix'],
-    [32, 'prestige', 'nation'], [67, 'random', 'madrid-legend'],
-    [23, 'balancedMadrid', 'unfinished'], [37, 'prestige', 'rise'],
-    [134, 'random', 'veteran'], [4, 'random', 'wealth'], [5, 'prestige', 'world'],
-    [38, 'balancedMadrid', 'lost-talent'], [213, 'random', 'late'],
+    [3, 'balancedMadrid', 'one-club'], [3, 'random', 'hero'], [1, 'balancedMadrid', 'phoenix'],
+    [28, 'prestige', 'nation'], [160, 'random', 'madrid-legend'],
+    [9, 'balancedMadrid', 'unfinished'], [1, 'prestige', 'rise'],
+    [230, 'random', 'veteran'], [4, 'random', 'wealth'], [143, 'prestige', 'world'],
+    [1182, 'balancedMadrid', 'lost-talent'], [27, 'random', 'late'],
   ] as const
   for (const [seed, policy, id] of routes) {
     const { result } = simulateResult(seed, policy)
     assert.equal(result.story?.id, id, `${policy} seed ${seed}`)
     assert.ok(result.story.turningPoints.length >= 2 && result.story.turningPoints.length <= 3)
   }
-  const lowRank = simulateResult(129, 'balancedMadrid').result
+  const lowRank = simulateResult(1, 'balancedMadrid').result
   assert.ok(['C', 'D'].includes(lowRank.rank) && lowRank.newAchievements.includes('phoenix'))
-  const lostTalent = simulateResult(38, 'balancedMadrid').result
+  const lostTalent = simulateResult(1182, 'balancedMadrid').result
   assert.equal(lostTalent.rank, 'D')
   assert.ok(lostTalent.newAchievements.includes('unfinished-talent'))
-  const legend = simulateResult(67, 'random').result
+  const legend = simulateResult(160, 'random').result
   assert.ok(legend.madrid!.rating >= B.result.legendRating)
-  const great = simulateResult(67, 'balancedMadrid').result
+  const great = simulateResult(104, 'balancedMadrid').result
   assert.ok(['SS', 'SSS'].includes(great.rank))
 })
 

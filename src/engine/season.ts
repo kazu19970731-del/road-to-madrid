@@ -1,9 +1,10 @@
-import { BALANCE as B } from '../data/balance.ts'
+import { BALANCE as B, BALANCE_VERSION } from '../data/balance.ts'
 import { canEnter } from '../data/competitions.ts'
 import { ACADEMIES, getClub } from '../data/clubs.ts'
 import type { Career, Season } from '../types/game.ts'
 import { playCompetitions, seasonHonors } from './competitions.ts'
 import { grow, overall } from './player.ts'
+import { seasonProduction } from './production.ts'
 import { ability, between, clamp, integer, roll, type Random } from './random.ts'
 import { careerOpportunity, modifierPoints } from './transfers.ts'
 
@@ -35,29 +36,21 @@ export function playSeason(career: Career, rng: Random): Season {
   const ovrStart = overall(player.skills, player.position)
   const appearances = club ? clamp(Math.round(P.maxMatches * chanceToPlay / 100 * injuryFactor +
     integer(rng, ...P.matchVariance)), 0, P.maxMatches) : 0
+  const form = club && appearances > 0 ? between(rng, ...P.variance) : 0
   const baseRating = club && appearances > 0 ? ability(P.base + ovrStart * P.abilityWeight +
     player.con * P.conditionWeight + (player.traits.clutch - B.growth.neutralTrait) * P.clutchWeight -
-    club.competition * P.oppositionWeight + between(rng, ...P.variance)) : P.noClubRating
+    club.competition * P.oppositionWeight + form) : P.noClubRating
+  const { goals, assists, cleanSheets, saves, productionRating } = seasonProduction(player, club, ovrStart, appearances, form, rng)
 
   grow(player, {
     age, development: club?.development ?? academy?.development ?? B.growth.neutralDevelopment,
     opportunity: chanceToPlay * injuryFactor, injury,
   }, rng)
   const ovr = overall(player.skills, player.position)
-  const rates = P.rates[player.position]
-  const production = rates.map(rate => Math.round(appearances * rate * between(rng, ...P.productionVariance) *
-    (1 + (baseRating / 100 - P.neutralProductionForm) * P.productionFormWeight)))
-  const [goals, assists, rawCleanSheets, saves] = production
-  const cleanSheets = Math.min(appearances, rawCleanSheets)
-  const normalized = [goals, assists, cleanSheets, saves]
-    .flatMap((value, index) => rates[index] > 0
-      ? [clamp(value / Math.max(1, appearances * rates[index]), 0, P.normalizedFormCap)] : [])
-  const productionRating = P.normalizedFormBase +
-    (normalized.reduce((sum, value) => sum + value, 0) / normalized.length - 1) * P.normalizedFormScale
   const rating = appearances > 0
     ? ability(baseRating * (1 - P.normalizedFormWeight) + productionRating * P.normalizedFormWeight) : baseRating
   const season: Season = {
-    age, stage, clubId: career.clubId, ovrStart, ovr, pot: player.pot, appearances,
+    age, stage, balanceVersion: BALANCE_VERSION, clubId: career.clubId, ovrStart, ovr, pot: player.pot, appearances,
     goals, assists, cleanSheets, saves,
     rating, condition: player.con, injury, international: false, eligible: club?.eligible.filter(id => canEnter(club, id)) ?? [],
     honors: [], competitions: {}, clubRating: 0, salary: career.salary,

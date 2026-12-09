@@ -7,11 +7,12 @@ import { OFFICIAL_EVENTS, getOfficialEvent } from '../data/officialEvents.ts'
 import { DECISION_AGES, resumeLegacy, stageAtAge } from '../engine/career.ts'
 import { seasonHonors } from '../engine/competitions.ts'
 import { ordinaryCard } from '../engine/spinResult.ts'
+import { careerHighlights } from '../engine/highlights.ts'
 import { careerNews } from '../engine/editorial.ts'
 import { earnedMilestones } from '../engine/milestones.ts'
 import { overall } from '../engine/player.ts'
 import { makeResult } from '../engine/result.ts'
-import { CAREER_RANKS, COMPETITIONS, POSITIONS, RATING_KEYS, SKILLS, SPIN_KINDS, type Career, type CareerHistory, type CareerResult, type CareerStory, type Choice, type Season, type SpinResult, type Stage } from '../types/game.ts'
+import { CAREER_RANKS, COMPETITIONS, POSITIONS, RATING_KEYS, SKILLS, SPIN_KINDS, type Career, type CareerHighlight, type CareerHistory, type CareerResult, type CareerStory, type Choice, type Season, type SpinResult, type Stage } from '../types/game.ts'
 
 export const SAVE_KEY = 'road-to-madrid.save'
 const VERSION = 2
@@ -89,7 +90,8 @@ function validSeason(value: unknown, index: number): boolean {
     if (before.OVR !== value.ovrStart || after.OVR !== value.ovr || after.POT !== value.pot || after.CON !== value.condition) return false
   }
   const stage = value.stage as Stage
-  return age(value.age) && value.age === B.firstAge + index && whole(stage, 2, 7) &&
+  return (value.balanceVersion === undefined || whole(value.balanceVersion, 1, 100)) &&
+    age(value.age) && value.age === B.firstAge + index && whole(stage, 2, 7) &&
     value.age > (stage === 2 ? B.firstAge - 1 : STAGES[(stage - 1) as Stage].to) && value.age <= STAGES[stage].to &&
     clubId(value.clubId) && number(value.salary, 0, 1000) &&
     numericKeys(value, ['ovrStart', 'ovr', 'pot', 'rating', 'condition'], 1, 99) &&
@@ -152,6 +154,7 @@ function activeCareer(value: unknown, legacy: boolean): value is Career | Legacy
 function completedResult(value: unknown): value is CareerResult {
   if (!object(value) || !text(value.id) || !age(value.age) || !text(value.reason) || !text(value.title) ||
     !profile(value.profile) || !oneOf(CAREER_RANKS, value.rank) ||
+    (value.balanceVersion !== undefined && !whole(value.balanceVersion, 1, 100)) ||
     !whole(value.score, 0, 100) || !whole(value.bestOvr, 1, 99) || !number(value.earnings, 0, 10000) ||
     !firstContract(value.firstContract) || !strings(value.newAchievements)) return false
   if (!numericKeys(value.stats, ['seasons', 'appearances', 'goals', 'assists', 'cleanSheets', 'saves', 'internationals'], 0, 100000) ||
@@ -169,6 +172,13 @@ function validStory(value: unknown): value is CareerStory {
     value.turningPoints.every(point => object(point) && age(point.age) && text(point.headline) && text(point.detail))
 }
 
+function validHighlights(value: unknown): value is CareerHighlight[] {
+  return Array.isArray(value) && value.length <= 5 && value.every(row => object(row) &&
+    text(row.id) && age(row.age) && clubId(row.clubId) && B.rarities.some(candidate => candidate.id === row.rarity) &&
+    text(row.headline) && text(row.summary) && text(row.detail) && text(row.visualId) &&
+    (row.eventId === undefined || text(row.eventId)))
+}
+
 function validHistory(value: unknown): value is CareerHistory {
   return object(value) && Array.isArray(value.seasons) && value.seasons.every(validSeason) &&
     Array.isArray(value.news) && value.news.every(row => object(row) &&
@@ -176,7 +186,7 @@ function validHistory(value: unknown): value is CareerHistory {
 }
 
 export function archiveHistory(career: Career): CareerHistory {
-  const articles = ([2, 3, 4, 5, 6, 7] as const).flatMap(stage => careerNews(career, stage))
+  const articles = ([2, 3, 4, 5, 6, 7] as const).flatMap(stage => careerNews(career, stage, Infinity))
   const supplement = career.events.filter(event => !articles.some(article =>
     article.age === event.age && article.id === `event-${event.id}`))
   return { seasons: career.seasons, news: [...articles, ...supplement]
@@ -257,6 +267,7 @@ export function updateCareer(data: SaveData, active: Career): SaveData {
   }
   const result = makeResult(active, unlocked.filter(id => !earnedInActive.includes(id)))
   result.history = archiveHistory(active)
+  result.highlights = careerHighlights(active, result)
   return {
     ...data, active, earnedInActive, completed: [result, ...data.completed],
     unlocked: [...new Set([...unlocked, ...result.newAchievements])],
@@ -273,6 +284,10 @@ export function loadSave(raw: string | null): { data: SaveData; recovered: boole
     const records = Array.isArray(value.completed) ? value.completed.filter(completedResult) : []
     let recoveredStory = false
     for (const record of records) {
+      if (record.highlights !== undefined && !validHighlights(record.highlights)) {
+        delete record.highlights
+        recoveredStory = true
+      }
       if (record.story !== undefined && !validStory(record.story)) {
         delete record.story
         recoveredStory = true
@@ -280,7 +295,10 @@ export function loadSave(raw: string | null): { data: SaveData; recovered: boole
       if (record.history !== undefined && !validHistory(record.history)) {
         delete record.history
         recoveredStory = true
-      } else if (repairArchive(record)) recoveredStory = true
+      } else if (repairArchive(record)) {
+        delete record.highlights
+        recoveredStory = true
+      }
     }
     const completed = [...new Map(records.map(record => [record.id, record])).values()]
     const legacy = value.version === 1

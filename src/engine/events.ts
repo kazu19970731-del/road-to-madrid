@@ -26,14 +26,18 @@ export function canTrigger(event: OfficialEvent, career: Career, season: Season)
 }
 
 const drawWeighted = (rng: Random, events: readonly OfficialEvent[]) =>
-  weighted(rng, events.map(event => ({ event, chance: event.weight })))?.event
+  weighted(rng, events.map(event => ({ event, chance: event.weight * B.events.drawRarity[event.rarity] })))?.event
 
 function pickOrdinary(rng: Random, context: EventContext, candidates: readonly OfficialEvent[], trigger: OfficialEvent['trigger']) {
   const { career, season, past } = context
   const inMadrid = season.clubId === MADRID_ID
   const rules = B.events
   if (!candidates.length || career.events.some(row => row.age === season.age && getOfficialEvent(row.id))) return undefined
-  if (trigger === 'retirement') return roll(rng, rules.retirementGate) ? drawWeighted(rng, candidates) : undefined
+  if (trigger === 'retirement') {
+    const candidate = drawWeighted(rng, candidates)
+    const gate = rules.retirementGate * (candidate?.rarity === 'UR' ? rules.retirementUrGateScale : 1)
+    return roll(rng, gate) ? candidate : undefined
+  }
   const common = candidates.filter(event => event.category === 'common')
   const clubEvents = candidates.filter(event => event.category !== 'common')
   if (inMadrid && clubEvents.length && past.some(row => row.clubId === MADRID_ID) &&
