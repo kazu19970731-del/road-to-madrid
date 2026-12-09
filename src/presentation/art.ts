@@ -109,3 +109,9 @@ export function momentArt(card: SpinCard, season: Season, result?: CareerResult)
   if (card.eventId === 'C008' && hasOutcome('C008', card.body, 'C008-01')) return MOMENT_ART.remontada
   if (card.honor === 'europe' || ['C006', 'C021', 'C022'].includes(card.eventId ?? '')) return MOMENT_ART.europe
 }
+
+export const STAGE_BACKGROUNDS = {
+  stadium: '/assets/backgrounds/stadium.webp',
+  tunnel: '/assets/backgrounds/tunnel.webp',
+  award: '/assets/backgrounds/award-stage.webp',
+} as const

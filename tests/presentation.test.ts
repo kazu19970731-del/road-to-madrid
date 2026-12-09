@@ -5,7 +5,7 @@ import { simulateResult } from '../scripts/model.ts'
 import { MADRID_ID } from '../src/data/clubs.ts'
 import { OFFICIAL_EVENTS } from '../src/data/officialEvents.ts'
 import { chooseCareer, createCareer, spinSeason, startCareer } from '../src/engine/career.ts'
-import { asVisualId, EVENT_ART, eventArtPaths, legendFarewell, madridDebut, momentArt, MOMENT_ART, resultArt, spinCardArt, WALKOUT_ART } from '../src/presentation/art.ts'
+import { asVisualId, EVENT_ART, eventArtPaths, legendFarewell, madridDebut, momentArt, MOMENT_ART, resultArt, STAGE_BACKGROUNDS, spinCardArt, WALKOUT_ART } from '../src/presentation/art.ts'
 import { completedWalkout, ratingDelta, REVEAL_TIMINGS, revealStyle, WALKOUT_TIMINGS } from '../src/presentation/spin.ts'
 
 test('all 75 events have matching art, rarity timing and a fallback order', () => {
@@ -129,5 +129,15 @@ test('the six moment illustrations preserve confirmed outcomes and regular alter
   const newest = { ...previous, seasons: [won], events: [] }
   assert.equal(completedWalkout(previous, newest, 'spin')?.kind, 'europe')
   assert.equal(completedWalkout(newest, newest, 'spin'), undefined)
-  assert.equal(completedWalkout(previous, { ...newest, seasons: [{ ...won, honors: [] }] }, 'spin'), undefined)
+  assert.equal(completedWalkout(previous, { ...newest, seasons: [{ ...won, honors: [] }] }, 'spin')?.kind, 'debut')
+})
+
+test('all 29 art files are present and the three backgrounds are WebP', () => {
+  const paths = [...Object.values(EVENT_ART), ...Object.values(MOMENT_ART), ...Object.values(STAGE_BACKGROUNDS)]
+  assert.equal(new Set(paths).size, 29)
+  for (const path of paths) {
+    const image = readFileSync(new URL(`../public${path}`, import.meta.url))
+    assert.equal(image.toString('ascii', 0, 4), 'RIFF')
+    assert.equal(image.toString('ascii', 8, 12), 'WEBP')
+  }
 })

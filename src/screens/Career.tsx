@@ -1,3 +1,5 @@
+import { StageArt } from '../components/EventVisual.tsx'
+import { STAGE_BACKGROUNDS } from '../presentation/art.ts'
 import { RATING_LABELS } from '../data/labels.ts'
 import { SpinRatings } from '../components/SpinRatings.tsx'
 import { SPIN_INTERVAL } from '../presentation/spin.ts'
@@ -12,12 +14,13 @@ import { growthOutlook } from '../engine/player.ts'
 import { marketValue, ratingSnapshot, seasonCard } from '../engine/spinResult.ts'
 import type { Career, Choice, Season } from '../types/game.ts'
 
-function Talent({ career, onStart, animate }: { career: Career; onStart: () => void; animate: boolean }) {
+export function Talent({ player, onStart, animate }: { player: Career['player']; onStart: () => void; animate: boolean }) {
   const [skipMotion, setSkipMotion] = useState(false)
-  const { player } = career
   const ratings = ratingSnapshot(player)
   return (
-    <section className="panel">
+    <section className="panel talent-panel">
+      {animate && !skipMotion && (player.rarity === 'SSR' || player.rarity === 'UR') &&
+        <StageArt path={STAGE_BACKGROUNDS.tunnel} className="art-image talent-backdrop" />}
       <h1 tabIndex={-1}>才能抽選</h1>
       <div className={animate && !skipMotion ? 'talent-card card-opening' : 'talent-card'} data-rarity={player.rarity}>
         <div className="talent-portrait" aria-hidden="true"><span className="jersey">{player.position}</span></div>
@@ -158,5 +161,5 @@ export function CareerScreen({ career, onStart, ...props }: {
   onHistory: () => void; newUnlocks: readonly string[]
   freshAge?: number; motion: boolean; toggleMotion: () => void
 }) {
-  return career.phase === 'talent' ? <Talent career={career} onStart={onStart} animate={props.motion} /> : <SeasonLoop career={career} {...props} />
+  return career.phase === 'talent' ? <Talent player={career.player} onStart={onStart} animate={props.motion} /> : <SeasonLoop career={career} {...props} />
 }

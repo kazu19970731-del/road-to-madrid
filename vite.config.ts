@@ -8,5 +8,6 @@ const artFiles = globSync('assets/{events,backgrounds}/*.webp', { cwd: publicDir
 
 export default defineConfig({
   plugins: [react()],
-  define: { __RTM_ART_FILES__: JSON.stringify(artFiles.map(file => '/' + file.replaceAll('\\', '/'))) },
+  define: { __RTM_PRIVATE_PREVIEW__: process.env.CF_PAGES === '1' && process.env.CF_PAGES_BRANCH === 'codex/playable-prototype',
+    __RTM_ART_FILES__: JSON.stringify(artFiles.map(file => '/' + file.replaceAll('\\', '/'))) },
 })

@@ -155,7 +155,7 @@ const root = document.getElementById('root')
 if (!root) throw new Error('App root element was not found')
 
 const view = createRoot(root)
-if (import.meta.env.DEV && window.location.pathname.replace(/\/$/, '') === '/__dev/visuals') {
+if ((import.meta.env.DEV || __RTM_PRIVATE_PREVIEW__) && window.location.pathname.replace(/\/$/, '') === '/__dev/visuals') {
   void import('./screens/VisualPreview.tsx').then(({ VisualPreview }) => view.render(<StrictMode><VisualPreview /></StrictMode>))
 } else {
   view.render(<StrictMode><App /></StrictMode>)
