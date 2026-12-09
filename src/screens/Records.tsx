@@ -1,11 +1,14 @@
 import { useState } from 'react'
 import { BALANCE_VERSION } from '../data/balance.ts'
 import { CareerHighlights } from '../components/CareerHighlights.tsx'
+import { EventVisual } from '../components/EventVisual.tsx'
+import { asVisualId } from '../presentation/art.ts'
 import { savedHighlights } from '../engine/highlights.ts'
 import { RATING_LABELS } from '../data/labels.ts'
 import { seasonHonors } from '../engine/competitions.ts'
 import { HONOR_NAMES, honorName } from '../data/competitions.ts'
 import { ACHIEVEMENTS } from '../data/achievements.ts'
+import { OFFICIAL_EVENTS } from '../data/officialEvents.ts'
 import { clubName } from '../data/clubs.ts'
 import { SpinCard } from '../components/SpinCard.tsx'
 import { SpinRatings } from '../components/SpinRatings.tsx'
@@ -130,11 +133,15 @@ export function Collection({ unlocked }: { unlocked: string[] }) {
       <ul className="entry-list">{ACHIEVEMENTS.map(row => {
         const earned = unlocked.includes(row.id)
         const hidden = 'secret' in row
+        const event = earned && !hidden ? OFFICIAL_EVENTS.find(candidate =>
+          candidate.outcomes.some(outcome => outcome.effects.achievements?.includes(row.id))) : undefined
+        const visual = asVisualId(event?.visualId)
         return (
           <li key={row.id}>
             <p className="eyebrow">{row.category} · {earned ? '獲得済み' : '未獲得'}</p>
             <strong>{achievementName(row)}</strong>
             {!hidden && <p className="muted">{row.condition}</p>}
+            {event && visual && <EventVisual visual={visual} eventId={event.id} />}
           </li>
         )
       })}</ul>
