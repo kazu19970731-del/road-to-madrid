@@ -33,7 +33,8 @@
 - 個別イベントは `public/assets/events/<イベントID>.webp`。例は `C008.webp`。個別画像、共通画像、CSS・SVGの順に使用する。別名を使う場合は `src/presentation/art.ts` のマニフェストを更新する。
 - 第3弾は `transfer`、`national`、`award`、`trophy`、`remontada` の5点（1024×768）。移籍の視察・交渉はメディア、受賞や逆転に届かなかった分岐は試合のビジュアルを使用する。世界最優秀選手賞の専用演出は受賞が確定したときに受賞イラストを表示する。
 - 第2弾は `injury`、`comeback`、`match`、`goalkeeper`、`captain` の5点（1024×768）。コレクションでは、獲得済みの通常イベント実績に対応するイラストを同じ優先順で表示する。イラストは出来事を表し、選手の国籍による切り替えは行わない。
-- ウォークアウトの背景は任意で `public/assets/backgrounds/madrid-tunnel.webp` と `world-award-stage.webp`。マドリード加入成立時のメイン画像には `events/madrid.webp` を使い、読み込めない場合は白いユニフォームのSVGを表示する。受賞演出の黄金トロフィーはSVGを使用する。
+- 第4弾は `comedy`、`private`、`media`、`money`、`golf`、`food`、`retirement` の7点（1024×768）。共通20種類の画像がそろい、引退時の記事にも引退イラストを表示する。
+- ウォークアウトの背景は任意で `public/assets/backgrounds/madrid-tunnel.webp` と `world-award-stage.webp`。マドリード加入成立時のメイン画像には `events/madrid.webp` を使い、読み込めない場合は白いユニフォームのSVGを表示する。受賞演出は `events/award.webp` を使い、読み込めない場合は黄金トロフィーのSVGを表示する。
 - ファイルの配置後は開発サーバーを再起動する。Cloudflare Pagesは次回ビルドで検出する。未配置なら画像リクエストを発行せず、読み込みに失敗した場合も次の素材に切り替える。
 
 ## 検証

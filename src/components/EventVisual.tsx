@@ -3,12 +3,12 @@ import { eventArtPaths, type VisualId } from '../presentation/art.ts'
 
 const presentFiles = new Set(__RTM_ART_FILES__)
 
-function ArtImage({ paths, fallback, className = 'art-image' }: {
-  paths: readonly string[]; fallback: ReactNode; className?: string
+function ArtImage({ paths, fallback, className = 'art-image', loading }: {
+  paths: readonly string[]; fallback: ReactNode; className?: string; loading?: "lazy"
 }) {
   const [failed, setFailed] = useState<string[]>([])
   const source = paths.find(path => presentFiles.has(path) && !failed.includes(path))
-  return source ? <img className={className} src={source} alt="" decoding="async"
+  return source ? <img className={className} src={source} alt="" decoding="async" loading={loading}
     onError={() => setFailed(previous => [...previous, source])} /> : fallback
 }
 
@@ -44,10 +44,10 @@ function EventGlyph({ visual }: { visual: VisualId }) {
   </svg>
 }
 
-export function EventVisual({ visual, eventId }: { visual: VisualId; eventId?: string }) {
+export function EventVisual({ visual, eventId, lazy }: { visual: VisualId; eventId?: string; lazy?: boolean }) {
   const paths = eventArtPaths(eventId, visual)
   return <div className="event-visual" data-art={visual} data-illustrated={paths.some(path => presentFiles.has(path))} aria-hidden="true">
-    <ArtImage key={eventId ?? visual} paths={paths} fallback={<EventGlyph visual={visual} />} />
+    <ArtImage key={eventId ?? visual} paths={paths} loading={lazy ? "lazy" : undefined} fallback={<EventGlyph visual={visual} />} />
   </div>
 }
 

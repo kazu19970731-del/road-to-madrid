@@ -30,10 +30,8 @@ test('all 75 events have matching art, rarity timing and a fallback order', () =
   assert.ok(Object.values(WALKOUT_TIMINGS).every(duration => duration <= 3000))
 })
 
-test('all three illustration batches are bundled through the existing event identifiers', () => {
-  for (const visual of ['growth', 'awakening', 'madrid', 'injury', 'comeback', 'match', 'goalkeeper', 'captain',
-    'transfer', 'national', 'award', 'trophy', 'remontada'] as const) {
-    const path = EVENT_ART[visual]
+test('all twenty illustrations are bundled through the existing event identifiers', () => {
+  for (const [visual, path] of Object.entries(EVENT_ART)) {
     assert.equal(path, `/assets/events/${visual}.webp`)
     const file = readFileSync(new URL(`../public${path}`, import.meta.url))
     assert.equal(file.toString('ascii', 0, 4), 'RIFF')

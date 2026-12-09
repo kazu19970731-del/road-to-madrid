@@ -142,7 +142,7 @@ export function Collection({ unlocked }: { unlocked: string[] }) {
             <strong>{achievementName(row)}</strong>
             {!hidden && <p className="muted">{row.condition}</p>}
             {event && visual && <EventVisual visual={resultArt(visual, event.id, event.outcomes.find(outcome =>
-              outcome.effects.achievements?.includes(row.id))?.text)} eventId={event.id} />}
+              outcome.effects.achievements?.includes(row.id))?.text)} eventId={event.id} lazy />}
           </li>
         )
       })}</ul>
