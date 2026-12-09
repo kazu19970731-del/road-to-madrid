@@ -44,13 +44,14 @@ function EventGlyph({ visual }: { visual: VisualId }) {
   </svg>
 }
 
-export function EventVisual({ visual, eventId, lazy }: { visual: VisualId; eventId?: string; lazy?: boolean }) {
-  const paths = eventArtPaths(eventId, visual)
+export function EventVisual({ visual, eventId, lazy, special }: { visual: VisualId; eventId?: string; lazy?: boolean; special?: string }) {
+  const common = eventArtPaths(eventId, visual)
+  const paths = special ? [special, ...common] : common
   return <div className="event-visual" data-art={visual} data-illustrated={paths.some(path => presentFiles.has(path))} aria-hidden="true">
     <ArtImage key={eventId ?? visual} paths={paths} loading={lazy ? "lazy" : undefined} fallback={<EventGlyph visual={visual} />} />
   </div>
 }
 
-export function StageArt({ path, fallback = null, className }: { path: string; fallback?: ReactNode; className?: string }) {
-  return <ArtImage paths={[path]} fallback={fallback} className={className} />
+export function StageArt({ path, alternate, fallback = null, className }: { path: string; alternate?: string; fallback?: ReactNode; className?: string }) {
+  return <ArtImage paths={alternate ? [path, alternate] : [path]} fallback={fallback} className={className} />
 }

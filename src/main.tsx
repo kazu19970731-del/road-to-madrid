@@ -91,7 +91,7 @@ function App() {
       setNotice(STORAGE_FAILURE)
     }
     setData(updated)
-    const walkout = motion && action && previous ? completedWalkout(previous, next, action) : undefined
+    const walkout = motion && action && previous ? completedWalkout(previous, next, action, updated.completed.find(row => row.id === next.id)) : undefined
     setCue(walkout)
     setFreshAge(motion && !walkout && action === 'spin' ? next.seasons.at(-1)?.age : undefined)
   }
@@ -143,6 +143,7 @@ function App() {
           history={archiveId ? archive?.history : active ? archiveHistory(active) : undefined}
           profile={archiveId ? archive?.profile : active?.player}
           story={archiveId ? archive?.story : result?.story}
+          result={archiveId ? archive : result}
           back={() => navigate(archiveId ? 'records' : 'career')} />}
       </main>
     </Layout>

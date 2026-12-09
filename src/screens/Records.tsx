@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { BALANCE_VERSION } from '../data/balance.ts'
 import { CareerHighlights } from '../components/CareerHighlights.tsx'
 import { EventVisual } from '../components/EventVisual.tsx'
-import { asVisualId, resultArt } from '../presentation/art.ts'
+import { asVisualId, legendFarewell, MOMENT_ART, resultArt } from '../presentation/art.ts'
 import { savedHighlights } from '../engine/highlights.ts'
 import { RATING_LABELS } from '../data/labels.ts'
 import { seasonHonors } from '../engine/competitions.ts'
@@ -76,10 +76,12 @@ export function CareerResultScreen({ result, unlocked, replay, openCollection, o
           <div><dt>生涯年俸</dt><dd><EuroAmount millions={result.earnings} /></dd></div>
         </dl>
       </div>
-      <CareerHighlights highlights={savedHighlights(result)} />
+      {legendFarewell(result, lastSeason ?? result.history?.seasons.at(-1)) &&
+        <EventVisual visual="retirement" special={MOMENT_ART.farewell} />}
+      <CareerHighlights highlights={savedHighlights(result)} result={result} />
       {lastSeason?.spin && <details className="panel final-spin" open={animate || undefined}>
         <summary>最終シーズンの結果</summary>
-        <SpinCard season={lastSeason} card={lastSeason.spin.card} newUnlocks={result.newAchievements} animate={animate} />
+        <SpinCard season={lastSeason} card={lastSeason.spin.card} newUnlocks={result.newAchievements} animate={animate} result={result} />
         <SpinRatings now={lastSeason.spin.after} spin={lastSeason.spin} animate={animate} />
       </details>}
       <div className="panel">
@@ -124,6 +126,13 @@ export function CareerResultScreen({ result, unlocked, replay, openCollection, o
   )
 }
 
+const earnedMoment: Readonly<Record<string, string>> = {
+  'event-b005': MOMENT_ART.presentation,
+  'event-b009': MOMENT_ART.award,
+  'event-c008': MOMENT_ART.remontada,
+  'event-c022': MOMENT_ART.europe,
+}
+
 export function Collection({ unlocked }: { unlocked: string[] }) {
   const count = visibleAchievements.filter(row => unlocked.includes(row.id)).length
   return (
@@ -142,7 +151,7 @@ export function Collection({ unlocked }: { unlocked: string[] }) {
             <strong>{achievementName(row)}</strong>
             {!hidden && <p className="muted">{row.condition}</p>}
             {event && visual && <EventVisual visual={resultArt(visual, event.id, event.outcomes.find(outcome =>
-              outcome.effects.achievements?.includes(row.id))?.text)} eventId={event.id} lazy />}
+              outcome.effects.achievements?.includes(row.id))?.text)} eventId={event.id} special={earnedMoment[row.id]} lazy />}
           </li>
         )
       })}</ul>

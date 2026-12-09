@@ -1,5 +1,7 @@
 import { getOfficialEvent } from '../data/officialEvents.ts'
-import type { SpinCard } from '../types/game.ts'
+import { MADRID_ID } from '../data/clubs.ts'
+import { seasonHonors } from '../engine/competitions.ts'
+import type { CareerResult, Season, SpinCard } from '../types/game.ts'
 
 export const EVENT_ART = {
   injury: '/assets/events/injury.webp',
@@ -69,4 +71,41 @@ export function resultArt(visual: VisualId, eventId?: string, outcomeText?: stri
 export function spinCardArt(card: SpinCard): VisualId {
   if (card.kind === 'contract' && card.headline === '契約に届かず') return 'match'
   return resultArt(asVisualId(card.visualId) ?? defaultVisual[card.kind], card.eventId, card.body)
+}
+
+export const MOMENT_ART = {
+  presentation: '/assets/events/event_presentation.webp',
+  debut: '/assets/events/event_debut.webp',
+  remontada: '/assets/events/event_remontada.webp',
+  award: '/assets/events/event_world_best.webp',
+  europe: '/assets/events/event_european_glory.webp',
+  farewell: '/assets/events/event_farewell_legend.webp',
+} as const
+
+export function hasOutcome(eventId: string, text: string, outcomeId: string): boolean {
+  return getOfficialEvent(eventId)?.outcomes.some(row => row.id === outcomeId && row.text === text) ?? false
+}
+
+export function madridDebut(season: Season, seasons: readonly Season[]) {
+  return season.clubId === MADRID_ID && season.appearances > 0 &&
+    !seasons.some(row => row.age < season.age && row.clubId === MADRID_ID && row.appearances > 0)
+}
+
+export function legendFarewell(result: CareerResult | undefined, season: Season | undefined): boolean {
+  if (!result?.madrid?.legend || !season || season.clubId !== MADRID_ID || season.age !== result.age) return false
+  // These are the existing regular retirement results. Other reasons can be forced by setbacks.
+  return result.reason === '42歳のシーズンを終え、長い現役生活に区切りをつけた。' ||
+    result.reason === '体力や出場機会の変化を受け、今季限りで現役を引退した。'
+}
+
+export function momentArt(card: SpinCard, season: Season, result?: CareerResult) {
+  const honors = seasonHonors(season)
+  if (card.eventId === 'C025' && hasOutcome('C025', card.body, 'C025-01') && legendFarewell(result, season)) return MOMENT_ART.farewell
+  if (season.clubId === MADRID_ID && (card.kind === 'madrid' ||
+      card.eventId === 'B005' && hasOutcome('B005', card.body, 'B005-01'))) return MOMENT_ART.presentation
+  if (honors.includes('worldPlayer') && (card.kind === 'worldPlayer' ||
+      card.eventId === 'B009' && hasOutcome('B009', card.body, 'B009-01'))) return MOMENT_ART.award
+  if (season.clubId !== MADRID_ID || !honors.includes('europe')) return undefined
+  if (card.eventId === 'C008' && hasOutcome('C008', card.body, 'C008-01')) return MOMENT_ART.remontada
+  if (card.honor === 'europe' || ['C006', 'C021', 'C022'].includes(card.eventId ?? '')) return MOMENT_ART.europe
 }

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useId, useRef } from 'react'
 import type { CSSProperties } from 'react'
-import { WALKOUT_ART } from '../presentation/art.ts'
+import { EVENT_ART, MOMENT_ART, WALKOUT_ART } from '../presentation/art.ts'
 import { WALKOUT_TIMINGS, type WalkoutCue } from '../presentation/spin.ts'
 import { StageArt } from './EventVisual.tsx'
 
@@ -53,7 +53,13 @@ export function Walkout({ cue, onFinish }: { cue: WalkoutCue; onFinish: () => vo
   finish.current = onFinish
   const titleId = useId()
   const duration = WALKOUT_TIMINGS[cue.kind]
-  const art = WALKOUT_ART[cue.kind]
+  const intro = cue.kind === 'madrid' || cue.kind === 'award' ? WALKOUT_ART[cue.kind] : undefined
+  const feature = cue.kind === 'madrid' ? MOMENT_ART.presentation : MOMENT_ART[cue.kind]
+  const common = intro?.feature ?? EVENT_ART[cue.kind === 'europe' ? 'trophy' : cue.kind === 'farewell' ? 'retirement' : 'remontada']
+  const title = {
+    madrid: 'WELCOME TO MADRID', award: '世界最優秀選手賞受賞', remontada: '運命の92分48秒',
+    europe: '欧州制覇', farewell: 'レジェンドの引退',
+  }[cue.kind]
   const dismiss = useCallback(() => {
     const entry = dialog.current
     if (!entry?.open) return
@@ -77,17 +83,22 @@ export function Walkout({ cue, onFinish }: { cue: WalkoutCue; onFinish: () => vo
     <div className="walkout-stage">
       <div className="walkout-scene" aria-hidden="true">
         {cue.kind === 'madrid' && <Tunnel />}
-        <StageArt key={cue.kind} path={art.background} />
+        {intro && <StageArt key={cue.kind} path={intro.background} />}
         <span className="walkout-beam" />
       </div>
       <div className="walkout-content">
-        <StageArt path={art.feature} className="art-image walkout-mark walkout-picture" fallback={<WalkoutMark kind={cue.kind} />} />
+        <div className={`walkout-art${intro ? ' walkout-art-staged' : ''}`}>
+          {intro && <StageArt path={intro.feature} className="art-image walkout-mark walkout-picture walkout-intro" />}
+          <StageArt path={feature} alternate={common} className="art-image walkout-mark walkout-picture walkout-finale"
+            fallback={<WalkoutMark kind={cue.kind} />} />
+        </div>
         <div className="walkout-copy">
           <h2 id={titleId} lang={cue.kind === 'madrid' ? 'en' : 'ja'}>
-            {cue.kind === 'madrid' ? 'WELCOME TO MADRID' : '世界最優秀選手賞受賞'}
+            {title}
           </h2>
           <p className="walkout-player">{cue.player}</p>
           <p className="walkout-detail">{cue.club} · {cue.age}歳{cue.kind === 'madrid' && 'で加入'}</p>
+          {cue.detail && <p className="walkout-detail">{cue.detail}</p>}
         </div>
       </div>
       <button type="button" autoFocus className="secondary walkout-skip" onClick={dismiss}>演出をスキップ</button>

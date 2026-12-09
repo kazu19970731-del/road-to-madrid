@@ -4,14 +4,14 @@ import { displaySavedText, RATING_LABELS } from '../data/labels.ts'
 import { seasonHonors } from '../engine/competitions.ts'
 import { HONOR_NAMES, honorName } from '../data/competitions.ts'
 import { ACHIEVEMENTS } from '../data/achievements.ts'
-import { RATING_KEYS, type Season, type SpinCard as Card } from '../types/game.ts'
-import { spinCardArt } from '../presentation/art.ts'
+import { RATING_KEYS, type CareerResult, type Season, type SpinCard as Card } from '../types/game.ts'
+import { momentArt, spinCardArt } from '../presentation/art.ts'
 import { revealStyle } from '../presentation/spin.ts'
 import { EventVisual } from './EventVisual.tsx'
 import { signed } from './SpinRatings.tsx'
 
-export function SpinCard({ season, card, newUnlocks, animate = false }: {
-  season: Season; card: Card; newUnlocks: readonly string[]; animate?: boolean
+export function SpinCard({ season, card, newUnlocks, animate = false, result }: {
+  season: Season; card: Card; newUnlocks: readonly string[]; animate?: boolean; result?: CareerResult
 }) {
   const style = revealStyle(card, season)
   const visual = spinCardArt(card)
@@ -33,7 +33,7 @@ export function SpinCard({ season, card, newUnlocks, animate = false }: {
       data-tone={style.tone} data-treatment={style.treatment}
       style={{ '--reveal-time': `${style.duration}ms` } as CSSProperties}
       aria-label={`${season.age}歳のイベント`}>
-      <EventVisual visual={visual} eventId={card.eventId} />
+      <EventVisual visual={visual} eventId={card.eventId} special={momentArt(card, season, result)} />
       <div className="spin-card-text">
         <p className="spin-card-label">{season.age}歳 <span aria-hidden="true">·</span> {season.clubId ? clubName(season.clubId) : 'アカデミー'} <span aria-hidden="true">·</span> {card.rarity} EVENT</p>
         <h2>{heading}</h2>

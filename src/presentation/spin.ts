@@ -1,9 +1,11 @@
 import { MADRID_ID, clubName } from '../data/clubs.ts'
+import { legendFarewell } from './art.ts'
+import { HONOR_NAMES } from '../data/competitions.ts'
 import { seasonHonors } from '../engine/competitions.ts'
-import type { Career, RatingKey, RatingSnapshot, Season, SpinCard, SpinResult } from '../types/game.ts'
+import type { Career, CareerResult, RatingKey, RatingSnapshot, Season, SpinCard, SpinResult } from '../types/game.ts'
 
 export const REVEAL_TIMINGS = { N: 250, R: 400, SR: 700, SSR: 1500, UR: 2450 } as const
-export const WALKOUT_TIMINGS = { madrid: 2800, award: 2650 } as const
+export const WALKOUT_TIMINGS = { madrid: 2800, award: 2650, remontada: 1500, europe: 1500, farewell: 2450 } as const
 export const SPIN_INTERVAL = 400
 
 const lightByRarity = { N: 'normal', R: 'reveal', SR: 'blue', SSR: 'purple', UR: 'gold' } as const
@@ -32,11 +34,15 @@ export function ratingDelta(key: RatingKey, now: RatingSnapshot, spin?: SpinResu
   return { total, event, ordinary: total - event }
 }
 
-export type WalkoutCue =
-  | { kind: 'madrid'; player: string; club: string; age: number }
-  | { kind: 'award'; player: string; club: string; age: number }
+export type WalkoutCue = {
+  kind: keyof typeof WALKOUT_TIMINGS
+  player: string
+  club: string
+  age: number
+  detail?: string
+}
 
-export function completedWalkout(previous: Career, next: Career, action: 'choice' | 'spin'): WalkoutCue | undefined {
+export function completedWalkout(previous: Career, next: Career, action: 'choice' | 'spin', result?: CareerResult): WalkoutCue | undefined {
   if (action === 'choice') {
     const accepted = next.decisions.at(-1)
     if (previous.phase === 'decision' && previous.clubId !== MADRID_ID && next.clubId === MADRID_ID &&
@@ -46,9 +52,19 @@ export function completedWalkout(previous: Career, next: Career, action: 'choice
     }
   } else {
     const season = next.seasons.at(-1)
-    if (next.seasons.length === previous.seasons.length + 1 && season?.age === previous.age &&
-        seasonHonors(season).includes('worldPlayer')) {
-      return { kind: 'award', player: next.player.name, club: clubName(season.clubId), age: season.age }
+    if (next.seasons.length !== previous.seasons.length + 1 || !season || season.age !== previous.age) return
+    const base = { player: next.player.name, club: clubName(season.clubId), age: season.age }
+    if (!previous.retirement && next.retirement && result && legendFarewell(result, season)) {
+      return { ...base, kind: 'farewell', detail: `${result.title} · ${result.stats.appearances}試合・${result.stats.goals}得点` }
+    }
+    const honors = seasonHonors(season)
+    if (honors.includes('worldPlayer')) return { ...base, kind: 'award' }
+    if (season.clubId === MADRID_ID && honors.includes('europe')) {
+      const comeback = next.events.find(row => row.age === season.age && row.clubId === MADRID_ID && row.id === 'C008' &&
+        (row.outcomeId ? row.outcomeId === 'C008-01' : row.branch === 0))
+      return comeback
+        ? { ...base, kind: 'remontada', detail: '92分48秒の同点弾から劇的優勝！' }
+        : { ...base, kind: 'europe', detail: `${HONOR_NAMES.europe}優勝${season.spin?.milestones.includes('europe') ? ' · 実績「欧州の頂点」' : ''}` }
     }
   }
   return undefined

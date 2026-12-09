@@ -5,7 +5,7 @@ import { simulateResult } from '../scripts/model.ts'
 import { MADRID_ID } from '../src/data/clubs.ts'
 import { OFFICIAL_EVENTS } from '../src/data/officialEvents.ts'
 import { chooseCareer, createCareer, spinSeason, startCareer } from '../src/engine/career.ts'
-import { asVisualId, EVENT_ART, eventArtPaths, resultArt, spinCardArt, WALKOUT_ART } from '../src/presentation/art.ts'
+import { asVisualId, EVENT_ART, eventArtPaths, legendFarewell, madridDebut, momentArt, MOMENT_ART, resultArt, spinCardArt, WALKOUT_ART } from '../src/presentation/art.ts'
 import { completedWalkout, ratingDelta, REVEAL_TIMINGS, revealStyle, WALKOUT_TIMINGS } from '../src/presentation/spin.ts'
 
 test('all 75 events have matching art, rarity timing and a fallback order', () => {
@@ -58,7 +58,7 @@ test('Madrid walkout requires a newly committed decision and world award require
   const joined = chooseCareer(career, chosen.choice.id)
   assert.equal(completedWalkout(career, joined, 'choice')?.kind, 'madrid')
   assert.equal(completedWalkout(joined, joined, 'choice'), undefined)
-  assert.equal(completedWalkout(joined, spinSeason(joined), 'spin'), undefined)
+  assert.notEqual(completedWalkout(joined, spinSeason(joined), 'spin')?.kind, 'madrid')
 
   const full = simulateResult(143, 'random').career
   const award = full.seasons.find(season => season.honors.includes('worldPlayer'))!
@@ -95,4 +95,39 @@ test('result art reserves celebration images for completed outcomes', () => {
   assert.equal(resultArt('transfer', 'B001'), 'media')
   assert.equal(resultArt('transfer', 'B002'), 'media')
   assert.equal(spinCardArt({ kind: 'contract', rarity: 'R', headline: '契約に届かず', body: '' }), 'match')
+})
+
+test('the six moment illustrations preserve confirmed outcomes and regular alternatives', () => {
+  for (const path of Object.values(MOMENT_ART)) {
+    const file = readFileSync(new URL(`../public${path}`, import.meta.url))
+    assert.equal(file.toString('ascii', 8, 12), 'WEBP')
+  }
+  const run = simulateResult(2, 'balancedMadrid')
+  const debut = run.career.seasons.find(row => row.clubId === MADRID_ID && row.appearances > 0)!
+  assert.ok(madridDebut(debut, run.career.seasons))
+  assert.ok(!madridDebut({ ...debut, appearances: 0 }, run.career.seasons))
+  assert.ok(!madridDebut({ ...debut, age: debut.age + 1 }, run.career.seasons))
+
+  const won = { ...debut, eligible: ['europe' as const], honors: ['europe' as const], competitions: undefined }
+  const event = OFFICIAL_EVENTS.find(row => row.id === 'C008')!
+  const card = { kind: 'event' as const, headline: event.headline, eventId: event.id, rarity: event.rarity, body: event.outcomes[0].text }
+  assert.equal(momentArt(card, won), MOMENT_ART.remontada)
+  assert.equal(momentArt({ ...card, body: event.outcomes[1].text }, won), undefined)
+  assert.equal(momentArt(card, { ...won, honors: [] }), undefined)
+  assert.equal(momentArt({ ...card, eventId: undefined, kind: 'trophy', honor: 'europe' }, won), MOMENT_ART.europe)
+  const award = { ...card, kind: 'worldPlayer' as const, eventId: undefined }
+  assert.equal(momentArt(award, { ...debut, clubId: 'london-regent', honors: ['worldPlayer'] }), MOMENT_ART.award)
+  assert.equal(momentArt(award, { ...debut, honors: [] }), undefined)
+
+  const result = { ...run.result, age: debut.age, madrid: { ...run.result.madrid!, legend: true },
+    reason: '体力や出場機会の変化を受け、今季限りで現役を引退した。' }
+  assert.ok(legendFarewell(result, debut))
+  assert.ok(!legendFarewell({ ...result, reason: '長期離脱から復帰を目指したが、現役を離れる決断をした。' }, debut))
+  assert.ok(!legendFarewell({ ...result, madrid: { ...result.madrid, legend: false } }, debut))
+
+  const previous = { ...run.career, age: won.age, seasons: [], retirement: null }
+  const newest = { ...previous, seasons: [won], events: [] }
+  assert.equal(completedWalkout(previous, newest, 'spin')?.kind, 'europe')
+  assert.equal(completedWalkout(newest, newest, 'spin'), undefined)
+  assert.equal(completedWalkout(previous, { ...newest, seasons: [{ ...won, honors: [] }] }, 'spin'), undefined)
 })

@@ -1,12 +1,12 @@
 import { EventVisual } from '../components/EventVisual.tsx'
-import { asVisualId, resultArt, spinCardArt } from '../presentation/art.ts'
+import { asVisualId, legendFarewell, madridDebut, momentArt, MOMENT_ART, resultArt, spinCardArt } from '../presentation/art.ts'
 import { OFFICIAL_EVENTS } from '../data/officialEvents.ts'
 import { displaySavedText, RATING_LABELS } from '../data/labels.ts'
 import { seasonHonors } from '../engine/competitions.ts'
 import { COMPETITIONS } from '../types/game.ts'
 import { honorName } from '../data/competitions.ts'
 import { clubName } from '../data/clubs.ts'
-import type { CareerHistory, CareerStory, Profile } from '../types/game.ts'
+import type { CareerHistory, CareerResult, CareerStory, Profile } from '../types/game.ts'
 
 function HistoryArticle({ article, shownEvent }: {
   article: CareerHistory['news'][number]; shownEvent?: string
@@ -22,14 +22,14 @@ function HistoryArticle({ article, shownEvent }: {
   </article>
 }
 
-export function HistoryScreen({ history, profile, story, back }: { history?: CareerHistory; profile?: Profile; story?: CareerStory; back: () => void }) {
+export function HistoryScreen({ history, profile, story, result, back }: { history?: CareerHistory; profile?: Profile; story?: CareerStory; result?: CareerResult; back: () => void }) {
   return (
     <section className="panel">
       <h1 tabIndex={-1}>シーズン履歴</h1>
       {profile && <p>{profile.name} · {profile.position}</p>}
       {story && <details className="record"><summary>引退時の記事</summary>
         <h2>{displaySavedText(story.headline)}</h2>
-        <EventVisual visual="retirement" lazy />
+        <EventVisual visual="retirement" special={legendFarewell(result, history?.seasons.at(-1)) ? MOMENT_ART.farewell : undefined} lazy />
         <p>{displaySavedText(story.feature)}</p>
         <ol>{story.turningPoints.map(point => <li key={`${point.age}-${point.headline}`}>
           <strong>{point.age}歳 · {displaySavedText(point.headline)}</strong><p>{displaySavedText(point.detail)}</p>
@@ -44,7 +44,11 @@ export function HistoryScreen({ history, profile, story, back }: { history?: Car
               <summary>{season.age}歳 · {season.clubId ? clubName(season.clubId) : 'アカデミー'}
                 {season.spin && <strong> · {displaySavedText(season.spin.card.headline)}</strong>}
               </summary>
-              {season.spin && <EventVisual visual={spinCardArt(season.spin.card)} eventId={season.spin.card.eventId} lazy />}
+              {season.spin && <EventVisual visual={spinCardArt(season.spin.card)} eventId={season.spin.card.eventId} special={momentArt(season.spin.card, season, result)} lazy />}
+              {madridDebut(season, history.seasons) && <figure>
+                <EventVisual visual="madrid" special={MOMENT_ART.debut} lazy />
+                <figcaption>マドリードでの初出場シーズン</figcaption>
+              </figure>}
               <p>{RATING_LABELS.OVR} {season.ovrStart} → {season.ovr} · {RATING_LABELS.POT} {season.pot} · {RATING_LABELS.CON} {season.condition}</p>
               {season.clubId && <p>{season.appearances}試合 · {season.goals}得点 · {season.assists}アシスト
                 {profile?.position === 'GK' && ` · ${season.saves}セーブ`}</p>}
