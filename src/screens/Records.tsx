@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { BALANCE_VERSION } from '../data/balance.ts'
 import { CareerHighlights } from '../components/CareerHighlights.tsx'
 import { EventVisual } from '../components/EventVisual.tsx'
-import { asVisualId } from '../presentation/art.ts'
+import { asVisualId, resultArt } from '../presentation/art.ts'
 import { savedHighlights } from '../engine/highlights.ts'
 import { RATING_LABELS } from '../data/labels.ts'
 import { seasonHonors } from '../engine/competitions.ts'
@@ -141,7 +141,8 @@ export function Collection({ unlocked }: { unlocked: string[] }) {
             <p className="eyebrow">{row.category} · {earned ? '獲得済み' : '未獲得'}</p>
             <strong>{achievementName(row)}</strong>
             {!hidden && <p className="muted">{row.condition}</p>}
-            {event && visual && <EventVisual visual={visual} eventId={event.id} />}
+            {event && visual && <EventVisual visual={resultArt(visual, event.id, event.outcomes.find(outcome =>
+              outcome.effects.achievements?.includes(row.id))?.text)} eventId={event.id} />}
           </li>
         )
       })}</ul>

@@ -1,6 +1,6 @@
 import { clubName } from '../data/clubs.ts'
 import { displaySavedText } from '../data/labels.ts'
-import { asVisualId } from '../presentation/art.ts'
+import { asVisualId, resultArt } from '../presentation/art.ts'
 import type { CareerHighlight } from '../types/game.ts'
 import { EventVisual } from './EventVisual.tsx'
 
@@ -11,7 +11,7 @@ export function CareerHighlights({ highlights }: { highlights: readonly CareerHi
     {highlights.length > 0 && <ol className="highlight-list">
       {highlights.map((highlight, index) => <li key={highlight.id} className={index === 0 ? 'highlight-lead' : 'highlight-sub'}
         data-rarity={highlight.rarity}>
-        <EventVisual visual={asVisualId(highlight.visualId) ?? 'match'} eventId={highlight.eventId} />
+        <EventVisual visual={resultArt(asVisualId(highlight.visualId) ?? 'match', highlight.eventId, highlight.summary)} eventId={highlight.eventId} />
         <div>
           <p className="highlight-meta">
             <strong>{highlight.rarity}</strong> · {highlight.age}歳 · {highlight.clubId ? clubName(highlight.clubId) : '所属クラブなし'}

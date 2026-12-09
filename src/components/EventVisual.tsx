@@ -45,8 +45,9 @@ function EventGlyph({ visual }: { visual: VisualId }) {
 }
 
 export function EventVisual({ visual, eventId }: { visual: VisualId; eventId?: string }) {
-  return <div className="event-visual" data-art={visual} aria-hidden="true">
-    <ArtImage key={eventId ?? visual} paths={eventArtPaths(eventId, visual)} fallback={<EventGlyph visual={visual} />} />
+  const paths = eventArtPaths(eventId, visual)
+  return <div className="event-visual" data-art={visual} data-illustrated={paths.some(path => presentFiles.has(path))} aria-hidden="true">
+    <ArtImage key={eventId ?? visual} paths={paths} fallback={<EventGlyph visual={visual} />} />
   </div>
 }
 

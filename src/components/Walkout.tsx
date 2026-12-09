@@ -81,9 +81,7 @@ export function Walkout({ cue, onFinish }: { cue: WalkoutCue; onFinish: () => vo
         <span className="walkout-beam" />
       </div>
       <div className="walkout-content">
-        {'feature' in art
-          ? <StageArt path={art.feature} className="art-image walkout-mark walkout-picture" fallback={<WalkoutMark kind={cue.kind} />} />
-          : <WalkoutMark kind={cue.kind} />}
+        <StageArt path={art.feature} className="art-image walkout-mark walkout-picture" fallback={<WalkoutMark kind={cue.kind} />} />
         <div className="walkout-copy">
           <h2 id={titleId} lang={cue.kind === 'madrid' ? 'en' : 'ja'}>
             {cue.kind === 'madrid' ? 'WELCOME TO MADRID' : '世界最優秀選手賞受賞'}

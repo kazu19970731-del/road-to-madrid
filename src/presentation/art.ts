@@ -1,3 +1,6 @@
+import { getOfficialEvent } from '../data/officialEvents.ts'
+import type { SpinCard } from '../types/game.ts'
+
 export const EVENT_ART = {
   injury: '/assets/events/injury.webp',
   comeback: '/assets/events/comeback.webp',
@@ -25,7 +28,7 @@ export type VisualId = keyof typeof EVENT_ART
 
 export const WALKOUT_ART = {
   madrid: { background: '/assets/backgrounds/madrid-tunnel.webp', feature: EVENT_ART.madrid },
-  award: { background: '/assets/backgrounds/world-award-stage.webp' },
+  award: { background: '/assets/backgrounds/world-award-stage.webp', feature: EVENT_ART.award },
 } as const
 
 const eventOverrides: Readonly<Partial<Record<string, string>>> = {
@@ -43,4 +46,27 @@ export function eventArtPaths(eventId: string | undefined, visualId: VisualId) {
   const custom = eventId && (eventOverrides[eventId] ??
     (/^[ABC]\d{3}$/.test(eventId) ? `/assets/events/${eventId}.webp` : undefined))
   return custom ? [custom, EVENT_ART[visualId]] : [EVENT_ART[visualId]]
+}
+
+const defaultVisual: Record<SpinCard['kind'], VisualId> = {
+  normal: 'growth', event: 'match', injury: 'injury', contract: 'transfer',
+  madrid: 'madrid', worldPlayer: 'award', trophy: 'trophy',
+}
+
+const victoryOutcome: Readonly<Record<string, string>> = {
+  B006: 'B006-01', B007: 'B007-01', C010: 'C010-01', C011: 'C011-01', C020: 'C020-01',
+}
+
+export function resultArt(visual: VisualId, eventId?: string, outcomeText?: string): VisualId {
+  if (eventId === 'B001' || eventId === 'B002') return 'media'
+  if (eventId === 'B008') return 'match'
+  const required = eventId && victoryOutcome[eventId]
+  if (!required || !eventId) return visual
+  const outcome = getOfficialEvent(eventId)?.outcomes.find(row => row.id === required)
+  return outcome && outcome.text === outcomeText ? visual : 'match'
+}
+
+export function spinCardArt(card: SpinCard): VisualId {
+  if (card.kind === 'contract' && card.headline === '契約に届かず') return 'match'
+  return resultArt(asVisualId(card.visualId) ?? defaultVisual[card.kind], card.eventId, card.body)
 }

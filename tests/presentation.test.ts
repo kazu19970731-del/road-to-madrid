@@ -5,7 +5,7 @@ import { simulateResult } from '../scripts/model.ts'
 import { MADRID_ID } from '../src/data/clubs.ts'
 import { OFFICIAL_EVENTS } from '../src/data/officialEvents.ts'
 import { chooseCareer, createCareer, spinSeason, startCareer } from '../src/engine/career.ts'
-import { asVisualId, EVENT_ART, eventArtPaths, WALKOUT_ART } from '../src/presentation/art.ts'
+import { asVisualId, EVENT_ART, eventArtPaths, resultArt, spinCardArt, WALKOUT_ART } from '../src/presentation/art.ts'
 import { completedWalkout, ratingDelta, REVEAL_TIMINGS, revealStyle, WALKOUT_TIMINGS } from '../src/presentation/spin.ts'
 
 test('all 75 events have matching art, rarity timing and a fallback order', () => {
@@ -30,8 +30,9 @@ test('all 75 events have matching art, rarity timing and a fallback order', () =
   assert.ok(Object.values(WALKOUT_TIMINGS).every(duration => duration <= 3000))
 })
 
-test('both illustration batches are bundled through the existing event identifiers', () => {
-  for (const visual of ['growth', 'awakening', 'madrid', 'injury', 'comeback', 'match', 'goalkeeper', 'captain'] as const) {
+test('all three illustration batches are bundled through the existing event identifiers', () => {
+  for (const visual of ['growth', 'awakening', 'madrid', 'injury', 'comeback', 'match', 'goalkeeper', 'captain',
+    'transfer', 'national', 'award', 'trophy', 'remontada'] as const) {
     const path = EVENT_ART[visual]
     assert.equal(path, `/assets/events/${visual}.webp`)
     const file = readFileSync(new URL(`../public${path}`, import.meta.url))
@@ -39,6 +40,7 @@ test('both illustration batches are bundled through the existing event identifie
     assert.equal(file.toString('ascii', 8, 12), 'WEBP')
   }
   assert.equal(WALKOUT_ART.madrid.feature, EVENT_ART.madrid)
+  assert.equal(WALKOUT_ART.award.feature, EVENT_ART.award)
 })
 
 test('Madrid walkout requires a newly committed decision and world award requires a new honor', () => {
@@ -80,4 +82,19 @@ test('rating deltas separate an event effect from ordinary movement without muta
   assert.equal(total, spin.after.OVR - spin.before.OVR)
   assert.equal(ordinary + event, total)
   assert.equal(JSON.stringify(spin), saved)
+})
+
+test('result art reserves celebration images for completed outcomes', () => {
+  for (const id of ['B006', 'B007', 'C010', 'C011', 'C020']) {
+    const event = OFFICIAL_EVENTS.find(row => row.id === id)!
+    const visual = asVisualId(event.visualId)!
+    assert.equal(resultArt(visual, id, event.outcomes[0].text), visual)
+    for (const outcome of event.outcomes.slice(1)) {
+      assert.equal(resultArt(visual, id, outcome.text), 'match')
+    }
+    assert.equal(resultArt(visual, id), 'match')
+  }
+  assert.equal(resultArt('transfer', 'B001'), 'media')
+  assert.equal(resultArt('transfer', 'B002'), 'media')
+  assert.equal(spinCardArt({ kind: 'contract', rarity: 'R', headline: '契約に届かず', body: '' }), 'match')
 })

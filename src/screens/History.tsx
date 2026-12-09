@@ -1,3 +1,5 @@
+import { EventVisual } from '../components/EventVisual.tsx'
+import { spinCardArt } from '../presentation/art.ts'
 import { displaySavedText, RATING_LABELS } from '../data/labels.ts'
 import { seasonHonors } from '../engine/competitions.ts'
 import { COMPETITIONS } from '../types/game.ts'
@@ -26,6 +28,7 @@ export function HistoryScreen({ history, profile, story, back }: { history?: Car
               <summary>{season.age}歳 · {season.clubId ? clubName(season.clubId) : 'アカデミー'}
                 {season.spin && <strong> · {displaySavedText(season.spin.card.headline)}</strong>}
               </summary>
+              {season.spin && <EventVisual visual={spinCardArt(season.spin.card)} eventId={season.spin.card.eventId} />}
               <p>{RATING_LABELS.OVR} {season.ovrStart} → {season.ovr} · {RATING_LABELS.POT} {season.pot} · {RATING_LABELS.CON} {season.condition}</p>
               {season.clubId && <p>{season.appearances}試合 · {season.goals}得点 · {season.assists}アシスト
                 {profile?.position === 'GK' && ` · ${season.saves}セーブ`}</p>}

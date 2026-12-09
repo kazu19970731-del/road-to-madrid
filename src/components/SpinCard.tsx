@@ -5,21 +5,16 @@ import { seasonHonors } from '../engine/competitions.ts'
 import { HONOR_NAMES, honorName } from '../data/competitions.ts'
 import { ACHIEVEMENTS } from '../data/achievements.ts'
 import { RATING_KEYS, type Season, type SpinCard as Card } from '../types/game.ts'
-import { asVisualId, type VisualId } from '../presentation/art.ts'
+import { spinCardArt } from '../presentation/art.ts'
 import { revealStyle } from '../presentation/spin.ts'
 import { EventVisual } from './EventVisual.tsx'
 import { signed } from './SpinRatings.tsx'
-
-const defaultVisual: Record<Card['kind'], VisualId> = {
-  normal: 'growth', event: 'match', injury: 'injury', contract: 'transfer',
-  madrid: 'madrid', worldPlayer: 'award', trophy: 'trophy',
-}
 
 export function SpinCard({ season, card, newUnlocks, animate = false }: {
   season: Season; card: Card; newUnlocks: readonly string[]; animate?: boolean
 }) {
   const style = revealStyle(card, season)
-  const visual = asVisualId(card.visualId) ?? defaultVisual[card.kind]
+  const visual = spinCardArt(card)
   const impact = card.kind === 'event' || card.eventId ? season.spin?.eventChanges : undefined
   const changes = RATING_KEYS.slice(0, 4).flatMap(key => impact?.[key] ? [`${RATING_LABELS[key]} ${signed(impact[key])}`] : [])
   const heading = card.kind === 'trophy' && card.honor
