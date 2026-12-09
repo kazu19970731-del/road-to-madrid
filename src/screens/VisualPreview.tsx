@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react'
+import { SeasonReveal } from '../components/SeasonReveal.tsx'
 import { Talent } from './Career.tsx'
 import { SpinCard } from '../components/SpinCard.tsx'
 import { SpinRatings } from '../components/SpinRatings.tsx'
 import { Walkout } from '../components/Walkout.tsx'
 import { MADRID_ID } from '../data/clubs.ts'
 import { getOfficialEvent } from '../data/officialEvents.ts'
-import { useReducedMotion } from '../presentation/motion.ts'
+import { MOTION_LABELS, motionTime, useReducedMotion, type MotionMode } from '../presentation/motion.ts'
 import { REVEAL_TIMINGS, WALKOUT_TIMINGS, type WalkoutCue } from '../presentation/spin.ts'
 import type { Player, Rarity, RatingSnapshot, Season, SpinCard as Card } from '../types/game.ts'
 
@@ -13,7 +14,7 @@ const examples = [
   { label: 'N', id: 'A006', branch: 1 }, { label: 'R', id: 'A007', branch: 1 },
   { label: 'SR', id: 'A008', branch: 1 }, { label: 'SSR', id: 'C019', branch: 0 },
   { label: 'UR', id: 'C022', branch: 0 },
-  { label: '怪我', id: 'A001', branch: 1 }, { label: '挫折', id: 'A016', branch: 2 },
+  { label: '怪我', id: 'A001', branch: 1 }, { label: '希少な挫折', id: 'A016', branch: 2 },
   { label: 'マドリード加入', id: 'B005', branch: 0, walkout: 'madrid' },
   { label: '世界最優秀選手賞', id: 'B009', branch: 0, walkout: 'award' },
   { label: '歴史的な大逆転', id: 'C008', branch: 0, walkout: 'remontada' },
@@ -71,23 +72,26 @@ export function VisualPreview() {
   const [take, setTake] = useState(0)
   const [playing, setPlaying] = useState(false)
   const [cue, setCue] = useState<WalkoutCue>()
+  const [selectedMode, setMode] = useState<MotionMode>('standard')
   const reducedMotion = useReducedMotion()
   const { season, card, after, achievements, cue: nextCue } = sample(example)
-  const duration = nextCue ? WALKOUT_TIMINGS[nextCue.kind] : REVEAL_TIMINGS[card.rarity]
+  const walkoutKind = nextCue?.kind
+  const mode = reducedMotion ? 'off' : selectedMode
+  const duration = motionTime(nextCue ? WALKOUT_TIMINGS[nextCue.kind] : REVEAL_TIMINGS[card.rarity], mode)
+  const rare = card.rarity === 'SSR' || card.rarity === 'UR'
 
   useEffect(() => {
-    if (reducedMotion) {
-      setPlaying(false)
-      setCue(undefined)
-    }
-  }, [reducedMotion])
+    if (!playing || walkoutKind || rare) return
+    const timer = setTimeout(() => setPlaying(false), duration)
+    return () => clearTimeout(timer)
+  }, [playing, duration, rare, walkoutKind])
 
   function play(selected: Example) {
     setTalent(undefined)
     setExample(selected)
     setTake(value => value + 1)
     setPlaying(true)
-    setCue(reducedMotion ? undefined : sample(selected).cue)
+    setCue(sample(selected).cue)
   }
 
   function stop() {
@@ -101,6 +105,9 @@ export function VisualPreview() {
       <h1>演出プレビュー</h1>
       <p className="muted">演出を選ぶと、その場で再生します。</p>
     </header>
+    <label>演出モード <select value={selectedMode} onChange={event => { stop(); setMode(event.target.value as MotionMode) }}>
+      {Object.entries(MOTION_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+    </select></label>
     <div className="preview-options" role="group" aria-label="初期才能">
       {talents.map(rarity => <button key={rarity} type="button" className="secondary"
         aria-pressed={talent === rarity} onClick={() => { stop(); setTalent(rarity); setTake(value => value + 1) }}>
@@ -112,16 +119,17 @@ export function VisualPreview() {
         aria-pressed={!talent && item.label === example.label} onClick={() => play(item)}>{item.label}</button>)}
     </div>
     {talent ? <Talent key={take} player={{ ...talentSample, rarity: talent }}
-      animate={!reducedMotion} onStart={() => setTalent(undefined)} /> : <section className="preview-result" aria-label="選択した演出">
+      animate={mode !== 'off'} mode={mode} onStart={() => setTalent(undefined)} /> : <section className="preview-result" aria-label="選択した演出">
       <div className="preview-controls">
         <span>{example.label} · {card.rarity} · {duration / 1000}秒</span>
         <button className="secondary" type="button" onClick={stop}>演出をスキップ</button>
       </div>
       <div className="preview-frame" key={take}>
-        <SpinCard season={season} card={card} newUnlocks={achievements} animate={playing && !reducedMotion && !nextCue} />
-        <SpinRatings now={after} spin={season.spin} animate={playing && !reducedMotion && !nextCue} />
+        <SpinCard season={season} card={card} newUnlocks={achievements} duration={duration} animate={playing && mode !== 'off' && !nextCue && !rare} />
+        <SpinRatings now={after} spin={season.spin} animate={playing && mode !== 'off' && !nextCue && !rare} />
       </div>
     </section>}
-    {!reducedMotion && cue && <Walkout cue={cue} onFinish={stop} />}
+    {cue && <Walkout cue={cue} mode={mode} onFinish={stop} />}
+    {playing && !cue && rare && <SeasonReveal season={season} card={card} mode={mode} newUnlocks={achievements} onFinish={stop} />}
   </main>
 }

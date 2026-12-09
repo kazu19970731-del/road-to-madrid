@@ -1,0 +1,136 @@
+:root {
+  --career-card: #162235;
+  --career-line: #34445c;
+  --career-gold: #f2d58d;
+  --career-muted: #a8b5c7;
+  --career-up: #4ade80;
+  --career-down: #f87171;
+  --card-corner: .88rem;
+  --card-gap: .8rem;
+  --card-shadow: 0 .6rem 1.5rem #03060e60;
+  --foil-n: #9ca3af; --foil-r: #60a5fa; --foil-sr: #bb86fc; --foil-ssr: #f2cd73; --foil-ur: #f8e9ba;
+}
+[data-rarity="N"] { --foil: var(--foil-n); }
+[data-rarity="R"] { --foil: var(--foil-r); }
+[data-rarity="SR"] { --foil: var(--foil-sr); }
+[data-rarity="SSR"] { --foil: var(--foil-ssr); }
+[data-rarity="UR"] { --foil: var(--foil-ur); }
+[data-screen="career"] .header { padding-block: .35rem; }
+[data-screen="career"] .header nav button { min-height: 42px; }
+.season-loop { gap: var(--card-gap); padding-block-end: calc(7rem + env(safe-area-inset-bottom)); }
+.season-loop .positive { color: var(--career-up); }
+.season-loop .negative { color: var(--career-down); }
+.career-progress {
+  display: flex; align-items: center; gap: 1rem; border-inline-start: 2px solid var(--gold);
+  padding: .4rem .8rem; color: var(--career-muted); font-size: .78rem;
+}
+.career-progress strong { color: var(--white); }
+.player-docket {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: clamp(.35rem, 2vw, .85rem);
+  background: linear-gradient(126deg, #202f47, var(--career-card) 52%, #101c30);
+  border-color: var(--career-line); border-radius: var(--card-corner); box-shadow: var(--card-shadow);
+}
+.roster-profile, .roster-rating { min-width: 0; }
+.roster-kit {
+  position: relative; display: grid; place-items: center; inline-size: clamp(2.65rem, 13vw, 5rem);
+  aspect-ratio: .85; border: 1px solid var(--career-line); border-radius: .45rem;
+  background: repeating-linear-gradient(130deg,#25334b 0 1px,#16243a 1px 8px);
+}
+.roster-kit .jersey {
+  display: grid; place-items: center; width: 82%; height: 68%; clip-path: polygon(18% 3%,36% 0,41% 14%,59% 14%,64% 0,82% 3%,100% 32%,81% 47%,74% 39%,76% 100%,24% 100%,26% 39%,19% 47%,0 32%);
+  background: linear-gradient(145deg,#f5f2e9,#bcc7d9 70%,#d2b677); color: #0b1220; font-size: .62rem; font-weight: 900;
+}
+.roster-rating { display: grid; text-align: end; color: var(--career-muted); font-size: .67rem; }
+.roster-rating strong { color: var(--career-gold); font-size: clamp(2.2rem, 8vw, 3.5rem); line-height: 1; font-variant-numeric: tabular-nums; }
+.spin-card-wide {
+  display: grid; padding: 0; gap: 0; overflow: hidden; border-radius: var(--card-corner);
+  box-shadow: var(--card-shadow), inset 0 0 0 2px color-mix(in srgb,var(--foil),transparent 64%);
+}
+.spin-card-wide .event-visual, .spin-card-wide .event-visual[data-illustrated="true"] {
+  inline-size: 100%; aspect-ratio: 4 / 3; border: 0; border-block-end: 1px solid var(--foil); border-radius: 0;
+}
+.spin-card-wide .event-visual::after { inset: .45rem; }
+.spin-card-wide .event-glyph { inline-size: 27%; }
+.spin-card-wide .spin-card-text { padding: .65rem .85rem .85rem; }
+.spin-card-wide[data-tone="standard"] .spin-card-label { font-size: .78rem; }
+.season-loop .spin-stat dt { letter-spacing: 0; font-size: clamp(.57rem, 2vw, .76rem); overflow-wrap: anywhere; }
+.season-loop .spin-stat dd strong { font-size: 1.12rem; }
+.season-totals { padding: .65rem .8rem; border: 1px solid var(--career-line); border-radius: var(--card-corner); background: var(--career-card); }
+.season-numbers { inline-size: 100%; }
+.season-numbers dl { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); text-align: center; }
+.season-numbers dd { font-size: 1.25rem; font-variant-numeric: tabular-nums; }
+.season-numbers dd small { font-size: .72rem; }
+.season-secondary { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .5rem; margin-block: .75rem; }
+.season-secondary dt, .season-utilities label { color: var(--career-muted); font-size: .78rem; }
+.season-utilities { flex-wrap: wrap; align-items: center; justify-content: space-between; }
+.season-utilities select { min-height: 44px; }
+.spin-dock { background: linear-gradient(0deg,#0b1220 70%,#0b1220ef); }
+.spin-button {
+  min-height: 57px; background: linear-gradient(174deg,#fff1bd 0%,#efd393 32%,#bd9450 53%,#e6c785 91%);
+  border: 1px solid #f6dba1; box-shadow: inset 0 1px #fff7db, 0 4px 0 #69502c, 0 8px 24px #03050c99;
+}
+.spin-button:not([data-pending]) strong { font-size: 1.8rem; letter-spacing: .14em; }
+.spin-button:active:not([data-pending]) { transform: translateY(2px); box-shadow: 0 2px 0 #69502c; }
+.season-skip { justify-self: end; }
+.walkout-action {
+  display: flex; justify-content: center; margin-block-start: .55rem;
+  padding: .45rem max(.55rem,env(safe-area-inset-right)) max(.45rem,env(safe-area-inset-bottom));
+  background: #0b1220e8; position: sticky; inset-block-end: 0; z-index: 2;
+}
+.walkout-action button { min-height: 44px; min-width: min(100%, 10rem); }
+.walkout[data-revealed="true"] *, .talent-panel[data-playing="false"] .talent-details { animation: none !important; }
+.walkout[data-revealed="true"] .walkout-intro, .walkout[data-revealed="true"] .walkout-recognition { display: none; }
+.walkout[data-revealed="true"] .walkout-background { opacity: .72; }
+.walkout-stage { padding-block: 1rem .55rem; gap: .35rem; }
+.walkout-outcome { text-align: center; color: var(--career-muted); font-size: .82rem; }
+.walkout[data-revealed="false"] .walkout-outcome { animation: end-detail var(--walkout-time) both; }
+.walkout[data-revealed="false"] .walkout-player,
+.walkout[data-revealed="false"] .walkout-detail { animation: end-detail var(--walkout-time) both; }
+.walkout[data-walkout="award"] .walkout-finale { animation-name: award-art-reveal; }
+.walkout[data-walkout="award"] .walkout-copy { animation-name: award-text-reveal; }
+.rare-season-result { display: grid; gap: .55rem; max-inline-size: 29rem; margin-inline: auto; width: 100%; }
+.rare-season-result .spin-card { border-color: var(--foil); }
+.rare-season-result .event-visual { inline-size: min(32%, 8rem); }
+.walkout[data-revealed="false"] .rare-season-result { animation: rare-card-reveal var(--walkout-time) both; }
+.walkout[data-revealed="false"] .rare-season-result .ratings-board { animation: end-detail var(--walkout-time) both; }
+.talent-panel[data-playing="true"] .talent-details { animation: rare-card-reveal var(--talent-time) both; }
+@keyframes rare-card-reveal { 0%, 24% { opacity: 0; transform: translateY(.5rem); } 65%, 100% { opacity: 1; transform: none; } }
+@keyframes award-art-reveal { 0%, 43% { opacity: 0; } 53%, 100% { opacity: 1; } }
+@keyframes award-text-reveal { 0%, 67% { opacity: 0; } 76%, 100% { opacity: 1; } }
+@keyframes end-detail { 0%, 82% { opacity: 0; } 92%, 100% { opacity: 1; } }
+@media (max-width: 36rem) {
+  .walkout { height: 100dvh; }
+  .walkout-stage { min-block-size: 100%; }
+}
+@media (prefers-reduced-motion: reduce) { .spin-button:active:not([data-pending]) { transform: none; } }
+
+/* Time marks follow the eight-second joining and award sequences at either speed. */
+@keyframes madrid-intro {
+  0%, 43%, 72%, 100% { opacity: 0; }
+  47%, 66% { opacity: 1; }
+}
+@keyframes madrid-finale {
+  0%, 68% { opacity: 0; }
+  73%, 100% { opacity: 1; }
+}
+@keyframes award-intro {
+  0%, 18%, 48%, 100% { opacity: 0; }
+  23%, 41% { opacity: 1; }
+}
+.walkout[data-walkout="madrid"] .walkout-beam { animation-name: madrid-lights; }
+@keyframes madrid-lights { 0%, 24% { opacity: 0; } 43%, 100% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .walkout *, .talent-panel *, .season-loop * { animation: none !important; }
+}
+
+.spin-card[data-rarity="R"] { --foil: var(--foil-r); }
+.spin-card[data-rarity="SR"] { --foil: var(--foil-sr); }
+.spin-card[data-rarity="SSR"] { --foil: var(--foil-ssr); }
+.spin-card[data-rarity="UR"] { --foil: var(--foil-ur); }
+.spin-card[data-rarity="R"][data-tone="standard"] { --light: var(--foil-r); }
+.spin-card[data-rarity="SR"][data-tone="standard"] { --light: var(--foil-sr); }
+.spin-card[data-rarity="SSR"][data-tone="standard"] { --light: var(--foil-ssr); }
+.spin-card[data-rarity="UR"][data-tone="standard"] { --light: var(--foil-ur); }
+.rare-season-result .spin-card-wide .event-visual { inline-size: 100%; }
+.event-more { margin-block-start: .35rem; color: var(--career-muted); font-size: .83rem; }
+.event-more summary { cursor: pointer; }

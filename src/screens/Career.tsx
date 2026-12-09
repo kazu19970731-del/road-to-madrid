@@ -1,9 +1,12 @@
+import { seasonHonors } from '../engine/competitions.ts'
+import { honorName } from '../data/competitions.ts'
 import { StageArt } from '../components/EventVisual.tsx'
 import { STAGE_BACKGROUNDS } from '../presentation/art.ts'
 import { RATING_LABELS } from '../data/labels.ts'
-import { SpinRatings } from '../components/SpinRatings.tsx'
-import { SPIN_INTERVAL } from '../presentation/spin.ts'
-import { useEffect, useRef, useState } from 'react'
+import { signed, SpinRatings } from '../components/SpinRatings.tsx'
+import { MOTION_LABELS, motionTime, type MotionMode } from '../presentation/motion.ts'
+import { REVEAL_TIMINGS, SPIN_INTERVAL } from '../presentation/spin.ts'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { BALANCE as B } from '../data/balance.ts'
 import { choiceName, clubName, getClub, MADRID_ID } from '../data/clubs.ts'
 import { TALENT_COPY } from '../data/editorial.ts'
@@ -12,17 +15,27 @@ import { SpinCard } from '../components/SpinCard.tsx'
 import { DECISION_AGES } from '../engine/career.ts'
 import { growthOutlook } from '../engine/player.ts'
 import { marketValue, ratingSnapshot, seasonCard } from '../engine/spinResult.ts'
-import type { Career, Choice, Season } from '../types/game.ts'
+import { SKILLS, type Career, type Choice, type Season } from '../types/game.ts'
 
-export function Talent({ player, onStart, animate }: { player: Career['player']; onStart: () => void; animate: boolean }) {
-  const [skipMotion, setSkipMotion] = useState(false)
+export function Talent({ player, onStart, animate, mode = animate ? 'standard' : 'off' }: {
+  player: Career['player']; onStart: () => void; animate: boolean; mode?: MotionMode
+}) {
+  const [revealed, setRevealed] = useState(false)
   const ratings = ratingSnapshot(player)
+  const special = player.rarity === 'SSR' || player.rarity === 'UR'
+  const duration = special ? motionTime(REVEAL_TIMINGS[player.rarity], mode) : 0
+  const playing = !revealed && duration > 0
+  useEffect(() => {
+    if (!playing) return
+    const timer = setTimeout(() => setRevealed(true), duration)
+    return () => clearTimeout(timer)
+  }, [duration, playing])
   return (
-    <section className="panel talent-panel">
-      {animate && !skipMotion && (player.rarity === 'SSR' || player.rarity === 'UR') &&
-        <StageArt path={STAGE_BACKGROUNDS.tunnel} className="art-image talent-backdrop" />}
+    <section className="panel talent-panel" style={{ '--talent-time': `${duration}ms` } as CSSProperties}
+      data-playing={playing} onClick={() => { if (playing) setRevealed(true) }}>
       <h1 tabIndex={-1}>才能抽選</h1>
-      <div className={animate && !skipMotion ? 'talent-card card-opening' : 'talent-card'} data-rarity={player.rarity}>
+      {special && mode !== 'off' && <StageArt path={STAGE_BACKGROUNDS.tunnel} className="art-image talent-backdrop" />}
+      <div className={playing ? 'talent-card card-opening' : 'talent-card'} data-rarity={player.rarity}>
         <div className="talent-portrait" aria-hidden="true"><span className="jersey">{player.position}</span></div>
         <div className="talent-details">
           <strong className="talent-rarity">{player.rarity}</strong>
@@ -33,8 +46,10 @@ export function Talent({ player, onStart, animate }: { player: Career['player'];
         </div>
       </div>
       <div className="actions">
-        <button className="primary" type="button" onClick={onStart}>進路を選ぶ</button>
-        {animate && !skipMotion && <button className="secondary motion-skip" type="button" onClick={() => setSkipMotion(true)}>演出をスキップ</button>}
+        {playing ? <button key="skip" className="secondary motion-skip" type="button" onClick={event => {
+          event.stopPropagation(); setRevealed(true)
+        }}>演出をスキップ</button> :
+          <button key="start" className="primary" type="button" onClick={onStart}>進路を選ぶ</button>}
       </div>
     </section>
   )
@@ -73,10 +88,10 @@ function KeyNumbers({ season, career }: { season: Season; career: Career }) {
   )
 }
 
-function SeasonLoop({ career, onSpin, onChoose, onHistory, newUnlocks, freshAge, motion, toggleMotion }: {
+function SeasonLoop({ career, onSpin, onChoose, onHistory, newUnlocks, freshAge, mode, motionMode, changeMotion, skip }: {
   career: Career; onSpin: (age: number) => void; onChoose: (id: string) => void
   onHistory: () => void; newUnlocks: readonly string[]
-  freshAge?: number; motion: boolean; toggleMotion: () => void
+  freshAge?: number; mode: MotionMode; motionMode: MotionMode; changeMotion: (mode: MotionMode) => void; skip: () => void
 }) {
   const [locked, setLocked] = useState(false)
   const lockUntil = useRef(0)
@@ -86,7 +101,9 @@ function SeasonLoop({ career, onSpin, onChoose, onHistory, newUnlocks, freshAge,
   const { player, age } = career
   const pending = career.phase === 'decision'
   const last = career.seasons.at(-1)
-  const card = last ? seasonCard(career, last) : undefined
+  const card = last ? last.spin?.card ?? seasonCard(career, last) : undefined
+  const ratings = ratingSnapshot(player)
+  const ovrDelta = last?.spin ? last.spin.after.OVR - last.spin.before.OVR : 0
   const home = career.clubId ? clubName(career.clubId) : career.academyId
     ? career.decisions[0]?.choice.name ?? '育成選手' : '育成選手'
   const joining = career.clubId === MADRID_ID && last?.clubId !== MADRID_ID &&
@@ -105,27 +122,29 @@ function SeasonLoop({ career, onSpin, onChoose, onHistory, newUnlocks, freshAge,
     unlock.current = setTimeout(() => setLocked(false), SPIN_INTERVAL)
   }
 
-  const fresh = motion && freshAge !== undefined && freshAge === last?.age
-  const eventResult = last && card && <div aria-live="polite" aria-atomic="true">
-    <SpinCard key={last.age} season={last} card={card} newUnlocks={newUnlocks} animate={fresh} />
+  const fresh = mode !== 'off' && freshAge !== undefined && freshAge === last?.age
+  const eventResult = last && card && <div className="season-event" aria-live="polite" aria-atomic="true" onClick={() => { if (fresh) skip() }}>
+    <SpinCard key={last.age} season={last} card={card} newUnlocks={newUnlocks} animate={fresh} cinematic duration={motionTime(REVEAL_TIMINGS[card.rarity], mode)} />
   </div>
 
   return (
     <section className="season-loop">
-      <header className="player-docket">
-        <div>
-          <p className="player-meta">{player.nationality} · {player.position} <span className="talent-label" data-rarity={player.rarity}>{player.rarity}</span></p>
-          <h1 tabIndex={-1}>{player.name}</h1>
-          <p className="player-club">現在の所属 · {home}</p>
-        </div>
+      <div className="career-progress">
         <p className="player-age"><strong>{age}</strong><small> 歳</small></p>
-      </header>
-      <div className="season-utilities">
-        <button type="button" className="secondary" onClick={onHistory}>履歴を見る</button>
-        <button type="button" className="secondary motion-skip" aria-pressed={!motion} onClick={toggleMotion}>
-          {motion ? '演出をオフ' : '演出をオン'}
-        </button>
+        <div><p>キャリア進捗 <strong>{career.seasons.length}シーズン完了</strong></p><p>{last ? `直近の結果 · ${last.age}歳` : '最初のシーズン'}</p></div>
       </div>
+      <header className="player-docket">
+        <div className="roster-kit" aria-hidden="true"><span className="jersey">{player.position}</span></div>
+        <div className="roster-profile">
+          <p className="player-meta">{player.nationality} · {POSITIONS_LABEL[player.position]} <span className="talent-label" data-rarity={player.rarity}>{player.rarity}</span></p>
+          <h1 tabIndex={-1}>{player.name}</h1>
+          <p className="player-club">{home}</p>
+        </div>
+        <div className="roster-rating"><span>総合能力</span><strong>{ratings.OVR}</strong>
+          {last?.spin && <span className={ovrDelta > 0 ? 'positive' : ovrDelta < 0 ? 'negative' : 'muted'}>{signed(ovrDelta)}</span>}
+          <span>ポテンシャル {ratings.POT}</span>
+        </div>
+      </header>
       {joining && <div className="madrid-signing" data-kind="madrid" data-rarity="UR">
         <strong>♛ {clubName(MADRID_ID)}加入</strong>
       </div>}
@@ -138,18 +157,38 @@ function SeasonLoop({ career, onSpin, onChoose, onHistory, newUnlocks, freshAge,
           </div>
         </section>
       )}
-      <SpinRatings key={last?.age ?? 0} now={ratingSnapshot(player)} spin={last?.spin} animate={fresh} />
       {!pending && eventResult}
+      {fresh && <button className="secondary season-skip" type="button" onClick={skip}>演出をスキップ</button>}
+      <SpinRatings key={last?.age ?? 0} now={ratings} spin={last?.spin} animate={fresh} keys={SKILLS} />
       <div className="season-totals">
         {last ? <KeyNumbers season={last} career={career} /> : <p className="muted">15歳シーズンから開始</p>}
-        <div className="market-value"><small>推定市場価値</small><strong><EuroAmount millions={marketValue(career)} /></strong></div>
       </div>
+      <details className="record season-detail">
+        <summary>シーズン詳細・設定</summary>
+        <dl className="season-secondary">
+          <div><dt>知名度</dt><dd>{ratings.REP}</dd></div>
+          <div><dt>コンディション</dt><dd>{ratings.CON}</dd></div>
+          <div><dt>市場価値</dt><dd><EuroAmount millions={marketValue(career)} /></dd></div>
+          {last?.clubId && <>
+            <div><dt>年俸</dt><dd><EuroAmount millions={last.salary} /></dd></div>
+            <div><dt>クラブ評価</dt><dd>{last.clubRating}</dd></div>
+            <div><dt>代表</dt><dd>{last.international ? '選出' : '選出なし'}</dd></div>
+            <div><dt>タイトル</dt><dd>{seasonHonors(last).map(honor => honorName(honor, last.clubId)).join('・') || 'なし'}</dd></div>
+          </>}
+        </dl>
+        <div className="season-utilities">
+          <button type="button" className="secondary" onClick={onHistory}>履歴を見る</button>
+          <label>演出モード <select value={motionMode} onChange={event => changeMotion(event.target.value as MotionMode)}>
+            {Object.entries(MOTION_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+          </select></label>
+        </div>
+      </details>
       <div className="spin-dock">
         <p className="spin-countdown">{nextStep}</p>
         <button type="button" className="spin-button" onClick={spin}
-          aria-disabled={pending || locked} data-pending={pending ? 'true' : undefined} data-pressed={motion && locked || undefined}
+          aria-disabled={pending || locked} data-pending={pending ? 'true' : undefined} data-pressed={mode !== 'off' && locked || undefined}
           onKeyDown={event => { if (event.repeat && (event.key === 'Enter' || event.key === ' ')) event.preventDefault() }}>
-          <strong>SPIN！</strong><span>{age}歳のシーズン</span>
+          <strong>{pending ? '進路・移籍を選択' : 'SPIN'}</strong><span>{pending ? '' : '次のシーズンへ'}</span>
         </button>
       </div>
     </section>
@@ -159,7 +198,7 @@ function SeasonLoop({ career, onSpin, onChoose, onHistory, newUnlocks, freshAge,
 export function CareerScreen({ career, onStart, ...props }: {
   career: Career; onStart: () => void; onSpin: (age: number) => void; onChoose: (id: string) => void
   onHistory: () => void; newUnlocks: readonly string[]
-  freshAge?: number; motion: boolean; toggleMotion: () => void
+  freshAge?: number; mode: MotionMode; motionMode: MotionMode; changeMotion: (mode: MotionMode) => void; skip: () => void
 }) {
-  return career.phase === 'talent' ? <Talent player={career.player} onStart={onStart} animate={props.motion} /> : <SeasonLoop career={career} {...props} />
+  return career.phase === 'talent' ? <Talent player={career.player} onStart={onStart} animate={props.mode !== 'off'} mode={props.mode} /> : <SeasonLoop career={career} {...props} />
 }

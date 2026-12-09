@@ -27,7 +27,8 @@ test('all 75 events have matching art, rarity timing and a fallback order', () =
   assert.deepEqual(eventArtPaths(undefined, 'growth'), [EVENT_ART.growth])
   assert.deepEqual(eventArtPaths('DEV-017', 'growth'), [EVENT_ART.growth])
   assert.equal(asVisualId('missing'), undefined)
-  assert.ok(Object.values(WALKOUT_TIMINGS).every(duration => duration <= 3000))
+  assert.deepEqual(Object.values(REVEAL_TIMINGS), [600, 1000, 2000, 4000, 6000])
+  assert.deepEqual(WALKOUT_TIMINGS, { madrid: 8000, award: 8000, debut: 4000, remontada: 5000, europe: 6000, legend: 7000, farewell: 7000 })
 })
 
 test('all twenty illustrations are bundled through the existing event identifiers', () => {

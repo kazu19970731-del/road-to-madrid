@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useId, useRef } from 'react'
-import type { CSSProperties } from 'react'
+import { useId } from 'react'
+import { RevealDialog } from './RevealDialog.tsx'
+import { motionTime, type MotionMode } from '../presentation/motion.ts'
 import { EVENT_ART, MOMENT_ART, STAGE_BACKGROUNDS, WALKOUT_ART } from '../presentation/art.ts'
 import { WALKOUT_TIMINGS, type WalkoutCue } from '../presentation/spin.ts'
 import { StageArt } from './EventVisual.tsx'
@@ -47,12 +48,8 @@ function WalkoutMark({ kind }: { kind: WalkoutCue['kind'] }) {
   </svg>
 }
 
-export function Walkout({ cue, onFinish }: { cue: WalkoutCue; onFinish: () => void }) {
-  const dialog = useRef<HTMLDialogElement>(null)
-  const finish = useRef(onFinish)
-  finish.current = onFinish
-  const titleId = useId()
-  const duration = WALKOUT_TIMINGS[cue.kind]
+export function Walkout({ cue, onFinish, mode = 'standard', children }: { cue: WalkoutCue; onFinish: () => void; mode?: MotionMode; children?: React.ReactNode }) {
+  const duration = motionTime(WALKOUT_TIMINGS[cue.kind], mode)
   const intro = cue.kind === 'madrid' || cue.kind === 'award' ? WALKOUT_ART[cue.kind] : undefined
   const feature = cue.kind === 'madrid' ? MOMENT_ART.presentation : cue.kind === 'legend' ? MOMENT_ART.farewell : MOMENT_ART[cue.kind]
   const background = cue.kind === 'madrid' || cue.kind === 'debut' ? STAGE_BACKGROUNDS.tunnel
@@ -62,27 +59,7 @@ export function Walkout({ cue, onFinish }: { cue: WalkoutCue; onFinish: () => vo
     madrid: 'WELCOME TO MADRID', award: '世界最優秀選手賞受賞', remontada: '運命の92分48秒',
     europe: '欧州制覇', farewell: 'レジェンドの引退', debut: 'マドリード初出場', legend: 'レジェンド認定',
   }[cue.kind]
-  const dismiss = useCallback(() => {
-    const entry = dialog.current
-    if (!entry?.open) return
-    entry.close()
-    finish.current()
-  }, [])
-
-  useEffect(() => {
-    const entry = dialog.current
-    entry?.showModal()
-    const timeout = setTimeout(dismiss, duration)
-    return () => {
-      clearTimeout(timeout)
-      entry?.close()
-    }
-  }, [dismiss, duration])
-
-  return <dialog ref={dialog} className="walkout" data-walkout={cue.kind} aria-labelledby={titleId}
-    style={{ '--walkout-time': `${duration}ms` } as CSSProperties}
-    onCancel={event => { event.preventDefault(); dismiss() }}>
-    <div className="walkout-stage">
+  return <RevealDialog duration={duration} label={title} kind={cue.kind} onFinish={onFinish}>
       <div className="walkout-scene" aria-hidden="true">
         {cue.kind === 'madrid' && <Tunnel />}
         <StageArt key={background} path={background} className="art-image walkout-background" />
@@ -97,7 +74,7 @@ export function Walkout({ cue, onFinish }: { cue: WalkoutCue; onFinish: () => vo
         </div>
         <div className="walkout-copy">
           {cue.kind === 'award' && <p className="eyebrow" lang="en">WORLD PLAYER OF THE YEAR</p>}
-          <h2 id={titleId} lang={cue.kind === 'madrid' ? 'en' : 'ja'}>
+          <h2 lang={cue.kind === 'madrid' ? 'en' : 'ja'}>
             {title}
           </h2>
           <p className="walkout-player">{cue.player}</p>
@@ -106,7 +83,6 @@ export function Walkout({ cue, onFinish }: { cue: WalkoutCue; onFinish: () => vo
           {cue.achievement && <p className="walkout-detail">{cue.achievement}</p>}
         </div>
       </div>
-      <button type="button" autoFocus className="secondary walkout-skip" onClick={dismiss}>演出をスキップ</button>
-    </div>
-  </dialog>
+      {children && <div className="walkout-outcome">{children}</div>}
+  </RevealDialog>
 }

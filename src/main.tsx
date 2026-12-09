@@ -1,9 +1,14 @@
 import { StrictMode, useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Layout, type Screen } from './components/Layout.tsx'
+import { SeasonReveal } from './components/SeasonReveal.tsx'
+import { ACHIEVEMENTS } from './data/achievements.ts'
+import { RATING_LABELS } from './data/labels.ts'
+import { RATING_KEYS } from './types/game.ts'
+import { signed } from './components/SpinRatings.tsx'
 import { Walkout } from './components/Walkout.tsx'
-import { completedWalkout, type WalkoutCue } from './presentation/spin.ts'
-import { useReducedMotion } from './presentation/motion.ts'
+import { completedWalkout, REVEAL_TIMINGS, SPIN_INTERVAL, type WalkoutCue } from './presentation/spin.ts'
+import { MOTION_KEY, motionTime, readMotionMode, useReducedMotion, type MotionMode } from './presentation/motion.ts'
 import { chooseCareer, createCareer, spinSeason, startCareer } from './engine/career.ts'
 import { CareerScreen } from './screens/Career.tsx'
 import { HistoryScreen } from './screens/History.tsx'
@@ -32,32 +37,30 @@ function App() {
   const [archiveId, setArchiveId] = useState<string>()
   const [notice, setNotice] = useState(initial.notice)
   const current = useRef(data)
+  const resumeAt = useRef(0)
   const main = useRef<HTMLElement>(null)
   const { active } = data
   const [cue, setCue] = useState<WalkoutCue>()
   const [freshAge, setFreshAge] = useState<number>()
-  const [motionEnabled, setMotionEnabled] = useState(true)
+  const [heldAge, setHeldAge] = useState<number>()
+  const [motionMode, setMotionMode] = useState(readMotionMode)
   const reducedMotion = useReducedMotion()
-  const motion = motionEnabled && !reducedMotion
+  const mode = reducedMotion ? 'off' : motionMode
+  const motion = mode !== 'off'
 
-  useEffect(() => {
-    if (!motion) {
-      setFreshAge(undefined)
-      setCue(undefined)
-    }
-  }, [motion])
-
-  function toggleMotion() {
-    setMotionEnabled(enabled => !enabled)
+  function changeMotion(nextMode: MotionMode) {
+    setMotionMode(nextMode)
     setFreshAge(undefined)
-    setCue(undefined)
+    try { localStorage.setItem(MOTION_KEY, nextMode) } catch { /* Keep the session setting. */ }
   }
 
   function finishWalkout() {
+    resumeAt.current = performance.now() + SPIN_INTERVAL
     setCue(undefined)
+    setHeldAge(undefined)
     const nextControl = main.current?.querySelector<HTMLElement>('.spin-button:not([data-pending])') ??
       main.current?.querySelector<HTMLElement>('h1')
-    nextControl?.focus({ preventScroll: true })
+    requestAnimationFrame(() => nextControl?.focus({ preventScroll: true }))
   }
 
   useEffect(() => {
@@ -72,6 +75,7 @@ function App() {
       setData(loaded.data)
       setFreshAge(undefined)
       setCue(undefined)
+      setHeldAge(undefined)
       setNotice(loaded.recovered ? STORAGE_RECOVERED : '')
     }
     window.addEventListener('storage', sync)
@@ -79,9 +83,10 @@ function App() {
   }, [])
 
   function commit(previous: Career | null, transition: () => Career, action?: 'choice' | 'spin') {
-    if (current.current.active !== previous) return
+    if (current.current.active !== previous || action === 'spin' && performance.now() < resumeAt.current) return
     const next = transition()
     if (next === previous) return
+    const previouslyUnlocked = current.current.unlocked
     const updated = updateCareer(current.current, next)
     current.current = updated
     try {
@@ -91,9 +96,13 @@ function App() {
       setNotice(STORAGE_FAILURE)
     }
     setData(updated)
-    const walkout = motion && action && previous ? completedWalkout(previous, next, action, updated.completed.find(row => row.id === next.id)) : undefined
-    setCue(walkout)
-    setFreshAge(motion && !walkout && action === 'spin' ? next.seasons.at(-1)?.age : undefined)
+    const walkout = action && previous ? completedWalkout(previous, next, action, updated.completed.find(row => row.id === next.id)) : undefined
+    const recent = action === 'spin' ? next.seasons.at(-1) : undefined
+    const rare = recent?.spin?.card.rarity === 'SSR' || recent?.spin?.card.rarity === 'UR'
+    const earned = ACHIEVEMENTS.filter(row => !('secret' in row) && updated.unlocked.includes(row.id) && !previouslyUnlocked.includes(row.id))
+    setCue(walkout && { ...walkout, achievement: earned.length ? `新規実績 ${earned.map(row => row.name).join('・')}` : walkout.achievement })
+    setHeldAge(!walkout && rare ? recent?.age : undefined)
+    setFreshAge(motion && !walkout && !rare ? recent?.age : undefined)
   }
 
   function create(profile: Profile) {
@@ -108,6 +117,7 @@ function App() {
   function navigate(next: Screen) {
     setFreshAge(undefined)
     setCue(undefined)
+    setHeldAge(undefined)
     setScreen(next)
   }
 
@@ -117,6 +127,14 @@ function App() {
   }
 
   const result = active?.phase === 'finished' ? data.completed.find(row => row.id === active.id) : undefined
+  const last = active?.seasons.at(-1)
+  const heldSeason = heldAge !== undefined && last?.age === heldAge ? last : undefined
+  const spin = cue && cue.kind !== 'madrid' ? last?.spin : undefined
+  useEffect(() => {
+    if (freshAge === undefined || last?.age !== freshAge || !last.spin) return
+    const timeout = setTimeout(() => setFreshAge(undefined), motionTime(REVEAL_TIMINGS[last.spin.card.rarity], mode))
+    return () => clearTimeout(timeout)
+  }, [freshAge, last, mode])
   const archive = archiveId ? data.completed.find(row => row.id === archiveId) : undefined
 
   return <>
@@ -132,7 +150,7 @@ function App() {
             animate={motion && freshAge !== undefined && freshAge === active.seasons.at(-1)?.age}
             onSkip={() => setFreshAge(undefined)} />
           : <CareerScreen career={active} newUnlocks={data.earnedInActive}
-            freshAge={freshAge} motion={motion} toggleMotion={toggleMotion}
+            freshAge={freshAge} mode={mode} motionMode={motionMode} changeMotion={changeMotion} skip={() => setFreshAge(undefined)}
             onStart={() => commit(active, () => startCareer(active))}
             onSpin={age => commit(active, () => spinSeason(active, age), 'spin')}
             onChoose={choice => commit(active, () => chooseCareer(active, choice), 'choice')}
@@ -147,7 +165,12 @@ function App() {
           back={() => navigate(archiveId ? 'records' : 'career')} />}
       </main>
     </Layout>
-    {motion && cue && <Walkout cue={cue} onFinish={finishWalkout} />}
+    {cue && <Walkout cue={cue} mode={mode} onFinish={finishWalkout}>
+      {spin && <p>今季の能力変動 {RATING_KEYS.filter(key => spin.after[key] !== spin.before[key])
+        .map(key => `${RATING_LABELS[key]} ${signed(spin.after[key] - spin.before[key])}`).join(' · ') || '±0'}</p>}
+    </Walkout>}
+    {heldSeason?.spin && <SeasonReveal season={heldSeason} card={heldSeason.spin.card} mode={mode}
+      newUnlocks={result?.newAchievements ?? data.earnedInActive} onFinish={finishWalkout} />}
   </>
 }
 

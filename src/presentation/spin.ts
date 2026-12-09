@@ -5,8 +5,8 @@ import { HONOR_NAMES } from '../data/competitions.ts'
 import { seasonHonors } from '../engine/competitions.ts'
 import type { Career, CareerResult, RatingKey, RatingSnapshot, Season, SpinCard, SpinResult } from '../types/game.ts'
 
-export const REVEAL_TIMINGS = { N: 250, R: 400, SR: 700, SSR: 1500, UR: 2450 } as const
-export const WALKOUT_TIMINGS = { madrid: 3000, award: 3000, debut: 1500, remontada: 2000, europe: 2500, legend: 2500, farewell: 3000 } as const
+export const REVEAL_TIMINGS = { N: 600, R: 1000, SR: 2000, SSR: 4000, UR: 6000 } as const
+export const WALKOUT_TIMINGS = { madrid: 8000, award: 8000, debut: 4000, remontada: 5000, europe: 6000, legend: 7000, farewell: 7000 } as const
 export const SPIN_INTERVAL = 400
 
 const lightByRarity = { N: 'normal', R: 'reveal', SR: 'blue', SSR: 'purple', UR: 'gold' } as const
