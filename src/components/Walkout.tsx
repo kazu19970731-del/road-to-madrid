@@ -53,6 +53,7 @@ export function Walkout({ cue, onFinish }: { cue: WalkoutCue; onFinish: () => vo
   finish.current = onFinish
   const titleId = useId()
   const duration = WALKOUT_TIMINGS[cue.kind]
+  const art = WALKOUT_ART[cue.kind]
   const dismiss = useCallback(() => {
     const entry = dialog.current
     if (!entry?.open) return
@@ -76,11 +77,13 @@ export function Walkout({ cue, onFinish }: { cue: WalkoutCue; onFinish: () => vo
     <div className="walkout-stage">
       <div className="walkout-scene" aria-hidden="true">
         {cue.kind === 'madrid' && <Tunnel />}
-        <StageArt key={cue.kind} path={WALKOUT_ART[cue.kind]} />
+        <StageArt key={cue.kind} path={art.background} />
         <span className="walkout-beam" />
       </div>
       <div className="walkout-content">
-        <WalkoutMark kind={cue.kind} />
+        {'feature' in art
+          ? <StageArt path={art.feature} className="art-image walkout-mark walkout-picture" fallback={<WalkoutMark kind={cue.kind} />} />
+          : <WalkoutMark kind={cue.kind} />}
         <div className="walkout-copy">
           <h2 id={titleId} lang={cue.kind === 'madrid' ? 'en' : 'ja'}>
             {cue.kind === 'madrid' ? 'WELCOME TO MADRID' : '世界最優秀選手賞受賞'}

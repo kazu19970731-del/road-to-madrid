@@ -82,7 +82,9 @@
 .glyph-outline { fill: #162437; stroke: currentColor; stroke-opacity: .58; }
 .glyph-trim { stroke: currentColor; stroke-opacity: .35; }
 .art-image { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; }
-.event-visual .art-image { position: absolute; inset: 0; object-position: center; }
+.event-visual:has(> .art-image) { aspect-ratio: 4 / 3; }
+.event-visual .art-image { position: absolute; inset: 0; object-fit: contain; }
+.spin-card .event-visual:has(> .art-image) { inline-size: clamp(4.7rem, 25vw, 7.5rem); }
 
 .spin-reveal { animation: card-entry var(--reveal-time) ease-out both; }
 .spin-reveal[data-animation="purple"], .spin-reveal[data-animation="gold"] {
@@ -196,6 +198,13 @@
   filter: drop-shadow(0 1.5rem 1.3rem #0009);
   animation: walkout-mark var(--walkout-time) cubic-bezier(.15,.72,.23,1) both;
 }
+.walkout-mark.walkout-picture {
+  inline-size: min(100%, 26rem, 52svh);
+  block-size: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: contain;
+  border-radius: .4rem;
+}
 .walkout-copy { animation: walkout-copy var(--walkout-time) ease-out both; }
 .walkout-copy h2 {
   color: #f1d99a;
@@ -270,8 +279,10 @@
   background: radial-gradient(ellipse at 0 0, #3e352b, transparent 68%), linear-gradient(125deg, #25344c, #101b2d);
 }
 .highlight-lead .event-visual { inline-size: clamp(5rem, 22vw, 9rem); }
+.highlight-lead .event-visual:has(> .art-image) { inline-size: clamp(5rem, 24vw, 9rem); }
 .highlight-lead h3 { font-size: clamp(1.25rem, 4.2vw, 2rem); line-height: 1.24; }
 .highlight-sub .event-visual { inline-size: 3.25rem; }
+.highlight-sub .event-visual:has(> .art-image) { inline-size: 4rem; }
 .highlight-sub h3 { font-size: 1rem; }
 .highlight-meta { color: var(--muted); font-size: .77rem; }
 .highlight-meta strong { color: var(--foil); }

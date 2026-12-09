@@ -24,8 +24,8 @@ export const EVENT_ART = {
 export type VisualId = keyof typeof EVENT_ART
 
 export const WALKOUT_ART = {
-  madrid: '/assets/backgrounds/madrid-tunnel.webp',
-  award: '/assets/backgrounds/world-award-stage.webp',
+  madrid: { background: '/assets/backgrounds/madrid-tunnel.webp', feature: EVENT_ART.madrid },
+  award: { background: '/assets/backgrounds/world-award-stage.webp' },
 } as const
 
 const eventOverrides: Readonly<Partial<Record<string, string>>> = {

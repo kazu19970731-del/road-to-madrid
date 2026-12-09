@@ -3,10 +3,12 @@ import { eventArtPaths, type VisualId } from '../presentation/art.ts'
 
 const presentFiles = new Set(__RTM_ART_FILES__)
 
-function ArtImage({ paths, fallback }: { paths: readonly string[]; fallback: ReactNode }) {
+function ArtImage({ paths, fallback, className = 'art-image' }: {
+  paths: readonly string[]; fallback: ReactNode; className?: string
+}) {
   const [failed, setFailed] = useState<string[]>([])
   const source = paths.find(path => presentFiles.has(path) && !failed.includes(path))
-  return source ? <img className="art-image" src={source} alt="" decoding="async"
+  return source ? <img className={className} src={source} alt="" decoding="async"
     onError={() => setFailed(previous => [...previous, source])} /> : fallback
 }
 
@@ -48,6 +50,6 @@ export function EventVisual({ visual, eventId }: { visual: VisualId; eventId?: s
   </div>
 }
 
-export function StageArt({ path }: { path: string }) {
-  return <ArtImage paths={[path]} fallback={null} />
+export function StageArt({ path, fallback = null, className }: { path: string; fallback?: ReactNode; className?: string }) {
+  return <ArtImage paths={[path]} fallback={fallback} className={className} />
 }

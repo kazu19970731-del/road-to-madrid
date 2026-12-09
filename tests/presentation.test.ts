@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { simulateResult } from '../scripts/model.ts'
 import { MADRID_ID } from '../src/data/clubs.ts'
 import { OFFICIAL_EVENTS } from '../src/data/officialEvents.ts'
 import { chooseCareer, createCareer, spinSeason, startCareer } from '../src/engine/career.ts'
-import { asVisualId, EVENT_ART, eventArtPaths } from '../src/presentation/art.ts'
+import { asVisualId, EVENT_ART, eventArtPaths, WALKOUT_ART } from '../src/presentation/art.ts'
 import { completedWalkout, ratingDelta, REVEAL_TIMINGS, revealStyle, WALKOUT_TIMINGS } from '../src/presentation/spin.ts'
 
 test('all 75 events have matching art, rarity timing and a fallback order', () => {
@@ -29,6 +30,17 @@ test('all 75 events have matching art, rarity timing and a fallback order', () =
   assert.ok(Object.values(WALKOUT_TIMINGS).every(duration => duration <= 3000))
 })
 
+test('the first illustration batch is bundled through the existing event identifiers', () => {
+  for (const visual of ['growth', 'awakening', 'madrid'] as const) {
+    const path = EVENT_ART[visual]
+    assert.equal(path, `/assets/events/${visual}.webp`)
+    const file = readFileSync(new URL(`../public${path}`, import.meta.url))
+    assert.equal(file.toString('ascii', 0, 4), 'RIFF')
+    assert.equal(file.toString('ascii', 8, 12), 'WEBP')
+  }
+  assert.equal(WALKOUT_ART.madrid.feature, EVENT_ART.madrid)
+})
+
 test('Madrid walkout requires a newly committed decision and world award requires a new honor', () => {
   const signed = simulateResult(2, 'balancedMadrid').career
   const chosen = signed.decisions.find(decision => decision.choice.clubId === MADRID_ID)!
@@ -41,6 +53,8 @@ test('Madrid walkout requires a newly committed decision and world award require
     assert.equal(completedWalkout(previous, career, 'choice'), undefined)
   }
   assert.equal(completedWalkout(career, career, 'choice'), undefined)
+  const other = career.choices.find(choice => choice.clubId !== MADRID_ID)!
+  assert.equal(completedWalkout(career, chooseCareer(career, other.id), 'choice'), undefined)
   const joined = chooseCareer(career, chosen.choice.id)
   assert.equal(completedWalkout(career, joined, 'choice')?.kind, 'madrid')
   assert.equal(completedWalkout(joined, joined, 'choice'), undefined)
