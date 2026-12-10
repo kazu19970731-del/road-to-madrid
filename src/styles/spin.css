@@ -1,0 +1,114 @@
+.season-loop {
+  max-inline-size: 42rem;
+  margin-inline: auto;
+  display: grid;
+  gap: .7rem;
+  padding-block-end: 5.8rem;
+}
+.player-docket {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .65rem;
+  padding: .7rem .82rem;
+  background: linear-gradient(126deg, #1e2b40, #111d30);
+  border: 1px solid var(--line);
+  border-radius: .7rem;
+}
+.player-docket h1 { font-size: clamp(1.35rem, 4.2vw, 1.95rem); overflow-wrap: anywhere; }
+.player-meta, .player-club { color: var(--muted); font-size: .78rem; }
+.player-club { color: var(--white); font-weight: 700; }
+.player-age { flex: none; color: var(--gold); line-height: 1; }
+.player-age strong { font-size: clamp(2.4rem, 8.4vw, 3.25rem); font-variant-numeric: tabular-nums; }
+.talent-label {
+  display: inline-block; color: var(--foil); font-weight: 850;
+  border: 1px solid currentColor; border-radius: .2rem; padding-inline: .26rem; margin-inline-start: .22rem;
+}
+.season-utilities { display: flex; justify-content: flex-end; gap: .45rem; }
+.season-utilities button { min-height: 44px; padding: .3rem .65rem; font-size: .79rem; }
+.spin-stats { display: grid; grid-template-columns: repeat(20, minmax(0, 1fr)); gap: .32rem; }
+.spin-stat {
+  grid-column: span 4; border-radius: .35rem; background: var(--panel);
+  border: 1px solid #30415a; padding: .25rem .12rem .3rem; text-align: center; min-width: 0;
+}
+.spin-stat.feature-stat { grid-column: span 5; background: var(--slate); padding-block: .45rem; }
+.spin-stat dt { color: var(--muted); font-size: .63rem; font-weight: 760; letter-spacing: .05em; }
+.spin-stat dd { font-variant-numeric: tabular-nums; line-height: 1.1; }
+.spin-stat dd strong { font-size: .96rem; }
+.feature-stat dd strong { font-size: clamp(1.18rem, 4.5vw, 1.75rem); }
+.stat-delta { display: block; margin-top: .16rem; font-size: .67rem; font-weight: 800; }
+
+.spin-card, .madrid-signing, .talent-label { --foil: #aebbc8; }
+[data-rarity="R"] { --foil: #8cbdad; }
+[data-rarity="SR"] { --foil: #a7b8ed; }
+[data-rarity="SSR"] { --foil: #d6b370; }
+[data-rarity="UR"] { --foil: #f2d99b; }
+.spin-card, .madrid-signing {
+  position: relative;
+  border: 1px solid var(--foil);
+  border-radius: .64rem;
+  padding: .7rem .78rem;
+  background: linear-gradient(122deg, #202e43, #111b2b 75%);
+}
+.spin-card { display: flex; gap: .64rem; align-items: flex-start; }
+.madrid-signing {
+  background: linear-gradient(127deg, #362d24, #1b2639 72%);
+}
+.spin-card-text { min-width: 0; }
+.spin-card h2 { font-size: clamp(1.08rem, 3.8vw, 1.36rem); }
+.spin-card-text p { font-size: .8rem; line-height: 1.55; }
+.spin-card p.spin-card-label { color: var(--foil); font-size: .66rem; font-weight: 900; letter-spacing: .065em; }
+.spin-impact { margin-top: .15rem; color: var(--muted); }
+.spin-badges {
+  display: flex; flex-wrap: wrap; list-style: none; gap: .28rem .4rem; padding: 0; margin-top: .34rem;
+  color: var(--gold); font-size: .72rem;
+}
+.spin-badges li { padding: .05rem .3rem; border: 1px solid #716446; border-radius: .25rem; overflow-wrap: anywhere; }
+.season-totals { display: flex; align-items: center; justify-content: space-between; gap: .6rem; flex-wrap: wrap; }
+.season-numbers > p, .season-totals > p { font-size: .73rem; }
+.season-numbers dl { display: flex; flex-wrap: wrap; gap: .65rem; }
+.season-numbers dt { font-size: .69rem; color: var(--muted); }
+.season-numbers dd { font-weight: 750; }
+.market-value { display: grid; text-align: end; font-size: .86rem; margin-inline-start: auto; }
+.market-value small { font-size: .7rem; }
+.market-panel { display: grid; gap: .4rem; }
+.market-panel h2 { color: var(--gold); }
+.season-offers { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16.5rem), 1fr)); gap: .37rem; }
+.season-offer {
+  display: grid; text-align: start; gap: .15rem; padding: .46rem .62rem;
+  color: var(--white); background: var(--slate); border: 1px solid #4d5e77; border-radius: .41rem; min-height: 53px;
+}
+.season-offer:hover { background: #2c3d54; }
+.season-offer[data-madrid] { border-color: var(--gold); }
+.offer-heading { overflow-wrap: anywhere; font-size: .86rem; }
+.offer-numbers { display: flex; flex-wrap: wrap; gap: 0 .62rem; color: var(--muted); font-size: .71rem; }
+.offer-numbers strong { color: var(--white); }
+
+.spin-dock {
+  position: fixed; z-index: 2; inset-inline: 0; bottom: 0;
+  inline-size: min(100%, 44rem); margin-inline: auto;
+  padding: .35rem .75rem calc(.58rem + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--line); background: #0b1220f5;
+}
+.spin-countdown { font-size: .72rem; text-align: center; color: var(--muted); margin-bottom: .22rem; }
+.spin-button {
+  display: flex; align-items: center; justify-content: center; gap: .8rem;
+  inline-size: 100%; min-block-size: 50px; border: 1px solid #ecd095; border-radius: .45rem;
+  color: var(--navy); background: linear-gradient(#efd295, #c8a96b);
+  font-weight: 800;
+}
+.spin-button strong { font-size: 1.45rem; letter-spacing: .02em; }
+.spin-button span { font-size: .78rem; }
+.spin-button:active:not([data-pending]) { background: #eac783; }
+.spin-button[aria-disabled="true"]:not([data-pending]) { background: #dec080; }
+.spin-button[data-pending] { color: var(--muted); background: var(--slate); border-color: var(--line); cursor: default; }
+.history-story { margin-top: .65rem; padding-top: .45rem; border-top: 1px solid var(--line); }
+.history-story h2 { font-size: .93rem; }
+.retirement-feature > p, .retirement-feature > ol { margin-top: .6rem; }
+@media (max-width: 350px) {
+  .app[data-screen="career"] .header .brand { display: none; }
+  .app[data-screen="career"] main { padding-block-start: .65rem; }
+}
+
+.spin-stat dt { line-height: 1.25; letter-spacing: 0; overflow-wrap: anywhere; }
+.spin-card .spin-card-label { overflow-wrap: anywhere; }

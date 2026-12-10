@@ -1,0 +1,83 @@
+import { ACHIEVEMENTS } from '../data/achievements.ts'
+import { BALANCE as B, BALANCE_VERSION } from '../data/balance.ts'
+import { MADRID_ID } from '../data/clubs.ts'
+import { CAREER_RANKS, type Career, type CareerResult, type Spell, type Stats } from '../types/game.ts'
+import { finishStory } from './endings.ts'
+import { earnedMilestones } from './milestones.ts'
+import { overall } from './player.ts'
+import { careerScore } from './careerScore.ts'
+
+export function careerStats(career: Career): Stats {
+  const stats: Stats = { seasons: 0, appearances: 0, goals: 0, assists: 0, cleanSheets: 0, saves: 0, internationals: 0 }
+  for (const season of career.seasons) {
+    if (!season.clubId) continue
+    stats.seasons++
+    stats.appearances += season.appearances
+    stats.goals += season.goals
+    stats.assists += season.assists
+    stats.cleanSheets += season.cleanSheets
+    stats.saves += season.saves
+    stats.internationals += Number(season.international)
+  }
+  return stats
+}
+
+function clubHistory(career: Career): Spell[] {
+  const history: Spell[] = []
+  for (const season of career.seasons) {
+    if (!season.clubId) continue
+    const last = history.at(-1)
+    if (last?.clubId === season.clubId && last.to === season.age - 1) last.to = season.age
+    else history.push({ clubId: season.clubId, from: season.age, to: season.age })
+  }
+  return history
+}
+
+function madridRecord(career: Career): CareerResult['madrid'] {
+  const spells = career.seasons.filter(season => season.clubId === MADRID_ID)
+  if (!spells.length) return null
+  const R = B.result
+  const appearances = spells.reduce((total, season) => total + season.appearances, 0)
+  const averageMatches = appearances / spells.length
+  const rating = Math.round(spells.reduce((total, season) => total + season.clubRating, 0) / spells.length * 10) / 10
+  const europe = spells.filter(season => season.honors.includes('europe')).length
+  const awards = spells.filter(season => season.honors.includes('worldPlayer')).length
+  const legend = spells.length >= R.legendSeasons && appearances >= R.legendAppearances &&
+    (europe >= R.legendEurope || awards > 0) && rating >= R.legendRating
+  const role = legend ? 'クラブのレジェンド'
+    : rating >= R.starRating || awards > 0 ? '世界的なスター'
+    : rating < R.disappointmentRating && averageMatches < R.disappointmentMatches ? '期待外れの補強'
+    : rating >= R.firstTeamRating || averageMatches >= R.starterMatches ? '安定した主力選手'
+    : averageMatches >= R.backupMatches ? 'ベンチ・控え選手' : '期待外れの補強'
+  return { role, seasons: spells.length, appearances, rating, europe, awards, legend }
+}
+
+export function makeResult(career: Career, alreadyUnlocked: readonly string[] = []): CareerResult {
+  if (!career.retirement) throw new Error('The career is still active')
+  const { player } = career
+  const R = B.result
+  const stats = careerStats(career)
+  const clubs = clubHistory(career)
+  const madrid = madridRecord(career)
+  const honors = { league: 0, cup: 0, europe: 0, worldPlayer: 0 }
+  for (const season of career.seasons) for (const honor of season.honors) honors[honor]++
+  const bestOvr = Math.max(overall(player.skills, player.position), ...career.seasons.flatMap(season => [season.ovrStart, season.ovr]))
+  const { score } = careerScore(player.position, career.seasons, stats, bestOvr, honors)
+  const rank = CAREER_RANKS.find(candidate => score >= R.rankFloors[candidate]) ?? 'D'
+  const earnings = Math.round(career.seasons.reduce((total, season) => total + season.salary, 0) * 100) / 100
+  const { title, story } = finishStory(career, { stats, clubs, honors, madrid, earnings, age: career.retirement.age, bestOvr })
+
+  const milestones = earnedMilestones(career)
+  const earned: Record<string, boolean> = {
+    legend: madrid?.legend === true, veteran: career.retirement.age >= R.veteranAge,
+    'unfinished-talent': story.id === 'lost-talent', phoenix: story.id === 'phoenix',
+  }
+  const newAchievements = ACHIEVEMENTS.filter(row => !alreadyUnlocked.includes(row.id) &&
+    (earned[row.id] || milestones.includes(row.id))).map(row => row.id)
+  return {
+    id: career.id, balanceVersion: BALANCE_VERSION, profile: { name: player.name, nationality: player.nationality, position: player.position },
+    ...career.retirement, rank, score, title, story, stats, bestOvr, clubs, honors, madrid,
+    firstContract: career.firstContract, newAchievements,
+    earnings,
+  }
+}

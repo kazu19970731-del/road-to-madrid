@@ -1,0 +1,1583 @@
+[
+  {
+    "id": "A001",
+    "category": "common",
+    "classification": "怪我・健康",
+    "rarity": "SSR",
+    "format": "flash",
+    "headline": "キャリア最大の試練",
+    "body": "大怪我。選手生命が危ぶまれている。",
+    "detailBody": "試合で負傷。長いリハビリを経て、元の実力を取り戻せるのか。",
+    "visualId": "injury",
+    "animationId": "purple",
+    "conditions": {
+      "minAge": 18,
+      "maxAge": 42,
+      "minOvr": 45,
+      "guard": "majorInjury"
+    },
+    "trigger": "season",
+    "weight": 25,
+    "guaranteed": false,
+    "priority": 0,
+    "repeatable": false,
+    "outcomes": [
+      {
+        "chance": 65,
+        "text": "懸命なリハビリで復帰。",
+        "effects": {
+          "ovr": -3
+        },
+        "id": "A001-01"
+      },
+      {
+        "chance": 30,
+        "text": "以前の輝きを失ってしまった。",
+        "effects": {
+          "ovr": -9,
+          "pot": -5,
+          "rep": -4
+        },
+        "id": "A001-02"
+      },
+      {
+        "chance": 5,
+        "text": "選手生命に区切りをつけた。",
+        "effects": {
+          "ovr": -12,
+          "pot": -6,
+          "retire": true,
+          "achievements": [
+            "event-a001"
+          ]
+        },
+        "id": "A001-03"
+      }
+    ],
+    "sourceNote": {
+      "kind": "fiction",
+      "fact": "特定の実在人物・事件を再現していない架空の出来事。",
+      "urls": []
+    }
+  },
+  {
+    "id": "A002",
+    "category": "common",
+    "classification": "怪我・健康",
+    "rarity": "SR",
+    "format": "article",
+    "headline": "奇跡のカムバック",
+    "body": "長いリハビリを乗り越え、再びピッチへ。",
+    "detailBody": "一度は選手生命を脅かされたが、地道な努力で再び輝き始めた。",
+    "visualId": "comeback",
+    "animationId": "blue",
+    "conditions": {
+      "minAge": 19,
+      "maxAge": 42,
+      "minOvr": 35,
+      "guard": "afterA001"
+    },
+    "trigger": "season",
+    "weight": 100,
+    "guaranteed": false,
+    "priority": 0,
+    "repeatable": false,
+    "outcomes": [
+      {
+        "chance": 55,
+        "text": "負傷から立ち直り、復調した。",
+        "effects": {
+          "ovr": 5,
+          "rep": 5,
+          "achievements": [
+            "event-a002"
+          ]
+        },
+        "id": "A002-01"
+      },
+      {
+        "chance": 15,
+        "text": "負傷前を超える活躍を披露。",
+        "effects": {
+          "ovr": 8,
+          "pot": 3,
+          "rep": 12,
+          "achievements": [
+            "event-a002"
+          ]
+        },
+        "id": "A002-02"
+      },
+      {
+        "chance": 30,
+        "text": "少しずつ実力を取り戻した。",
+        "effects": {
+          "ovr": 2
+        },
+        "id": "A002-03"
+      }
+    ],
+    "sourceNote": {
+      "kind": "fiction",
+      "fact": "特定の実在人物・事件を再現していない架空の出来事。",
+      "urls": []
+    }
+  },
+  {
+    "id": "A003",
+    "category": "common",
+    "classification": "怪我・健康",
+    "rarity": "R",
+    "format": "article",
+    "headline": "ガラスの天才",
+    "body": "才能はある。しかし身体がついてこない。",
+    "detailBody": "負傷に悩まされ、能力を十分に発揮できない時期を迎えた。",
+    "visualId": "injury",
+    "animationId": "reveal",
+    "conditions": {
+      "minAge": 18,
+      "maxAge": 42,
+      "minOvr": 65,
+      "guard": "injured"
+    },
+    "trigger": "season",
+    "weight": 50,
+    "guaranteed": false,
+    "priority": 0,
+    "repeatable": false,
+    "outcomes": [
+      {
+        "chance": 55,
+        "text": "身体管理を見直し、復調。",
+        "effects": {
+          "ovr": 2,
+          "modifiers": [
+            {
+              "target": "injury",
+              "points": -5,
+              "seasons": 2
+            }
+          ]
+        },
+        "id": "A003-01"
+      },
+      {
+        "chance": 35,
+        "text": "負傷の影響が長引いた。",
+        "effects": {
+          "ovr": -4,
+          "modifiers": [
+            {
+              "target": "injury",
+              "points": 5,
+              "seasons": 2
+            }
+          ],
+          "achievements": [
+            "event-a003"
+          ]
+        },
+        "id": "A003-02"
+      },
+      {
+        "chance": 10,
+        "text": "選手としての実力が大幅に低下。",
+        "effects": {
+          "ovr": -8,
+          "pot": -4,
+          "rep": -3,
+          "modifiers": [
+            {
+              "target": "injury",
+              "points": 8,
+              "seasons": 2
+            }
+          ],
+          "achievements": [
+            "event-a003"
+          ]
+        },
+        "id": "A003-03"
+      }
+    ],
+    "sourceNote": {
+      "kind": "fiction",
+      "fact": "特定の実在人物・事件を再現していない架空の出来事。",
+      "urls": []
+    }
+  },
+  {
+    "id": "A004",
+    "category": "common",
+    "classification": "怪我・健康",
+    "rarity": "R",
+    "format": "article",
+    "headline": "大一番か、選手生命か",
+    "body": "万全ではない身体で、大一番を迎えた。",
+    "detailBody": "出場と休養の判断はスタッフに委ねられた。無理が吉と出るか凶と出るか。",
+    "visualId": "injury",
+    "animationId": "reveal",
+    "conditions": {
+      "minAge": 18,
+      "maxAge": 42,
+      "minOvr": 60,
+      "guard": "injured"
+    },
+    "trigger": "season",
+    "weight": 50,
+    "guaranteed": false,
+    "priority": 0,
+    "repeatable": false,
+    "outcomes": [
+      {
+        "chance": 25,
+        "text": "出場して勝利に貢献。",
+        "effects": {
+          "rep": 8,
+          "achievements": [
+            "event-a004"
+          ]
+        },
+        "id": "A004-01"
+      },
+      {
+        "chance": 30,
+        "text": "出場したが身体に負担が残った。",
+        "effects": {
+          "ovr": -2
+        },
+        "id": "A004-02"
+      },
+      {
+        "chance": 15,
+        "text": "無理がたたり、負傷が悪化。",
+        "effects": {
+          "ovr": -5,
+          "modifiers": [
+            {
+              "target": "injury",
+              "points": 5,
+              "seasons": 2
+            }
+          ]
+        },
+        "id": "A004-03"
+      },
+      {
+        "chance": 30,
+        "text": "休養を優先し、回復に専念。",
+        "effects": {
+          "modifiers": [
+            {
+              "target": "injury",
+              "points": -4,
+              "seasons": 2
+            }
+          ]
+        },
+        "id": "A004-04"
+      }
+    ],
+    "sourceNote": {
+      "kind": "fiction",
+      "fact": "特定の実在人物・事件を再現していない架空の出来事。",
+      "urls": []
+    }
+  },
+  {
+    "id": "A005",
+    "category": "common",
+    "classification": "怪我・健康",
+    "rarity": "SR",
+    "format": "article",
+    "headline": "年齢を忘れた男",
+    "body": "若手をも上回るフィジカルを披露。",
+    "detailBody": "年齢を感じさせない身体とプレーで、周囲を驚かせた。",
+    "visualId": "growth",
+    "animationId": "blue",
+    "conditions": {
+      "minAge": 32,
+      "maxAge": 42,
+      "minOvr": 70
+    },
+    "trigger": "season",
+    "weight": 20,
+    "guaranteed": false,
+    "priority": 0,
+    "repeatable": false,
+    "outcomes": [
+      {
+        "chance": 30,
+        "text": "全盛期を思わせる身体が戻った。",
+        "effects": {
+          "ovr": 4,
+          "pot": 2,
+          "rep": 5,
+          "achievements": [
+            "event-a005"
+          ]
+        },
+        "id": "A005-01"
+      },
+      {
+        "chance": 70,
+        "text": "ベテランとは思えない安定感。",
+        "effects": {
+          "ovr": 2,
+          "rep": 3,
+          "achievements": [
+            "event-a005"
+          ]
+        },
+        "id": "A005-02"
+      }
+    ],
+    "sourceNote": {
+      "kind": "fiction",
+      "fact": "特定の実在人物・事件を再現していない架空の出来事。",
+      "urls": []
+    }
+  },
+  {
+    "id": "A006",
+    "category": "common",
+    "classification": "練習・才能開花",
+    "rarity": "N",
+    "format": "article",
+    "headline": "あなたを信じた唯一の人",
+    "body": "コーチがあなたの才能を見抜いた。",
+    "detailBody": "周囲の評価が伸び悩む中、一人のコーチが力を信じて指導してくれた。",
+    "visualId": "growth",
+    "animationId": "normal",
+    "conditions": {
+      "minAge": 15,
+      "maxAge": 23,
+      "minOvr": 1
+    },
+    "trigger": "season",
+    "weight": 100,
+    "guaranteed": false,
+    "priority": 0,
+    "repeatable": false,
+    "outcomes": [
+      {
+        "chance": 20,
+        "text": "恩師の指導で才能が一気に開花。",
+        "effects": {
+          "ovr": 5,
+          "pot": 4,
+          "rep": 2,
+          "achievements": [
+            "event-a006"
+          ]
+        },
+        "id": "A006-01"
+      },
+      {
+        "chance": 70,
+        "text": "着実に成長した。",
+        "effects": {
+          "ovr": 2,
+          "pot": 1
+        },
+        "id": "A006-02"
+      },
+      {
+        "chance": 10,
+        "text": "期待に応えるには時間が必要だ。",
+        "effects": {},
+        "id": "A006-03"
+      }
+    ],
+    "sourceNote": {
+      "kind": "fiction",
+      "fact": "特定の実在人物・事件を再現していない架空の出来事。",
+      "urls": []
+    }
+  },
+  {
+    "id": "A007",
+    "category": "common",
+    "classification": "練習・才能開花",
+    "rarity": "R",
+    "format": "article",
+    "headline": "天職は別の場所だった",
+    "body": "監督が新しい役割を提案した。",
+    "detailBody": "新たなポジションの練習を通じ、今まで気づかなかった能力を発見する。",
+    "visualId": "growth",
+    "animationId": "reveal",
+    "conditions": {
+      "minAge": 15,
+      "maxAge": 31,
+      "minOvr": 45,
+      "positions": [
+        "CB",
+        "SB",
+        "DM",
+        "CM",
+        "WG",
+        "CF"
+      ]
+    },
+    "trigger": "season",
+    "weight": 50,
+    "guaranteed": false,
+    "priority": 0,
+    "repeatable": false,
+    "outcomes": [
+      {
+        "chance": 30,
+        "text": "新しい役割で才能が覚醒。",
+        "effects": {
+          "ovr": 5,
+          "pot": 2,
+          "rep": 3,
+          "achievements": [
+            "event-a007"
+          ]
+        },
+        "id": "A007-01"
+      },
+      {
+        "chance": 50,
+        "text": "プレーの幅が広がった。",
+        "effects": {
+          "ovr": 2,
+          "pot": 1
+        },
+        "id": "A007-02"
+      },
+      {
+        "chance": 20,
+        "text": "適応できず元の役割に戻った。",
+        "effects": {
+          "ovr": -2
+        },
+        "id": "A007-03"
+      }
+    ],
+    "sourceNote": {
+      "kind": "fiction",
+      "fact": "特定の実在人物・事件を再現していない架空の出来事。",
+      "urls": []
+    }
+  },
+  {
+    "id": "A008",
+    "category": "common",
+    "classification": "練習・才能開花",
+    "rarity": "SR",
+    "format": "article",
+    "headline": "眠っていた特殊能力",
+    "body": "練習で思いがけない才能を発揮。",
+    "detailBody": "ポジションに応じた反応、守備、視野、決定力のいずれかが急成長した。",
+    "visualId": "awakening",
+    "animationId": "blue",
+    "conditions": {
+      "minAge": 15,
+      "maxAge": 27,
+      "minOvr": 60
+    },
+    "trigger": "season",
+    "weight": 20,
+    "guaranteed": false,
+    "priority": 0,
+    "repeatable": false,
+    "outcomes": [
+      {
+        "chance": 20,
+        "text": "世界レベルの才能が開花。",
+        "effects": {
+          "ovr": 6,
+          "pot": 4,
+          "rep": 5,
+          "achievements": [
+            "event-a008"
+          ]
+        },
+        "id": "A008-01"
+      },
+      {
+        "chance": 65,
+        "text": "新たな武器を手に入れた。",
+        "effects": {
+          "ovr": 3,
+          "pot": 2,
+          "rep": 1
+        },
+        "id": "A008-02"
+      },
+      {
+        "chance": 15,
+        "text": "練習で一度だけ奇跡が起きた。",
+        "effects": {},
+        "id": "A008-03"
+      }
+    ],
+    "sourceNote": {
+      "kind": "fiction",
+      "fact": "特定の実在人物・事件を再現していない架空の出来事。",
+      "urls": []
+    },
+    "positionNotes": {
+      "GK": "反射神経",
+      "CB": "守備の予測",
+      "SB": "攻守の切り替え",
+      "DM": "危険察知",
+      "CM": "視野とパス",
+      "WG": "突破力",
+      "CF": "決定力"
+    }
+  },
+  {
+    "id": "A009",
+    "category": "common",
+    "classification": "練習・才能開花",
+    "rarity": "SSR",
+    "format": "flash",
+    "headline": "遅れてきた天才",
+    "body": "30歳前後にして突然の大ブレイク。",
+    "detailBody": "もう伸びしろはないと言われた選手が、経験を武器にキャリアを変えた。",
+    "visualId": "awakening",
+    "animationId": "purple",
+    "conditions": {
+      "minAge": 28,
+      "maxAge": 36,
+      "minOvr": 55,
+      "maxOvr": 80
+    },
+    "trigger": "season",
+    "weight": 12,
+    "guaranteed": false,
+    "priority": 0,
+    "repeatable": false,
+    "outcomes": [
+      {
+        "chance": 15,
+        "text": "歴史的な遅咲きの覚醒。",
+        "effects": {
+          "ovr": 10,
+          "pot": 10,
+          "rep": 15,
+          "modifiers": [
+            {
+              "target": "transfer",
+              "points": 4,
+              "seasons": 3
+            }
+          ],
+          "achievements": [
+            "late-bloom"
+          ]
+        },
+        "id": "A009-01"
+      },
+      {
+        "chance": 55,
+        "text": "キャリア最高の時期を迎えた。",
+        "effects": {
+          "ovr": 6,
+          "pot": 6,
+          "rep": 8,
+          "achievements": [
+            "late-bloom"
+          ]
+        },
+        "id": "A009-02"
+      },
+      {
+        "chance": 30,
+        "text": "ベテランとして一段階進化。",
+        "effects": {
+          "ovr": 3,
+          "pot": 3,
+          "rep": 2
+        },
+        "id": "A009-03"
+      }
+    ],
+    "sourceNote": {
+      "kind": "fiction",
+      "fact": "特定の実在人物・事件を再現していない架空の出来事。",
+      "urls": []
+    }
+  },
+  {
+    "id": "A010",
+    "category": "common",
+    "classification": "試合・パフォーマンス",
+    "rarity": "SR",
+    "format": "article",
+    "headline": "完全にゾーンに入った",
+    "body": "今日は何をやってもうまくいく。",
+    "detailBody": "試合の流れが手に取るように分かり、役割にかかわらず圧倒的なパフォーマンスを見せた。",
+    "visualId": "match",
+    "animationId": "blue",
+    "conditions": {
+      "minAge": 16,
+      "maxAge": 42,
+      "minOvr": 60
+    },
+    "trigger": "season",
+    "weight": 20,
+    "guaranteed": false,
+    "priority": 0,
+    "repeatable": false,
+    "outcomes": [
+      {
+        "chance": 20,
+        "text": "キャリア最高級のプレーを披露。",
+        "effects": {
+          "ovr": 3,
+          "rep": 12,
+          "achievements": [
+            "event-a010"
+          ]
+        },
+        "id": "A010-01"
+      },
+      {
+        "chance": 60,
+        "text": "試合を支配する活躍。",
+        "effects": {
+          "ovr": 1,
+          "rep": 6
+        },
+        "id": "A010-02"
+      },
+      {
+        "chance": 20,
+        "text": "一時的な絶好調に沸いた。",
+        "effects": {
+          "rep": 2
+        },
+        "id": "A010-03"
+      }
+    ],
+    "sourceNote": {
+      "kind": "fiction",
+      "fact": "特定の実在人物・事件を再現していない架空の出来事。",
+      "urls": []
+    },
+    "positionNotes": {
+      "GK": "ゴールを守る",
+      "CB": "相手のエースを止める",
+      "SB": "サイドを制圧",
+      "DM": "相手の攻撃を遮断",
+      "CM": "試合を支配",
+      "WG": "サイドから決定機を作る",
+      "CF": "ゴール前で圧倒する"
+    }
+  },
+  {
+    "id": "A011",
+    "category": "common",
+    "classification": "試合・パフォーマンス",
+    "rarity": "R",
+    "format": "article",
+    "headline": "最後の一人",
+    "body": "PK戦。チームの運命を託された。",
+    "detailBody": "フィールド選手はキッカー、GKはセーブでプレッシャーに立ち向かう。大会の新規優勝はこのイベントでは付与しない。",
+    "visualId": "match",
+    "animationId": "reveal",
+    "conditions": {
+      "minAge": 18,
+      "maxAge": 42,
+      "minOvr": 60
+    },
+    "trigger": "season",
+    "weight": 50,
+    "guaranteed": false,
+    "priority": 0,
+    "repeatable": false,
+    "outcomes": [
+      {
+        "chance": 65,
+        "text": "重圧に打ち勝ち、勝利に貢献。",
+        "effects": {
+          "rep": 8,
+          "achievements": [
+            "event-a011"
+          ]
+        },
+        "id": "A011-01"
+      },
+      {
+        "chance": 15,
+        "text": "決着は次の選手に委ねられた。",
+        "effects": {
+          "rep": 1
+        },
+        "id": "A011-02"
+      },
+      {
+        "chance": 20,
+        "text": "プレッシャーに屈した。",
+        "effects": {
+          "ovr": -1,
+          "rep": -5
+        },
+        "id": "A011-03"
+      }
+    ],
+    "sourceNote": {
+      "kind": "fiction",
+      "fact": "特定の実在人物・事件を再現していない架空の出来事。",
+      "urls": []
+    },
+    "positionNotes": {
+      "GK": "PKセーブ",
+      "CB": "キッカー",
+      "SB": "キッカー",
+      "DM": "キッカー",
+      "CM": "キッカー",
+      "WG": "キッカー",
+      "CF": "キッカー"
+    }
+  },
+  {
+    "id": "A012",
+    "category": "common",
+    "classification": "試合・パフォーマンス",
+    "rarity": "SSR",
+    "format": "flash",
+    "headline": "グローブを渡された日",
+    "body": "緊急事態。あなたが臨時GKに。",
+    "detailBody": "GKがプレーできなくなり、フィールド選手のあなたが急遽ゴールを守ることに。",
+    "visualId": "goalkeeper",
+    "animationId": "purple",
+    "conditions": {
+      "minAge": 18,
+      "maxAge": 42,
+      "minOvr": 55,
+      "positions": [
+        "CB",
+        "SB",
+        "DM",
+        "CM",
+        "WG",
+        "CF"
+      ]
+    },
+    "trigger": "season",
+    "weight": 12,
+    "guaranteed": false,
+    "priority": 0,
+    "repeatable": false,
+    "outcomes": [
+      {
+        "chance": 10,
+        "text": "奇跡のスーパーセーブ！",
+        "effects": {
+          "rep": 18,
+          "achievements": [
+            "event-a012"
+          ]
+        },
+        "id": "A012-01"
+      },
+      {
+        "chance": 50,
+        "text": "無難に役割を果たした。",
+        "effects": {
+          "rep": 5
+        },
+        "id": "A012-02"
+      },
+      {
+        "chance": 40,
+        "text": "大苦戦。映像が話題になった。",
+        "effects": {
+          "rep": 3
+        },
+        "id": "A012-03"
+      }
+    ],
+    "sourceNote": {
+      "kind": "fiction",
+      "fact": "特定の実在人物・事件を再現していない架空の出来事。",
+      "urls": []
+    }
+  },
+  {
+    "id": "A013",
+    "category": "common",
+    "classification": "試合・パフォーマンス",
+    "rarity": "N",
+    "format": "article",
+    "headline": "喜ぶのが早すぎた",
+    "body": "歓喜のセレブレーション。だが判定は？",
+    "detailBody": "ゴールを確信し喜びを爆発させたところ、映像判定が始まった。得点や警告の追加記録は行わない。",
+    "visualId": "comedy",
+    "animationId": "normal",
+    "conditions": {
+      "minAge": 18,
+      "maxAge": 42,
+      "minOvr": 55,
+      "positions": [
+        "CB",
+        "SB",
+        "DM",
+        "CM",
+        "WG",
+        "CF"
+      ]
+    },
+    "trigger": "season",
+    "weight": 100,
+    "guaranteed": false,
+    "priority": 0,
+    "repeatable": false,
+    "outcomes": [
+      {
+        "chance": 50,
+        "text": "判定の末、チームのゴールが認められた。",
+        "effects": {
+          "rep": 4
+        },
+        "id": "A013-01"
+      },
+      {
+        "chance": 40,
+        "text": "取り消し。喜んだ映像だけ残った。",
+        "effects": {
+          "rep": 4,
+          "achievements": [
+            "event-a013"
+          ]
+        },
+        "id": "A013-02"
+      },
+      {
+        "chance": 10,
+        "text": "ユニフォームを脱いだ映像が拡散。",
+        "effects": {
+          "rep": 7,
+          "achievements": [
+            "event-a013"
+          ]
+        },
+        "id": "A013-03"
+      }
+    ],
+    "sourceNote": {
+      "kind": "fiction",
+      "fact": "特定の実在人物・事件を再現していない架空の出来事。",
+      "urls": []
+    }
+  },
+  {
+    "id": "A014",
+    "category": "common",
+    "classification": "人間関係・メンタル",
+    "rarity": "N",
+    "format": "article",
+    "headline": "両親に家をプレゼント",
+    "body": "プロになった恩返しをした。",
+    "detailBody": "幼い頃から支えてくれた家族へ新しい家を贈った。資産は管理しないため年俸は変化しない。",
+    "visualId": "private",
+    "animationId": "normal",
+    "conditions": {
+      "minAge": 22,
+      "maxAge": 42,
+      "minOvr": 70
+    },
+    "trigger": "season",
+    "weight": 100,
+    "guaranteed": false,
+    "priority": 0,
+    "repeatable": false,
+    "outcomes": [
+      {
+        "chance": 30,
+        "text": "感動のニュースとして話題に。",
+        "effects": {
+          "rep": 6,
+          "achievements": [
+            "event-a014"
+          ]
+        },
+        "id": "A014-01"
+      },
+      {
+        "chance": 70,
+        "text": "家族と喜びを分かち合った。",
+        "effects": {
+          "rep": 1,
+          "achievements": [
+            "event-a014"
+          ]
+        },
+        "id": "A014-02"
+      }
+    ],
+    "sourceNote": {
+      "kind": "fiction",
+      "fact": "特定の実在人物・事件を再現していない架空の出来事。",
+      "urls": []
+    }
+  },
+  {
+    "id": "A015",
+    "category": "common",
+    "classification": "人間関係・メンタル",
+    "rarity": "R",
+    "format": "article",
+    "headline": "最高のライバル",
+    "body": "同じ役割の選手と競争が始まった。",
+    "detailBody": "互いに刺激を受けながら、ポジション争いを繰り広げる。",
+    "visualId": "growth",
+    "animationId": "reveal",
+    "conditions": {
+      "minAge": 15,
+      "maxAge": 35,
+      "minOvr": 45
+    },
+    "trigger": "season",
+    "weight": 50,
+    "guaranteed": false,
+    "priority": 0,
+    "repeatable": false,
+    "outcomes": [
+      {
+        "chance": 35,
+        "text": "生涯の友となり、互いに成長。",
+        "effects": {
+          "ovr": 3,
+          "pot": 2,
+          "rep": 2,
+          "achievements": [
+            "event-a015"
+          ]
+        },
+        "id": "A015-01"
+      },
+      {
+        "chance": 35,
+        "text": "競争に勝ち、ひと回り成長。",
+        "effects": {
+          "ovr": 3,
+          "rep": 2
+        },
+        "id": "A015-02"
+      },
+      {
+        "chance": 20,
+        "text": "競争に敗れ、出場機会に苦戦。",
+        "effects": {
+          "ovr": -2,
+          "rep": -2
+        },
+        "id": "A015-03"
+      },
+      {
+        "chance": 10,
+        "text": "ライバルとの関係が悪化。",
+        "effects": {
+          "ovr": -3,
+          "rep": -3
+        },
+        "id": "A015-04"
+      }
+    ],
+    "sourceNote": {
+      "kind": "fiction",
+      "fact": "特定の実在人物・事件を再現していない架空の出来事。",
+      "urls": []
+    }
+  },
+  {
+    "id": "A016",
+    "category": "common",
+    "classification": "人間関係・メンタル",
+    "rarity": "SR",
+    "format": "article",
+    "headline": "サッカーが楽しくない",
+    "body": "大好きだったサッカーに迷いが生じた。",
+    "detailBody": "疲れを感じた選手が、休養や周囲の支援を通じて自分の人生を見つめ直す。",
+    "visualId": "comeback",
+    "animationId": "blue",
+    "conditions": {
+      "minAge": 24,
+      "maxAge": 42,
+      "minOvr": 45
+    },
+    "trigger": "season",
+    "weight": 12,
+    "guaranteed": false,
+    "priority": 0,
+    "repeatable": false,
+    "outcomes": [
+      {
+        "chance": 50,
+        "text": "休養と支援で情熱を取り戻した。",
+        "effects": {
+          "ovr": 2,
+          "rep": 1
+        },
+        "id": "A016-01"
+      },
+      {
+        "chance": 30,
+        "text": "ゆっくりと回復を目指す。",
+        "effects": {},
+        "id": "A016-02"
+      },
+      {
+        "chance": 15,
+        "text": "苦しい時期が続いた。",
+        "effects": {
+          "ovr": -3
+        },
+        "id": "A016-03"
+      },
+      {
+        "chance": 5,
+        "text": "自分の意思で現役生活を終えた。",
+        "effects": {
+          "retire": true,
+          "achievements": [
+            "event-a016"
+          ]
+        },
+        "id": "A016-04"
+      }
+    ],
+    "sourceNote": {
+      "kind": "fiction",
+      "fact": "特定の実在人物・事件を再現していない架空の出来事。",
+      "urls": []
+    }
+  },
+  {
+    "id": "A017",
+    "category": "common",
+    "classification": "私生活・趣味",
+    "rarity": "N",
+    "format": "article",
+    "headline": "愛犬がやってきた",
+    "body": "帰宅すれば尻尾を振る新しい家族。",
+    "detailBody": "試合の結果に関係なく迎えてくれる存在ができ、生活に彩りが増した。",
+    "visualId": "private",
+    "animationId": "normal",
+    "conditions": {
+      "minAge": 18,
+      "maxAge": 42,
+      "minOvr": 1
+    },
+    "trigger": "season",
+    "weight": 100,
+    "guaranteed": false,
+    "priority": 0,
+    "repeatable": false,
+    "outcomes": [
+      {
+        "chance": 60,
+        "text": "愛犬との暮らしを満喫。",
+        "effects": {
+          "rep": 2,
+          "achievements": [
+            "event-a017"
+          ]
+        },
+        "id": "A017-01"
+      },
+      {
+        "chance": 30,
+        "text": "散歩が良い気分転換になった。",
+        "effects": {
+          "ovr": 1
+        },
+        "id": "A017-02"
+      },
+      {
+        "chance": 10,
+        "text": "元気すぎる愛犬に寝不足気味。",
+        "effects": {
+          "ovr": -1
+        },
+        "id": "A017-03"
+      }
+    ],
+    "sourceNote": {
+      "kind": "fiction",
+      "fact": "特定の実在人物・事件を再現していない架空の出来事。",
+      "urls": []
+    }
+  },
+  {
+    "id": "A018",
+    "category": "common",
+    "classification": "私生活・趣味",
+    "rarity": "R",
+    "format": "article",
+    "headline": "午前4時、まだランク戦",
+    "body": "あと1試合のつもりが、朝になった。",
+    "detailBody": "オンラインゲームに熱中。趣味と競技生活のバランスは保てるのか。",
+    "visualId": "private",
+    "animationId": "reveal",
+    "conditions": {
+      "minAge": 15,
+      "maxAge": 31,
+      "minOvr": 1
+    },
+    "trigger": "season",
+    "weight": 50,
+    "guaranteed": false,
+    "priority": 0,
+    "repeatable": false,
+    "outcomes": [
+      {
+        "chance": 35,
+        "text": "健全な趣味として楽しんだ。",
+        "effects": {
+          "rep": 1
+        },
+        "id": "A018-01"
+      },
+      {
+        "chance": 45,
+        "text": "睡眠不足で練習の質が低下。",
+        "effects": {
+          "ovr": -2
+        },
+        "id": "A018-02"
+      },
+      {
+        "chance": 20,
+        "text": "寝坊して練習に遅刻した。",
+        "effects": {
+          "ovr": -4,
+          "rep": -2,
+          "achievements": [
+            "event-a018"
+          ]
+        },
+        "id": "A018-03"
+      }
+    ],
+    "sourceNote": {
+      "kind": "fiction",
+      "fact": "特定の実在人物・事件を再現していない架空の出来事。",
+      "urls": []
+    }
+  },
+  {
+    "id": "A019",
+    "category": "common",
+    "classification": "私生活・趣味",
+    "rarity": "SR",
+    "format": "article",
+    "headline": "本職はミュージシャン？",
+    "body": "趣味で配信した曲が話題に。",
+    "detailBody": "自作曲を公開したところ、予想外の反響が寄せられた。音楽収益は年俸に含めない。",
+    "visualId": "private",
+    "animationId": "blue",
+    "conditions": {
+      "minAge": 18,
+      "maxAge": 42,
+      "minOvr": 50
+    },
+    "trigger": "season",
+    "weight": 20,
+    "guaranteed": false,
+    "priority": 0,
+    "repeatable": false,
+    "outcomes": [
+      {
+        "chance": 5,
+        "text": "世界的なヒット曲が誕生！",
+        "effects": {
+          "rep": 20,
+          "achievements": [
+            "event-a019"
+          ]
+        },
+        "id": "A019-01"
+      },
+      {
+        "chance": 35,
+        "text": "ファンの間で曲が話題に。",
+        "effects": {
+          "rep": 7
+        },
+        "id": "A019-02"
+      },
+      {
+        "chance": 60,
+        "text": "音楽の才能はなかった。",
+        "effects": {
+          "rep": 1
+        },
+        "id": "A019-03"
+      }
+    ],
+    "sourceNote": {
+      "kind": "fiction",
+      "fact": "特定の実在人物・事件を再現していない架空の出来事。",
+      "urls": []
+    }
+  },
+  {
+    "id": "A020",
+    "category": "common",
+    "classification": "SNS・メディア",
+    "rarity": "SR",
+    "format": "article",
+    "headline": "解説者として覚醒",
+    "body": "出演した解説番組が予想外の大好評。",
+    "detailBody": "戦術分析とユーモアが好評で、ピッチ外でも知られる存在になった。",
+    "visualId": "media",
+    "animationId": "blue",
+    "conditions": {
+      "minAge": 22,
+      "maxAge": 42,
+      "minOvr": 60
+    },
+    "trigger": "season",
+    "weight": 20,
+    "guaranteed": false,
+    "priority": 0,
+    "repeatable": false,
+    "outcomes": [
+      {
+        "chance": 15,
+        "text": "名解説者として全国的に有名に。",
+        "effects": {
+          "rep": 18,
+          "achievements": [
+            "event-a020"
+          ]
+        },
+        "id": "A020-01"
+      },
+      {
+        "chance": 65,
+        "text": "サッカーファンから好評。",
+        "effects": {
+          "rep": 6
+        },
+        "id": "A020-02"
+      },
+      {
+        "chance": 20,
+        "text": "解説が退屈と評された。",
+        "effects": {
+          "rep": -2
+        },
+        "id": "A020-03"
+      }
+    ],
+    "sourceNote": {
+      "kind": "fiction",
+      "fact": "特定の実在人物・事件を再現していない架空の出来事。",
+      "urls": []
+    }
+  },
+  {
+    "id": "A021",
+    "category": "common",
+    "classification": "SNS・メディア",
+    "rarity": "N",
+    "format": "article",
+    "headline": "ネットの人気者",
+    "body": "試合中の表情が切り抜かれ大バズり。",
+    "detailBody": "思いがけない表情がミームになり、世界中のファンが画像を使い始めた。",
+    "visualId": "media",
+    "animationId": "normal",
+    "conditions": {
+      "minAge": 15,
+      "maxAge": 42,
+      "minOvr": 1
+    },
+    "trigger": "season",
+    "weight": 100,
+    "guaranteed": false,
+    "priority": 0,
+    "repeatable": false,
+    "outcomes": [
+      {
+        "chance": 45,
+        "text": "自分でもネタにして好感度上昇。",
+        "effects": {
+          "rep": 8,
+          "achievements": [
+            "event-a021"
+          ]
+        },
+        "id": "A021-01"
+      },
+      {
+        "chance": 40,
+        "text": "ネタ画像として定着。",
+        "effects": {
+          "rep": 5,
+          "achievements": [
+            "event-a021"
+          ]
+        },
+        "id": "A021-02"
+      },
+      {
+        "chance": 15,
+        "text": "注目されすぎてプレーに影響。",
+        "effects": {
+          "ovr": -1,
+          "rep": 3
+        },
+        "id": "A021-03"
+      }
+    ],
+    "sourceNote": {
+      "kind": "fiction",
+      "fact": "特定の実在人物・事件を再現していない架空の出来事。",
+      "urls": []
+    }
+  },
+  {
+    "id": "A022",
+    "category": "common",
+    "classification": "金銭・代理人",
+    "rarity": "R",
+    "format": "article",
+    "headline": "代理人が消えた",
+    "body": "契約を任せた代理人と連絡が取れない。",
+    "detailBody": "架空の代理人による資金トラブルに巻き込まれた。資産管理は行わず、契約交渉への影響だけを表現する。",
+    "visualId": "money",
+    "animationId": "reveal",
+    "conditions": {
+      "minAge": 20,
+      "maxAge": 42,
+      "minOvr": 60
+    },
+    "trigger": "season",
+    "weight": 50,
+    "guaranteed": false,
+    "priority": 0,
+    "repeatable": false,
+    "outcomes": [
+      {
+        "chance": 30,
+        "text": "専門家の支援で問題を解決。",
+        "effects": {},
+        "id": "A022-01"
+      },
+      {
+        "chance": 50,
+        "text": "契約交渉が一時的に難航。",
+        "effects": {
+          "rep": -2,
+          "modifiers": [
+            {
+              "target": "transfer",
+              "points": -3,
+              "seasons": 3
+            }
+          ]
+        },
+        "id": "A022-02"
+      },
+      {
+        "chance": 20,
+        "text": "トラブルが報じられた。",
+        "effects": {
+          "rep": -5,
+          "modifiers": [
+            {
+              "target": "transfer",
+              "points": -5,
+              "seasons": 3
+            }
+          ],
+          "achievements": [
+            "event-a022"
+          ]
+        },
+        "id": "A022-03"
+      }
+    ],
+    "sourceNote": {
+      "kind": "fiction",
+      "fact": "特定の実在人物・事件を再現していない架空の出来事。",
+      "urls": []
+    }
+  },
+  {
+    "id": "A023",
+    "category": "common",
+    "classification": "金銭・代理人",
+    "rarity": "R",
+    "format": "article",
+    "headline": "実業家として大成功",
+    "body": "友人と始めた店が予約困難な人気店に。",
+    "detailBody": "レストラン事業が予想外の反響を得た。事業収益は選手年俸とは別のため加算しない。",
+    "visualId": "money",
+    "animationId": "reveal",
+    "conditions": {
+      "minAge": 24,
+      "maxAge": 42,
+      "minOvr": 65
+    },
+    "trigger": "season",
+    "weight": 50,
+    "guaranteed": false,
+    "priority": 0,
+    "repeatable": false,
+    "outcomes": [
+      {
+        "chance": 10,
+        "text": "全国的なチェーンに成長。",
+        "effects": {
+          "rep": 12,
+          "achievements": [
+            "event-a023"
+          ]
+        },
+        "id": "A023-01"
+      },
+      {
+        "chance": 50,
+        "text": "地域の人気店として定着。",
+        "effects": {
+          "rep": 4
+        },
+        "id": "A023-02"
+      },
+      {
+        "chance": 40,
+        "text": "赤字経営で閉店した。",
+        "effects": {
+          "rep": -2
+        },
+        "id": "A023-03"
+      }
+    ],
+    "sourceNote": {
+      "kind": "fiction",
+      "fact": "特定の実在人物・事件を再現していない架空の出来事。",
+      "urls": []
+    }
+  },
+  {
+    "id": "A024",
+    "category": "common",
+    "classification": "代表活動・その他",
+    "rarity": "R",
+    "format": "article",
+    "headline": "国歌を聞いた瞬間",
+    "body": "ついに母国の代表に選出された。",
+    "detailBody": "幼い頃から夢見ていた代表チームの一員となった。通常の代表実績を二重加算しない。",
+    "visualId": "national",
+    "animationId": "reveal",
+    "conditions": {
+      "minAge": 18,
+      "maxAge": 42,
+      "minOvr": 1,
+      "guard": "firstInternational"
+    },
+    "trigger": "season",
+    "weight": 85,
+    "guaranteed": false,
+    "priority": 0,
+    "repeatable": false,
+    "outcomes": [
+      {
+        "chance": 25,
+        "text": "初の代表活動で大きな注目。",
+        "effects": {
+          "rep": 8,
+          "achievements": [
+            "event-a024"
+          ]
+        },
+        "id": "A024-01"
+      },
+      {
+        "chance": 50,
+        "text": "代表の一員として認められた。",
+        "effects": {
+          "rep": 4,
+          "achievements": [
+            "event-a024"
+          ]
+        },
+        "id": "A024-02"
+      },
+      {
+        "chance": 25,
+        "text": "貴重な経験を積んだ。",
+        "effects": {
+          "rep": 1,
+          "achievements": [
+            "event-a024"
+          ]
+        },
+        "id": "A024-03"
+      }
+    ],
+    "sourceNote": {
+      "kind": "fiction",
+      "fact": "特定の実在人物・事件を再現していない架空の出来事。",
+      "urls": []
+    }
+  },
+  {
+    "id": "A025",
+    "category": "common",
+    "classification": "代表活動・その他",
+    "rarity": "SR",
+    "format": "article",
+    "headline": "あなたに憧れて",
+    "body": "地元の子供たちにサッカーを教えた。",
+    "detailBody": "自分に憧れる子供たちから手紙が届き、無料のサッカー教室を開いた。",
+    "visualId": "private",
+    "animationId": "blue",
+    "conditions": {
+      "minAge": 20,
+      "maxAge": 42,
+      "minOvr": 60
+    },
+    "trigger": "season",
+    "weight": 20,
+    "guaranteed": false,
+    "priority": 0,
+    "repeatable": false,
+    "outcomes": [
+      {
+        "chance": 20,
+        "text": "活動が全国的に注目された。",
+        "effects": {
+          "rep": 10,
+          "achievements": [
+            "event-a025"
+          ]
+        },
+        "id": "A025-01"
+      },
+      {
+        "chance": 75,
+        "text": "子供たちに夢を与えた。",
+        "effects": {
+          "rep": 4,
+          "achievements": [
+            "event-a025"
+          ]
+        },
+        "id": "A025-02"
+      },
+      {
+        "chance": 5,
+        "text": "小さな教室で楽しい時間を過ごした。",
+        "effects": {
+          "rep": 1
+        },
+        "id": "A025-03"
+      }
+    ],
+    "sourceNote": {
+      "kind": "fiction",
+      "fact": "特定の実在人物・事件を再現していない架空の出来事。",
+      "urls": []
+    }
+  }
+]
